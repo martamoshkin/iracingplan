@@ -493,6 +493,9 @@
             color: var(--text-muted); font-weight: 600; min-width: 78px; flex-shrink: 0;
         }
         .filter-sep { width: 1px; height: 20px; background: var(--border); }
+        .filter-actions { display: flex; justify-content: flex-end; width: 100%; }
+        .chip.chip-reset { border-style: dashed; color: var(--text-muted); }
+        .chip.chip-reset:hover { color: var(--accent); border-color: var(--accent); }
         .chip {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
@@ -1328,6 +1331,9 @@
             search: "",
             filter: "all",
             garageTab: "cars",
+            garageCategory: "all",
+            garageAccess: "all",
+            garageKnowledge: "all",
             recCategory: "all",
             recLicense: "all",
             recExpanded: null,
@@ -1405,6 +1411,15 @@
 
         function categoryLabel(cat) {
             return (CATEGORY_META[cat] && CATEGORY_META[cat].label) || cat || '';
+        }
+
+        function categoryBadgesHtml(cats) {
+            if (!cats || typeof cats.has !== 'function') return '';
+            const order = Object.keys((scheduleData && scheduleData.categories) || {});
+            return order.filter(c => cats.has(c)).map(c => {
+                const meta = CATEGORY_META[c] || { emoji: '🏁', color: '#71717a', label: c };
+                return `<span class="card-badge badge-cat" style="background:${meta.color}1f;color:${meta.color}">${meta.emoji} ${esc(meta.label || c)}</span>`;
+            }).join('');
         }
 
         function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1730,10 +1745,11 @@
                         if (c.free) freeCars.add(c.name);
                         if (c.image && !carImageMap.has(c.name)) carImageMap.set(c.name, c.image);
                         if (!carMap.has(c.name)) {
-                            carMap.set(c.name, { name: c.name, image: c.image, free: !!c.free });
+                            carMap.set(c.name, { name: c.name, image: c.image, free: !!c.free, cats: new Set() });
                         } else if (c.free) {
                             carMap.get(c.name).free = true;
                         }
+                        carMap.get(c.name).cats.add(category);
                     });
                     s.tracks.forEach(t => {
                         const base = getTrackBase(t);
@@ -1741,10 +1757,11 @@
                         if (t.free) freeTracks.add(base);
                         if (t.image && !trackImageMap.has(base)) trackImageMap.set(base, t.image);
                         if (!trackMap.has(base)) {
-                            trackMap.set(base, { base, image: t.image, free: !!t.free });
+                            trackMap.set(base, { base, image: t.image, free: !!t.free, cats: new Set() });
                         } else if (t.free) {
                             trackMap.get(base).free = true;
                         }
+                        trackMap.get(base).cats.add(category);
                     });
                 }
             }
@@ -2341,21 +2358,17 @@
             el.textContent = `${ownedCars.size} ${getNoun(ownedCars.size, 'авто', 'авто', 'авто')} • ${ownedTracks.size} ${getNoun(ownedTracks.size, 'трасса', 'трассы', 'трасс')}`;
         }
 
+        function licenseCompactText() {
+            const s = licenses;
+            return `SC ${LICENSE_SHORT[s.sports_car]} · F ${LICENSE_SHORT[s.formula_car]} · O ${LICENSE_SHORT[s.oval]} · DO ${LICENSE_SHORT[s.dirt_oval]} · DR ${LICENSE_SHORT[s.dirt_road]}`;
+        }
+
         function refreshLicenseSummary() {
             const el = document.getElementById('licenseSummary');
             if (!el) return;
             const s = licenses;
-            const compact = `SC ${LICENSE_SHORT[s.sports_car]} · F ${LICENSE_SHORT[s.formula_car]} · O ${LICENSE_SHORT[s.oval]} · DO ${LICENSE_SHORT[s.dirt_oval]} · DR ${LICENSE_SHORT[s.dirt_road]}`;
-            el.textContent = compact;
-            el.title = `Sports Car: ${licenseRequiredText(s.sports_car)} · Формула: ${licenseRequiredText(s.formula_car)} · Овал: ${licenseRequiredText(s.oval)} · Грязь (овал): ${licenseRequiredText(s.dirt_oval)} · Грязь (трасса): ${licenseRequiredText(s.dirt_road)}`;
-            const btnLabel = document.getElementById('profileBtnLabel');
-            const mode = document.getElementById('profileMode');
-            if (btnLabel) btnLabel.textContent = '🪪 Лицензии iRacing';
-            if (mode) {
-                mode.textContent = 'вручную';
-                mode.classList.remove('synced');
-                mode.title = 'Лицензии и гараж указаны вручную и хранятся в localStorage браузера';
-            }
+            el.textContent = `🪪 ${licenseCompactText()}`;
+            el.title = `Лицензии (открыть: Мой гараж → Лицензии) — Sports Car: ${licenseRequiredText(s.sports_car)} · Формула: ${licenseRequiredText(s.formula_car)} · Овал: ${licenseRequiredText(s.oval)} · Грязь (овал): ${licenseRequiredText(s.dirt_oval)} · Грязь (трасса): ${licenseRequiredText(s.dirt_road)}`;
         }
 
         function setLicense(discipline, cls) {
@@ -2366,72 +2379,6 @@
             refreshLicenseSummary();
             updateStats();
             if (state.picker) renderPicker(true);
-        }
-
-        // --- OFFICIAL iRACING OAUTH 2.0 ---
-        const API_NAME_ALIASES = {
-            'audi rs3 lms gen2 tcr': ['audi rs 3 lms tcr'],
-            'bmw m hybrid v8 evo': ['bmw m hybrid v8'],
-            "nascar o reilly chevrolet camaro": ['nascar xfinity chevrolet camaro', 'nascar oreilly chevrolet camaro'],
-            "nascar o reilly ford mustang": ['nascar xfinity ford mustang', 'nascar oreilly ford mustang'],
-            "nascar o reilly toyota supra": ['nascar xfinity toyota supra', 'nascar oreilly toyota supra'],
-            'circuito de jerez': ['circuito de jerez angel nieto']
-        };
-
-        function normName(value) {
-            return String(value == null ? '' : value)
-                .replace(/[’‘]/g, "'").replace(/[–—]/g, '-')
-                .replace(/&/g, ' and ')
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9 ]+/g, ' ')
-                .replace(/\s+/g, ' ').trim();
-        }
-
-        function bigramDice(a, b) {
-            if (a === b) return 1;
-            if (a.length < 2 || b.length < 2) return 0;
-            const grams = new Map();
-            for (let i = 0; i < a.length - 1; i++) {
-                const g = a.slice(i, i + 2);
-                grams.set(g, (grams.get(g) || 0) + 1);
-            }
-            let hits = 0;
-            for (let i = 0; i < b.length - 1; i++) {
-                const g = b.slice(i, i + 2);
-                const c = grams.get(g) || 0;
-                if (c > 0) { hits++; grams.set(g, c - 1); }
-            }
-            return (2 * hits) / ((a.length - 1) + (b.length - 1));
-        }
-
-        function nameSimilarity(a, b) {
-            const ta = new Set(a.split(' ')), tb = new Set(b.split(' '));
-            let inter = 0;
-            ta.forEach(t => { if (tb.has(t)) inter++; });
-            const union = new Set([...ta, ...tb]).size || 1;
-            const jaccard = inter / union;
-            const dice = bigramDice(a, b);
-            const compactA = a.replace(/ /g, ''), compactB = b.replace(/ /g, '');
-            const compactDice = bigramDice(compactA, compactB);
-            return Math.max(jaccard, dice, compactDice * 0.97);
-        }
-
-        function renderOauthCard() {
-            return `<div class="oauth-card">
-                <div class="oauth-head">
-                    <div>
-                        <div class="oauth-title">📦 Статический режим — всё хранится в браузере</div>
-                        <div class="oauth-desc">Планировщик работает без сервера и подходит для GitHub Pages: расписание загружается из <code>schedule.json</code>, а план, лицензии, гараж и знание трасс — из <code>localStorage</code>.</div>
-                    </div>
-                    <span class="card-badge badge-owned">Без бэкенда</span>
-                </div>
-                <div class="oauth-note">
-                    Лицензии и купленный контент отметьте вручную ниже — данные сохранятся только в этом браузере.
-                    Чтобы перенести план, гараж, лицензии и знание трасс, используйте кнопки «Экспорт данных» и «Импорт данных» в разделе «Ваш план заездов».
-                    Расписание сезона обновляется локально скриптом <code>fetch_schedule.py</code> и загружается на GitHub вместе с сайтом.
-                </div>
-            </div>`;
         }
 
         // --- RECOMMENDATION DETAILS (раскрывающаяся карточка) ---
@@ -2524,12 +2471,16 @@
         // --- PICKER MODAL ---
         function openPicker(type) {
             if (!scheduleData) return;
+            if (!type || !PICKER_TITLES[type]) return;
             if ((type === 'series' || type === 'car' || type === 'track') && !getCurrentSeries()) return;
 
             state.picker = type;
             state.search = "";
             state.filter = type === 'recommend' ? 'available' : 'all';
             state.garageTab = 'cars';
+            state.garageCategory = 'all';
+            state.garageAccess = 'all';
+            state.garageKnowledge = 'all';
             state.recCategory = 'all';
             state.recLicense = 'all';
             state.recExpanded = null;
@@ -2537,7 +2488,8 @@
 
             renderPicker();
             overlay.classList.remove('hidden');
-            if (type !== 'profile') setTimeout(() => searchInput.focus(), 50);
+            const hideSearch = type === 'garage' && state.garageTab === 'licenses';
+            if (!hideSearch) setTimeout(() => searchInput.focus(), 50);
         }
 
         function closePicker() {
@@ -2572,9 +2524,44 @@
         function setGarageTab(tab) {
             state.garageTab = tab;
             state.filter = 'all';
+            state.garageKnowledge = 'all';
             state.search = '';
             searchInput.value = '';
             renderPicker();
+        }
+
+        function setGarageCategory(id) {
+            state.garageCategory = (id && scheduleData.categories && scheduleData.categories[id]) ? id : 'all';
+            renderPicker(true);
+        }
+
+        function setGarageAccess(id) {
+            state.garageAccess = ['all', 'free', 'paid'].includes(id) ? id : 'all';
+            renderPicker(true);
+        }
+
+        function setGarageKnowledge(id) {
+            state.garageKnowledge = ['all', 'learned', 'unlearned'].includes(id) ? id : 'all';
+            renderPicker(true);
+        }
+
+        function resetGarageFilters(resetSearch) {
+            state.filter = 'all';
+            state.garageCategory = 'all';
+            state.garageAccess = 'all';
+            state.garageKnowledge = 'all';
+            if (resetSearch) {
+                state.search = '';
+                searchInput.value = '';
+            }
+            renderPicker(true);
+        }
+
+        function garageEmptyHtml() {
+            const hasFilters = state.filter !== 'all' || state.garageCategory !== 'all' || state.garageAccess !== 'all'
+                || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all') || !!state.search;
+            if (!hasFilters) return '<div class="modal-empty">Ничего не найдено</div>';
+            return `<div class="modal-empty">Ничего не найдено<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="resetGarageFilters(true)">✕ Сбросить фильтры и поиск</button></div>`;
         }
 
         // --- MODAL HEADER / FILTERS ---
@@ -2585,15 +2572,21 @@
                 return s ? s.series : '';
             }
             if (type === 'garage') {
-                return `${ownedCars.size} ${getNoun(ownedCars.size, 'авто', 'авто', 'авто')} • ${ownedTracks.size} ${getNoun(ownedTracks.size, 'трасса', 'трассы', 'трасс')} • ${learnedTracks.size} ${getNoun(learnedTracks.size, 'изучена', 'изучено', 'изучено')}`;
+                return `${ownedCars.size} ${getNoun(ownedCars.size, 'авто', 'авто', 'авто')} • ${ownedTracks.size} ${getNoun(ownedTracks.size, 'трасса', 'трассы', 'трасс')} • ${learnedTracks.size} ${getNoun(learnedTracks.size, 'изучена', 'изучено', 'изучено')} • 🪪 ${licenseCompactText()}`;
             }
             if (type === 'recommend') {
                 return `${scheduleData.season} • с учётом лицензий и гаража`;
             }
-            if (type === 'profile') {
-                return 'Укажите лицензии вручную — они хранятся в localStorage браузера';
-            }
             return scheduleData.season || '';
+        }
+
+        function filterRowHtml(label, chips, handler, activeId, title) {
+            return `<div class="filter-row">
+                <span class="filter-label">${label}</span>
+                <div class="filter-group">${chips.map(c =>
+                    `<button type="button" class="chip ${activeId === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${esc(c.label)}</button>`
+                ).join('')}</div>
+            </div>`;
         }
 
         function renderFilters() {
@@ -2604,26 +2597,56 @@
             if (type === 'garage') {
                 const tabs = [
                     { id: 'cars', label: `🚗 Машины (${ownedCars.size}/${allCarsList.length})` },
-                    { id: 'tracks', label: `🏁 Трассы (${ownedTracks.size}/${allTracksList.length})` }
+                    { id: 'tracks', label: `🏁 Трассы (${ownedTracks.size}/${allTracksList.length})` },
+                    { id: 'licenses', label: '🪪 Лицензии' }
                 ];
                 html += '<div class="filter-group">' + tabs.map(t =>
-                    `<button class="chip ${state.garageTab === t.id ? 'active' : ''}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
-                ).join('') + '</div><div class="filter-sep"></div>';
+                    `<button type="button" class="chip ${state.garageTab === t.id ? 'active' : ''}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
+                ).join('') + '</div>';
 
-                if (state.garageTab === 'cars') {
-                    chips = [
+                if (state.garageTab === 'cars' || state.garageTab === 'tracks') {
+                    const cats = Object.keys(scheduleData.categories || {});
+                    const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
+                        const meta = CATEGORY_META[c] || { emoji: '🏁', label: c };
+                        return { id: c, label: `${meta.emoji} ${meta.label || c}` };
+                    }));
+                    const statusChips = state.garageTab === 'cars'
+                        ? [
+                            { id: 'all', label: 'Все' },
+                            { id: 'owned', label: 'В гараже' },
+                            { id: 'not-owned', label: 'Не куплены' }
+                        ]
+                        : [
+                            { id: 'all', label: 'Все' },
+                            { id: 'owned', label: 'Куплены' },
+                            { id: 'not-owned', label: 'Не куплены' }
+                        ];
+                    const accessChips = [
                         { id: 'all', label: 'Все' },
-                        { id: 'owned', label: 'В гараже' },
-                        { id: 'not-owned', label: 'Не куплены' }
+                        { id: 'free', label: 'В подписке' },
+                        { id: 'paid', label: 'Платные' }
                     ];
-                } else {
-                    chips = [
-                        { id: 'all', label: 'Все' },
-                        { id: 'owned', label: 'Куплены' },
-                        { id: 'not-owned', label: 'Не куплены' },
-                        { id: 'learned', label: '🎓 Изучены' },
-                        { id: 'unlearned', label: 'Не изучены' }
-                    ];
+
+                    html += filterRowHtml('Категория', catChips, 'setGarageCategory', state.garageCategory, 'Тип серии, в которой используется контент');
+                    html += filterRowHtml('Наличие', statusChips, 'setFilter', state.filter);
+                    if (state.garageTab === 'tracks') {
+                        const knowChips = [
+                            { id: 'all', label: 'Все' },
+                            { id: 'learned', label: '🎓 Изучены' },
+                            { id: 'unlearned', label: 'Не изучены' }
+                        ];
+                        html += filterRowHtml('Знание', knowChips, 'setGarageKnowledge', state.garageKnowledge, 'Уровень знания трассы');
+                    }
+                    html += filterRowHtml('Контент', accessChips, 'setGarageAccess', state.garageAccess, 'Входит в подписку или покупается отдельно');
+
+                    const active = state.filter !== 'all' || state.garageCategory !== 'all'
+                        || state.garageAccess !== 'all' || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all');
+                    if (active) {
+                        html += '<div class="filter-actions"><button type="button" class="chip chip-reset" onclick="resetGarageFilters()">✕ Сбросить фильтры</button></div>';
+                    }
+                    modalFilters.innerHTML = html;
+                    modalFilters.style.display = 'flex';
+                    return;
                 }
             } else if (type === 'track') {
                 chips = [
@@ -2662,15 +2685,9 @@
                     { id: 'full', label: 'Весь сезон' },
                     { id: 'potential', label: 'Потенциально' }
                 ];
-                const row = (label, chips, handler, title) => `<div class="filter-row">
-                    <span class="filter-label">${label}</span>
-                    <div class="filter-group">${chips.map(c =>
-                        `<button class="chip ${(handler === 'setFilter' ? state.filter : handler === 'setRecCategory' ? state.recCategory : state.recLicense) === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${esc(c.label)}</button>`
-                    ).join('')}</div>
-                </div>`;
-                html += row('Категория', catChips, 'setRecCategory') +
-                    row('Лицензия', licChips, 'setRecLicense', 'Показать серии, требующие выбранную лицензию') +
-                    row('Показывать', statusChips, 'setFilter');
+                html += filterRowHtml('Категория', catChips, 'setRecCategory', state.recCategory) +
+                    filterRowHtml('Лицензия', licChips, 'setRecLicense', state.recLicense, 'Показать серии, требующие выбранную лицензию') +
+                    filterRowHtml('Показывать', statusChips, 'setFilter', state.filter);
                 modalFilters.innerHTML = html;
                 modalFilters.style.display = 'flex';
                 return;
@@ -2700,46 +2717,12 @@
 
             modalTitle.textContent = PICKER_TITLES[type] || 'Выбор';
             modalSubtitle.textContent = buildPickerSubtitle(type);
-            searchInput.parentElement.style.display = type === 'profile' ? 'none' : '';
-            document.querySelector('.modal-close').style.marginLeft = type === 'profile' ? 'auto' : '';
+            searchInput.parentElement.style.display = (type === 'garage' && state.garageTab === 'licenses') ? 'none' : '';
+            document.querySelector('.modal-close').style.marginLeft = (type === 'garage' && state.garageTab === 'licenses') ? 'auto' : '';
             renderFilters();
 
             const q = state.search;
             let html = '';
-
-            if (type === 'profile') {
-                html += renderOauthCard();
-                LICENSE_DISCIPLINES.forEach(d => {
-                    const cur = licenses[d.id] || 'Rookie';
-                    html += `
-                        <div class="license-card">
-                            <div class="license-head">
-                                <div>
-                                    <div class="license-name">${d.emoji} ${esc(d.name)}</div>
-                                    <div class="license-desc">${esc(d.desc)}</div>
-                                </div>
-                                <div>
-                                    <div class="license-current">Ваша лицензия: <b>${esc(licenseRequiredText(cur))}</b></div>
-                                </div>
-                            </div>
-                            <div class="license-classes">
-                                ${LICENSE_ORDER.map(c => `<button class="lic-btn ${c === cur ? 'active' : ''}" onclick="setLicense('${d.id}','${c}')">${esc(licenseRequiredText(c))}</button>`).join('')}
-                            </div>
-                        </div>
-                    `;
-                });
-                html += `<div class="profile-note">
-                    <b>Как это работает.</b> Планировщик считает серию доступной, если ваша лицензия не ниже требуемой iRacing
-                    (например, с Class C доступны серии Rookie, D и C). У каждой дисциплины своя лицензия: Sports Car и Formula Car учитываются раздельно,
-                    как в iRacing. Требования берутся из актуального расписания <code>schedule.json</code>.
-                    <br><br>
-                    <b>Хранение данных.</b> Лицензии, купленные машины и трассы, уровни знания трасс и план заездов сохраняются в <code>localStorage</code> этого браузера.
-                    План можно выгрузить в JSON и загрузить на другом устройстве.
-                </div>`;
-                modalGrid.innerHTML = html;
-                modalGrid.scrollTop = scrollTop;
-                return;
-            }
 
             if (type === 'category') {
                 const entries = Object.entries(scheduleData.categories);
@@ -2884,11 +2867,16 @@
 
             else if (type === 'garage') {
                 if (state.garageTab === 'cars') {
+                    const catFilter = state.garageCategory || 'all';
+                    const accessFilter = state.garageAccess || 'all';
                     const filtered = allCarsList
                         .map((c, idx) => ({ c, idx }))
                         .filter(({ c }) => {
                             const owned = ownedCars.has(c.name);
                             if (q && !c.name.toLowerCase().includes(q)) return false;
+                            if (catFilter !== 'all' && !(c.cats && c.cats.has(catFilter))) return false;
+                            if (accessFilter === 'free' && !c.free) return false;
+                            if (accessFilter === 'paid' && c.free) return false;
                             if (state.filter === 'owned' && !owned) return false;
                             if (state.filter === 'not-owned' && owned) return false;
                             return true;
@@ -2902,6 +2890,7 @@
                                 <div class="card-body">
                                     <div class="card-badges">
                                         ${c.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">В гараже</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
+                                        ${categoryBadgesHtml(c.cats)}
                                     </div>
                                     <div class="card-title">${esc(c.name)}</div>
                                     ${!c.free ? `<div class="card-toggles"><button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedCarByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? '✓ В гараже' : '+ Добавить в гараж'}</button></div>` : ''}
@@ -2909,18 +2898,24 @@
                             </div>
                         `;
                     });
-                    modalGrid.innerHTML = html || '<div class="modal-empty">Ничего не найдено</div>';
-                } else {
+                    modalGrid.innerHTML = html || garageEmptyHtml();
+                } else if (state.garageTab === 'tracks') {
+                    const catFilter = state.garageCategory || 'all';
+                    const accessFilter = state.garageAccess || 'all';
+                    const knowFilter = state.garageKnowledge || 'all';
                     const filtered = allTracksList
                         .map((t, idx) => ({ t, idx }))
                         .filter(({ t }) => {
                             const owned = ownedTracks.has(t.base);
                             const learned = learnedTracks.has(t.base);
                             if (q && !t.base.toLowerCase().includes(q)) return false;
+                            if (catFilter !== 'all' && !(t.cats && t.cats.has(catFilter))) return false;
+                            if (accessFilter === 'free' && !t.free) return false;
+                            if (accessFilter === 'paid' && t.free) return false;
                             if (state.filter === 'owned' && !owned) return false;
                             if (state.filter === 'not-owned' && owned) return false;
-                            if (state.filter === 'learned' && !learned) return false;
-                            if (state.filter === 'unlearned' && learned) return false;
+                            if (knowFilter === 'learned' && !learned) return false;
+                            if (knowFilter === 'unlearned' && learned) return false;
                             return true;
                         });
 
@@ -2934,6 +2929,7 @@
                                     <div class="card-badges">
                                         ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
                                         ${learned ? '<span class="card-badge badge-learned">🎓 Изучена</span>' : ''}
+                                        ${categoryBadgesHtml(t.cats)}
                                     </div>
                                     <div class="card-title">${esc(t.base)}</div>
                                     <div class="card-toggles">
@@ -2944,7 +2940,37 @@
                             </div>
                         `;
                     });
-                    modalGrid.innerHTML = html || '<div class="modal-empty">Ничего не найдено</div>';
+                    modalGrid.innerHTML = html || garageEmptyHtml();
+                } else {
+                    // Вкладка «Лицензии»: выбор имеющихся лицензий по дисциплинам
+                    LICENSE_DISCIPLINES.forEach(d => {
+                        const cur = licenses[d.id] || 'Rookie';
+                        html += `
+                            <div class="license-card">
+                                <div class="license-head">
+                                    <div>
+                                        <div class="license-name">${d.emoji} ${esc(d.name)}</div>
+                                        <div class="license-desc">${esc(d.desc)}</div>
+                                    </div>
+                                    <div>
+                                        <div class="license-current">Ваша лицензия: <b>${esc(licenseRequiredText(cur))}</b></div>
+                                    </div>
+                                </div>
+                                <div class="license-classes">
+                                    ${LICENSE_ORDER.map(c => `<button class="lic-btn ${c === cur ? 'active' : ''}" onclick="setLicense('${d.id}','${c}')">${esc(licenseRequiredText(c))}</button>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `<div class="profile-note">
+                        <b>Как это работает.</b> Планировщик считает серию доступной, если ваша лицензия не ниже требуемой iRacing
+                        (например, с Class C доступны серии Rookie, D и C). У каждой дисциплины своя лицензия: Sports Car и Formula Car учитываются раздельно,
+                        как в iRacing. Требования берутся из актуального расписания <code>schedule.json</code>.
+                        <br><br>
+                        <b>Хранение данных.</b> Лицензии, купленные машины и трассы, уровни знания трасс и план заездов сохраняются в <code>localStorage</code> этого браузера.
+                        Состояние можно выгрузить в JSON кнопкой «Экспорт данных» и загрузить на другом устройстве.
+                    </div>`;
+                    modalGrid.innerHTML = html;
                 }
             }
 

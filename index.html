@@ -494,6 +494,11 @@
             padding: 0.85rem 1.5rem 0;
         }
         .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .filter-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; width: 100%; }
+        .filter-label {
+            font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.6px;
+            color: var(--text-muted); font-weight: 600; min-width: 78px; flex-shrink: 0;
+        }
         .filter-sep { width: 1px; height: 20px; background: var(--border); }
         .chip {
             background: rgba(255, 255, 255, 0.05);
@@ -874,6 +879,59 @@
         .cal-more { font-size: 0.55rem; color: var(--text-muted); padding-left: 3px; }
 
         /* RECOMMENDATIONS */
+        .rec-week { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.55rem; }
+        .rec-week + .rec-week { margin-top: 0.85rem; }
+        .rec-week-head {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding-bottom: 0.45rem; border-bottom: 1px solid var(--border);
+        }
+        .rec-week-title { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+        .rec-week-num {
+            font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.9rem;
+            color: var(--text-main); letter-spacing: 0.4px;
+        }
+        .rec-week-dates { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+        .rec-week-count { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+        .rec-week-list {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 0.5rem;
+        }
+        .rec-row {
+            display: flex; align-items: center; gap: 0.65rem;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.45rem 0.55rem; cursor: pointer;
+            transition: all 0.16s ease; text-align: left; outline: none;
+        }
+        .rec-row:hover {
+            border-color: var(--accent); background: rgba(239, 68, 68, 0.07);
+            transform: translateY(-1px);
+        }
+        .rec-row:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .rec-row.selected {
+            border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow);
+            background: rgba(239, 68, 68, 0.08);
+        }
+        .rec-row-img {
+            width: 78px; height: 46px; border-radius: 6px; object-fit: cover;
+            flex-shrink: 0; background: #1c1c1f; display: block;
+        }
+        .rec-row-main { flex: 1; min-width: 0; }
+        .rec-row-title {
+            font-weight: 600; font-size: 0.8rem; line-height: 1.28;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .rec-row-track {
+            font-size: 0.71rem; color: var(--text-main); margin-top: 0.18rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .rec-row-sub {
+            font-size: 0.67rem; color: var(--text-muted); margin-top: 0.12rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .rec-row-badges {
+            display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;
+            flex-shrink: 0; max-width: 132px;
+        }
+        .rec-row-badges .card-badge { margin-bottom: 0; font-size: 0.58rem; padding: 0.15rem 0.4rem; white-space: nowrap; }
         .rec-summary { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
         .rec-stat {
             background: linear-gradient(145deg, rgba(6, 182, 212, 0.08), rgba(255, 255, 255, 0.02));
@@ -948,6 +1006,8 @@
             .calendar-card { padding: 1rem; }
             .cal-cell { min-height: 68px; }
             .rec-summary { grid-template-columns: 1fr; }
+            .rec-week-list { grid-template-columns: 1fr; }
+            .rec-row-badges { max-width: 108px; }
             .modal-overlay { padding: 0.75rem; }
             .modal-search { margin-left: 0; width: 100%; }
             .modal-search input { width: 100%; }
@@ -1157,12 +1217,12 @@
         );
 
         const CATEGORY_META = {
-            "OVAL": { emoji: "🏟️", color: "#f97316" },
-            "SPORTS CAR": { emoji: "🏎️", color: "#06b6d4" },
-            "FORMULA CAR": { emoji: "🏎️", color: "#a855f7" },
-            "DIRT OVAL": { emoji: "🟤", color: "#eab308" },
-            "DIRT ROAD": { emoji: "🌲", color: "#22c55e" },
-            "UNRANKED": { emoji: "🏁", color: "#71717a" }
+            "OVAL": { emoji: "🏟️", color: "#f97316", label: "Овалы" },
+            "SPORTS CAR": { emoji: "🏎️", color: "#06b6d4", label: "Спорткары" },
+            "FORMULA CAR": { emoji: "🏎️", color: "#a855f7", label: "Формулы" },
+            "DIRT OVAL": { emoji: "🟤", color: "#eab308", label: "Грязь: овал" },
+            "DIRT ROAD": { emoji: "🌲", color: "#22c55e", label: "Грязь: трасса" },
+            "UNRANKED": { emoji: "🏁", color: "#71717a", label: "Без лицензии" }
         };
 
         const PICKER_TITLES = {
@@ -1235,6 +1295,7 @@
             filter: "all",
             garageTab: "cars",
             recCategory: "all",
+            recLicense: "all",
             time: "",
             duration: 60
         };
@@ -1295,6 +1356,20 @@
             try {
                 return new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
             } catch (e) { return iso; }
+        }
+
+        // Диапазон недели сезона: «15–21 дек» или «29 дек – 4 янв»
+        function formatWeekRange(iso) {
+            const d = parseIsoLocal(iso);
+            if (isNaN(d.getTime())) return '';
+            const e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
+            const sm = MONTH_SHORT[d.getMonth()], em = MONTH_SHORT[e.getMonth()];
+            if (d.getMonth() === e.getMonth()) return `${d.getDate()}–${e.getDate()} ${sm}`;
+            return `${d.getDate()} ${sm} – ${e.getDate()} ${em}`;
+        }
+
+        function categoryLabel(cat) {
+            return (CATEGORY_META[cat] && CATEGORY_META[cat].label) || cat || '';
         }
 
         function pad2(n) { return String(n).padStart(2, '0'); }
@@ -2324,6 +2399,8 @@
             state.search = "";
             state.filter = type === 'recommend' ? 'available' : 'all';
             state.garageTab = 'cars';
+            state.recCategory = 'all';
+            state.recLicense = 'all';
             searchInput.value = "";
 
             renderPicker();
@@ -2343,6 +2420,16 @@
 
         function setFilter(id) {
             state.filter = id;
+            renderPicker(true);
+        }
+
+        function setRecCategory(id) {
+            state.recCategory = id || 'all';
+            renderPicker(true);
+        }
+
+        function setRecLicense(id) {
+            state.recLicense = id || 'all';
             renderPicker(true);
         }
 
@@ -2424,11 +2511,33 @@
                     { id: 'full', label: 'Полный сезон' }
                 ];
             } else if (type === 'recommend') {
-                chips = [
+                const cats = Object.keys(scheduleData.categories || {});
+                const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
+                    const meta = CATEGORY_META[c] || { emoji: '🏁', label: c };
+                    return { id: c, label: `${meta.emoji} ${meta.label || c}` };
+                }));
+                const present = new Set();
+                Object.values(scheduleData.categories || {}).forEach(list => list.forEach(s => present.add(s.license || 'Rookie')));
+                const licChips = [{ id: 'all', label: 'Любая' }].concat(
+                    LICENSE_ORDER.filter(l => present.has(l)).map(l => ({ id: l, label: LICENSE_LABELS[l] || l }))
+                );
+                const statusChips = [
                     { id: 'available', label: 'Можно сейчас' },
                     { id: 'full', label: 'Весь сезон' },
                     { id: 'potential', label: 'Потенциально' }
                 ];
+                const row = (label, chips, handler, title) => `<div class="filter-row">
+                    <span class="filter-label">${label}</span>
+                    <div class="filter-group">${chips.map(c =>
+                        `<button class="chip ${(handler === 'setFilter' ? state.filter : handler === 'setRecCategory' ? state.recCategory : state.recLicense) === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${esc(c.label)}</button>`
+                    ).join('')}</div>
+                </div>`;
+                html += row('Категория', catChips, 'setRecCategory') +
+                    row('Лицензия', licChips, 'setRecLicense', 'Показать серии, требующие выбранную лицензию') +
+                    row('Показывать', statusChips, 'setFilter');
+                modalFilters.innerHTML = html;
+                modalFilters.style.display = 'flex';
+                return;
             }
 
             if (chips.length) {
@@ -2704,71 +2813,133 @@
             }
 
             else if (type === 'recommend') {
+                const q = state.search;
+                const catFilter = state.recCategory || 'all';
+                const licFilter = state.recLicense || 'all';
+                const status = state.filter;
+                const categories = scheduleData.categories || {};
                 const all = [];
-                for (const [category, seriesList] of Object.entries(scheduleData.categories)) {
+
+                Object.keys(categories).forEach((category, catIdx) => {
+                    if (catFilter !== 'all' && category !== catFilter) return;
+                    const seriesList = categories[category] || [];
                     seriesList.forEach((s, seriesIndex) => {
                         const a = seriesAvailability(s);
-                        if (a.licenseOk && (a.carOwned || a.ownedWeeks > 0)) {
-                            all.push({ category, seriesIndex, s, a });
-                        }
+                        if (!a.licenseOk) return;
+                        const reqLicense = s.license || 'Rookie';
+                        if (licFilter !== 'all' && reqLicense !== licFilter) return;
+                        const seriesHay = (s.series + ' ' + s.cars.map(c => c.name).join(' ')).toLowerCase();
+                        const seriesMatch = !q || seriesHay.includes(q);
+                        s.tracks.forEach((t, trackIndex) => {
+                            const base = getTrackBase(t);
+                            const trackOwned = ownedTracks.has(base);
+                            const pairAvailable = a.carOwned && trackOwned;
+                            const pairPotential = a.carOwned !== trackOwned;
+                            if (status === 'available' && !pairAvailable) return;
+                            if (status === 'full' && !a.full) return;
+                            if (status === 'potential' && !pairPotential) return;
+                            if (!seriesMatch) {
+                                const trackHay = ((t.track || '') + ' ' + base).toLowerCase();
+                                if (!q || !trackHay.includes(q)) return;
+                            }
+                            all.push({
+                                category, catIdx, seriesIndex, trackIndex,
+                                week: Number(t.week) || 0, date: t.date || '',
+                                track: t.track || base, base, trackOwned,
+                                pairAvailable, pairPotential, s, a, reqLicense
+                            });
+                        });
                     });
-                }
+                });
 
                 all.sort((x, y) => {
+                    const wx = Number.isFinite(x.week) ? x.week : 999;
+                    const wy = Number.isFinite(y.week) ? y.week : 999;
+                    if (wx !== wy) return wx - wy;
+                    if (x.catIdx !== y.catIdx) return x.catIdx - y.catIdx;
                     if (x.a.full !== y.a.full) return x.a.full ? -1 : 1;
-                    if (x.a.availableNow !== y.a.availableNow) return x.a.availableNow ? -1 : 1;
                     if (x.a.carOwned !== y.a.carOwned) return x.a.carOwned ? -1 : 1;
-                    if (y.a.ownedWeeks !== x.a.ownedWeeks) return y.a.ownedWeeks - x.a.ownedWeeks;
                     return x.s.series.localeCompare(y.s.series);
                 });
 
-                recommendationView = all.filter(({ s, a }) => {
-                    if (q && !s.series.toLowerCase().includes(q) && !s.cars.some(c => c.name.toLowerCase().includes(q))) return false;
-                    if (state.filter === 'available' && !a.availableNow) return false;
-                    if (state.filter === 'full' && !a.full) return false;
-                    if (state.filter === 'potential' && (a.availableNow || a.full)) return false;
-                    return true;
-                });
+                recommendationView = all;
 
-                recommendationView.forEach((rec, i) => {
-                    const { category, s, a } = rec;
-                    const img = getSeriesImage(s) || PLACEHOLDER_CAR;
-                    const isCurrent = (category === state.category) &&
-                        (scheduleData.categories[category][state.seriesIndex] === s);
-                    const pct = a.total > 0 ? Math.round((a.ownedWeeks / a.total) * 100) : 0;
-                    const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (s.cars.length > 2 ? ` +${s.cars.length - 2}` : '');
-                    html += `
-                        <div class="card static-card${isCurrent ? ' selected' : ''}" role="button" tabindex="0"
-                             onclick="chooseRecommendation(${i})"
-                             onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRecommendation(${i});}">
-                            ${imgTag(img, PLACEHOLDER_CAR, 'card-img')}
-                            <div class="card-body">
-                                <div class="card-badges">
-                                    ${licenseBadgeHtml(a.license)}
-                                    ${a.carOwned ? '<span class="card-badge badge-owned">🚗 Машина ✓</span>' : '<span class="card-badge badge-muted">Нужна машина</span>'}
-                                    ${a.full ? '<span class="card-badge badge-free">Весь сезон ✓</span>' : `<span class="card-badge ${a.ownedWeeks ? 'badge-owned' : 'badge-muted'}">${a.ownedWeeks}/${a.total} трасс</span>`}
-                                </div>
-                                <div class="card-title">${esc(s.series)}</div>
-                                <div class="card-sub">${esc(category)} • ${esc(carNames)}</div>
-                                ${a.ownedWeeks > 0
-                                    ? (a.full
-                                        ? `<div class="card-sub">Доступны все ${a.total} ${getNoun(a.total, 'неделя', 'недели', 'недель')} сезона</div>`
-                                        : `<div class="card-sub">Доступные недели: ${a.ownedWeekNumbers.join(', ')}</div>`)
-                                    : `<div class="card-sub">Нет купленных трасс для этой серии</div>`}
-                                <div class="mini-progress"><div style="width:${pct}%"></div></div>
-                            </div>
-                        </div>
-                    `;
-                });
+                const uniqSeries = new Set(all.map(r => r.category + '::' + r.s.series)).size;
+                const uniqWeeks = new Set(all.map(r => r.week)).size;
+                modalSubtitle.textContent = all.length
+                    ? `${scheduleData.season || ''} • серий: ${uniqSeries} • недель: ${uniqWeeks} • с учётом лицензий и гаража`
+                    : `${scheduleData.season || ''} • с учётом лицензий и гаража`;
 
-                if (!html) {
-                    const hint = state.filter === 'available'
-                        ? 'Нет серий, которые можно катать уже сейчас: проверьте лицензии и отметьте купленные машины и трассы в «Моём гараже».'
-                        : (state.filter === 'full'
+                if (!all.length) {
+                    const hint = status === 'potential'
+                        ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категории и лицензии.'
+                        : (status === 'full'
                             ? 'Пока нет серий, полностью проходимых на вашем контенте с вашей лицензией.'
-                            : 'Ничего не найдено.');
-                    html = `<div class="modal-empty">${hint}</div>`;
+                            : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категории и лицензии, лицензии в профиле и купленные машины/трассы в «Моём гараже».');
+                    modalGrid.innerHTML = `<div class="modal-empty">${hint}</div>`;
+                    modalGrid.scrollTop = scrollTop;
+                    return;
                 }
+
+                const byWeek = new Map();
+                all.forEach((rec, i) => {
+                    if (!byWeek.has(rec.week)) byWeek.set(rec.week, []);
+                    byWeek.get(rec.week).push({ rec, i });
+                });
+
+                byWeek.forEach((items, week) => {
+                    const dateCounts = new Map();
+                    items.forEach(({ rec }) => {
+                        if (rec.date) dateCounts.set(rec.date, (dateCounts.get(rec.date) || 0) + 1);
+                    });
+                    let bestDate = '', bestCount = 0;
+                    dateCounts.forEach((cnt, d) => { if (cnt > bestCount) { bestCount = cnt; bestDate = d; } });
+                    const range = bestDate ? formatWeekRange(bestDate) : '';
+                    html += `<div class="rec-week">
+                        <div class="rec-week-head">
+                            <div class="rec-week-title">
+                                <span class="rec-week-num">Неделя ${week}</span>
+                                ${range ? `<span class="rec-week-dates">${esc(range)}</span>` : ''}
+                            </div>
+                            <span class="rec-week-count">${items.length} ${getNoun(items.length, 'серия', 'серии', 'серий')}</span>
+                        </div>
+                        <div class="rec-week-list">`;
+                    items.forEach(({ rec, i }) => {
+                        const { category, s, a, trackOwned } = rec;
+                        const img = getSeriesImage(s) || PLACEHOLDER_CAR;
+                        const isCurrent = category === state.category &&
+                            (scheduleData.categories[category] || [])[state.seriesIndex] === s &&
+                            state.trackIndex === rec.trackIndex;
+                        const meta = CATEGORY_META[category] || { emoji: '🏁', label: category };
+                        const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (s.cars.length > 2 ? ` +${s.cars.length - 2}` : '');
+                        const trackLabel = `${rec.track}${rec.date ? ' • ' + formatDate(rec.date) : ''}`;
+                        const carsLabel = carNames + (a.full ? '' : ` • недель: ${a.ownedWeeks}/${a.total}`);
+                        const badges = [
+                            licenseBadgeHtml(a.license),
+                            a.carOwned
+                                ? '<span class="card-badge badge-owned">🚗 Машина ✓</span>'
+                                : '<span class="card-badge badge-warn">🚗 Нужна машина</span>',
+                            trackOwned
+                                ? '<span class="card-badge badge-owned">🏁 Трасса ✓</span>'
+                                : '<span class="card-badge badge-warn">🏁 Нужна трасса</span>',
+                            a.full ? '<span class="card-badge badge-free">Весь сезон ✓</span>' : ''
+                        ].filter(Boolean).join('');
+                        html += `
+                            <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0"
+                                 onclick="chooseRecommendation(${i})"
+                                 onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRecommendation(${i});}">
+                                ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
+                                <div class="rec-row-main">
+                                    <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
+                                    <div class="rec-row-track" title="${esc(trackLabel)}">${meta.emoji} ${esc(meta.label || category)} • 🏁 ${esc(trackLabel)}</div>
+                                    <div class="rec-row-sub" title="${esc(carsLabel)}">🚗 ${esc(carsLabel)}</div>
+                                </div>
+                                <div class="rec-row-badges">${badges}</div>
+                            </div>`;
+                    });
+                    html += '</div></div>';
+                });
+
                 modalGrid.innerHTML = html;
             }
 
@@ -2826,15 +2997,17 @@
             state.category = rec.category;
             state.seriesIndex = rec.seriesIndex;
             state.carIndex = 0;
-            state.trackIndex = 0;
+            state.trackIndex = rec.trackIndex;
             state.time = '';
 
             const series = getCurrentSeries();
             if (series) {
                 const ownedCarIdx = series.cars.findIndex(c => ownedCars.has(c.name));
                 if (ownedCarIdx >= 0) state.carIndex = ownedCarIdx;
-                const ownedTrackIdx = series.tracks.findIndex(t => ownedTracks.has(getTrackBase(t)));
-                if (ownedTrackIdx >= 0) state.trackIndex = ownedTrackIdx;
+                // В карточке рекомендации указана конкретная неделя — выбираем именно её.
+                if (rec.trackIndex >= 0 && rec.trackIndex < series.tracks.length) {
+                    state.trackIndex = rec.trackIndex;
+                }
             }
 
             syncDateToTrack();

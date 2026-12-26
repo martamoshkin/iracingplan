@@ -1109,8 +1109,8 @@
                 <h2>Ваш план заездов</h2>
                 <div class="sessions-actions">
                     <button class="btn-chip" onclick="openPicker('recommend')" title="Подобрать серии на основе вашего гаража">✨ Что могу катать</button>
-                    <button class="btn-chip" onclick="exportPlanJson()" title="Скачать план заездов в JSON-файл">💾 Экспорт плана</button>
-                    <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить план заездов из JSON-файла">📂 Импорт плана</button>
+                    <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс">💾 Экспорт данных</button>
+                    <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла">📂 Импорт данных</button>
                     <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)">📅 Экспорт .ics</button>
                     <span id="sessionCount" style="color: var(--text-muted); font-size: 0.9rem;">0 сессий</span>
                     <input type="file" id="planImportInput" accept="application/json,.json" style="display:none" onchange="importPlanJson(event)">
@@ -1824,21 +1824,73 @@
             } catch (e) { return null; }
         }
 
+        function getUiStateSnapshot() {
+            const series = getCurrentSeries();
+            const car = getCurrentCar();
+            const track = getCurrentTrack();
+            return {
+                category: state.category,
+                series: series ? series.series : null,
+                car: car ? car.name : null,
+                trackWeek: track ? track.week : null,
+                date: dateInput.value || null,
+                time: state.time || '',
+                duration: state.duration || 60
+            };
+        }
+
         function saveUiState() {
             try {
-                const series = getCurrentSeries();
-                const car = getCurrentCar();
-                const track = getCurrentTrack();
-                localStorage.setItem(UI_STATE_KEY, JSON.stringify({
-                    category: state.category,
-                    series: series ? series.series : null,
-                    car: car ? car.name : null,
-                    trackWeek: track ? track.week : null,
-                    date: dateInput.value || null,
-                    time: state.time || '',
-                    duration: state.duration || 60
-                }));
+                localStorage.setItem(UI_STATE_KEY, JSON.stringify(getUiStateSnapshot()));
             } catch (e) { /* ignore */ }
+        }
+
+        function applyImportedUiState(ui) {
+            if (!ui || typeof ui !== 'object') return false;
+            const cats = Object.keys((scheduleData && scheduleData.categories) || {});
+            if (!cats.length) return false;
+            if (typeof ui.category === 'string' && cats.includes(ui.category)) state.category = ui.category;
+            if (!cats.includes(state.category)) state.category = cats[0];
+
+            const list = scheduleData.categories[state.category] || [];
+            let si = 0;
+            if (typeof ui.series === 'string') {
+                const found = list.findIndex(s => s.series === ui.series);
+                if (found >= 0) si = found;
+            }
+            state.seriesIndex = si;
+            const series = list[si];
+            if (series) {
+                let ci = 0;
+                if (typeof ui.car === 'string') {
+                    const found = series.cars.findIndex(c => c.name === ui.car);
+                    if (found >= 0) ci = found;
+                }
+                state.carIndex = ci;
+                let ti = 0;
+                if (ui.trackWeek != null) {
+                    const found = series.tracks.findIndex(t => t.week === Number(ui.trackWeek));
+                    if (found >= 0) ti = found;
+                }
+                state.trackIndex = ti;
+            }
+            if (Number(ui.duration) > 0) state.duration = Number(ui.duration);
+            state.time = /^\d{2}:\d{2}$/.test(String(ui.time || '')) ? String(ui.time) : '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || ''))) {
+                dateInput.value = String(ui.date);
+                calendarSelected = dateInput.value;
+                const p = dateInput.value.split('-').map(Number);
+                calendarCursor = { year: p[0], month: p[1] - 1 };
+            } else {
+                const tr = getCurrentTrack();
+                if (tr && tr.date) {
+                    dateInput.value = tr.date;
+                    calendarSelected = tr.date;
+                    const p = tr.date.split('-').map(Number);
+                    calendarCursor = { year: p[0], month: p[1] - 1 };
+                }
+            }
+            return true;
         }
 
         function loadSessions() {
@@ -2257,7 +2309,7 @@
                 </div>
                 <div class="oauth-note">
                     Лицензии и купленный контент отметьте вручную ниже — данные сохранятся только в этом браузере.
-                    Чтобы перенести план тренировок, используйте кнопки «Экспорт плана» и «Импорт плана» в разделе «Ваш план заездов».
+                    Чтобы перенести план, гараж, лицензии и знание трасс, используйте кнопки «Экспорт данных» и «Импорт данных» в разделе «Ваш план заездов».
                     Расписание сезона обновляется локально скриптом <code>fetch_schedule.py</code> и загружается на GitHub вместе с сайтом.
                 </div>
             </div>`;
@@ -2850,22 +2902,29 @@
             updateStats();
         }
 
-        // --- PLAN JSON EXPORT / IMPORT (plan lives in localStorage) ---
+        // --- FULL STATE JSON EXPORT / IMPORT (plan + garage + licenses + knowledge + UI) ---
         function exportPlanJson() {
+            const knowledge = {};
+            trackKnowledge.forEach((v, k) => { if (v > 0) knowledge[k] = v; });
             const payload = {
                 app: 'iracing-planner',
-                version: 1,
+                version: 2,
                 exported_at: new Date().toISOString(),
                 season: scheduleData ? scheduleData.season : null,
-                sessions: sessions
+                sessions: sessions,
+                licenses: Object.assign({}, licenses),
+                owned_cars: [...ownedCars].sort(),
+                owned_tracks: [...ownedTracks].sort(),
+                track_knowledge: knowledge,
+                ui_state: getUiStateSnapshot()
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `iracing-plan-${todayIso()}.json`;
+            a.download = `iracing-state-${todayIso()}.json`;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-            showToast('План экспортирован', `${sessions.length} ${getNoun(sessions.length, 'сессия', 'сессии', 'сессий')} — сохранено в JSON`);
+            showToast('Состояние экспортировано', `${sessions.length} ${getNoun(sessions.length, 'сессия', 'сессии', 'сессий')} • ${ownedCars.size} авто • ${ownedTracks.size} трасс`);
         }
 
         function triggerImportPlan() {
@@ -2884,14 +2943,24 @@
                 let data;
                 try { data = JSON.parse(text); }
                 catch (e) { throw new Error('файл не является корректным JSON'); }
-                const raw = Array.isArray(data) ? data : (data && Array.isArray(data.sessions) ? data.sessions : null);
-                if (!raw) throw new Error('в файле нет списка sessions');
+
+                let src = data;
+                if (!Array.isArray(src) && src && typeof src === 'object' && src.state && typeof src.state === 'object' && !Array.isArray(src.sessions) && src.sessions === undefined) {
+                    src = src.state;
+                }
+                const rawSessions = Array.isArray(src) ? src : (src && Array.isArray(src.sessions) ? src.sessions : null);
+                if (!rawSessions) throw new Error('в файле нет списка sessions');
+
+                const isFull = !Array.isArray(src) && src && typeof src === 'object' && (
+                    src.licenses !== undefined || src.owned_cars !== undefined || src.owned_tracks !== undefined ||
+                    src.track_knowledge !== undefined || src.ui_state !== undefined
+                );
 
                 const usedIds = new Set();
                 let nextId = Date.now();
                 const imported = [];
                 let skipped = 0;
-                raw.slice(0, 5000).forEach((x, idx) => {
+                rawSessions.slice(0, 5000).forEach(x => {
                     if (!x || typeof x !== 'object') { skipped++; return; }
                     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : '';
                     const series = String(x.series || '').trim();
@@ -2921,19 +2990,86 @@
                         completed: !!x.completed
                     });
                 });
-                if (!imported.length) throw new Error('в файле нет корректных сессий для импорта');
-                if (sessions.length) {
-                    const ok = confirm(`Импортировать ${imported.length} ${getNoun(imported.length, 'сессию', 'сессии', 'сессий')}? Текущий план (${sessions.length}) будет заменён.`);
-                    if (!ok) return;
+                if (rawSessions.length > 0 && !imported.length) throw new Error('в файле нет корректных сессий для импорта');
+
+                // Предварительная валидация настроек полного состояния
+                let nextLicenses = null;
+                if (isFull && src.licenses && typeof src.licenses === 'object' && !Array.isArray(src.licenses)) {
+                    nextLicenses = { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' };
+                    LICENSE_DISCIPLINES.forEach(d => {
+                        const v = src.licenses[d.id];
+                        if (LICENSE_ORDER.includes(v)) nextLicenses[d.id] = v;
+                    });
                 }
+                const nextOwnedCars = (isFull && Array.isArray(src.owned_cars))
+                    ? new Set(src.owned_cars.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean))
+                    : null;
+                const nextOwnedTracks = (isFull && Array.isArray(src.owned_tracks))
+                    ? new Set(src.owned_tracks.filter(v => typeof v === 'string').map(v => v.trim()).filter(Boolean))
+                    : null;
+                let nextKnowledge = null;
+                if (isFull && src.track_knowledge && typeof src.track_knowledge === 'object' && !Array.isArray(src.track_knowledge)) {
+                    nextKnowledge = new Map();
+                    Object.entries(src.track_knowledge).forEach(([base, v]) => {
+                        const n = Math.max(0, Math.min(4, Math.round(Number(v) || 0)));
+                        if (base && n > 0) nextKnowledge.set(base, n);
+                    });
+                }
+
+                const parts = [];
+                if (isFull) {
+                    parts.push(`сессий: ${imported.length}`);
+                    if (nextOwnedCars) parts.push(`авто: ${nextOwnedCars.size}`);
+                    if (nextOwnedTracks) parts.push(`трасс: ${nextOwnedTracks.size}`);
+                    if (nextKnowledge) parts.push(`с уровнем знания: ${nextKnowledge.size}`);
+                }
+                if (isFull || sessions.length || imported.length) {
+                    const question = isFull
+                        ? `Импортировать полное состояние (${parts.join(', ')})? Текущие план и настройки гаража будут заменены.`
+                        : `Импортировать ${imported.length} ${getNoun(imported.length, 'сессию', 'сессии', 'сессий')}? Текущий план (${sessions.length}) будет заменён.`;
+                    if (!confirm(question)) return;
+                }
+
+                // Применяем настройки
+                if (nextLicenses) {
+                    licenses = nextLicenses;
+                    saveLicenses();
+                }
+                if (nextOwnedCars) ownedCars = nextOwnedCars;
+                if (nextOwnedTracks) ownedTracks = nextOwnedTracks;
+                freeCars.forEach(c => ownedCars.add(c));
+                freeTracks.forEach(t => ownedTracks.add(t));
+                if (nextKnowledge) trackKnowledge = nextKnowledge;
+                let uiApplied = false;
+                if (isFull && src.ui_state) {
+                    uiApplied = applyImportedUiState(src.ui_state);
+                }
+
                 sessions = imported;
                 saveSessions();
+
+                if (isFull) {
+                    saveUserData();
+                    refreshSelectors();
+                    refreshGarageButton();
+                    refreshLicenseSummary();
+                    renderDurationChips();
+                    refreshTimeslots({ autoPick: !uiApplied || !state.time });
+                    renderCalendar();
+                    saveUiState();
+                }
                 renderSessions();
                 updateStats();
+                if (state.picker) renderPicker(true);
+
                 const skippedNote = skipped ? `, пропущено: ${skipped}` : '';
-                showToast('План загружен из JSON', `${imported.length} ${getNoun(imported.length, 'сессия', 'сессии', 'сессий')}${skippedNote}`);
+                if (isFull) {
+                    showToast('Состояние загружено', `План, гараж, лицензии и знание трасс${skippedNote}`);
+                } else {
+                    showToast('План загружен из JSON', `${imported.length} ${getNoun(imported.length, 'сессия', 'сессии', 'сессий')}${skippedNote}`);
+                }
             } catch (e) {
-                alert('Не удалось импортировать план: ' + (e && e.message ? e.message : e));
+                alert('Не удалось импортировать данные: ' + (e && e.message ? e.message : e));
             } finally {
                 if (input) input.value = '';
             }

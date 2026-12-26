@@ -20,8 +20,8 @@ python3 fetch_schedule.py
 
 1. Запушьте репозиторий на GitHub.
 2. Settings → Pages → Source: `Deploy from a branch`, ветка `main`, папка `/ (root)`.
-3. Сайт откроется по адресу `https://<user>.github.io/<repo>/` — `index.html` перенаправит на `iracing-planner.html`.
-4. `schedule.json`, `iracing-planner.html`, `index.html`, `.nojekyll` попадут на Pages как статические файлы.
+3. Сайт сразу откроется по адресу `https://<user>.github.io/<repo>/` — приложение лежит в `index.html`.
+4. `index.html`, `schedule.json`, `.nojekyll` попадут на Pages как статические файлы.
 
 Локальная проверка:
 

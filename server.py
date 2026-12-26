@@ -4,9 +4,9 @@
 
 Запуск:
     python3 server.py [порт]        # по умолчанию 8080
-    http://127.0.0.1:8080/iracing-planner.html
+    http://127.0.0.1:8080/index.html
 
-Сервер отдаёт статику (iracing-planner.html, schedule.json, ...) и обслуживает
+Сервер отдаёт статику (index.html, schedule.json, ...) и обслуживает
 официальные эндпоинты iRacing OAuth 2.0 / Data API, чтобы браузер не упирался в CORS:
 
     GET  /api/oauth/status   — состояние входа и последние синхронизированные данные
@@ -500,9 +500,9 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/oauth_config.json" or path.startswith("/.") or "/.git" in path:
             return self.send_error(404)
         if path in ("", "/"):
-            self.path = "/iracing-planner.html"
-        elif path == "/iracing-planner.html" and parsed.query:
-            self.path = "/iracing-planner.html"
+            self.path = "/index.html"
+        elif path == "/index.html" and parsed.query:
+            self.path = "/index.html"
         return super().do_GET()
 
     def do_POST(self):
@@ -605,12 +605,12 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
-    if not (ROOT / "iracing-planner.html").exists():
-        print("Не найден iracing-planner.html рядом с server.py", file=sys.stderr)
+    if not (ROOT / "index.html").exists():
+        print("Не найден index.html рядом с server.py", file=sys.stderr)
         sys.exit(1)
     cfg = load_config()
     server = ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(ROOT)))
-    print(f"iRacing Season Planner: http://127.0.0.1:{PORT}/iracing-planner.html")
+    print(f"iRacing Season Planner: http://127.0.0.1:{PORT}/index.html")
     print(f"OAuth-клиент iRacing: {'настроен (client_id ' + cfg['client_id'][:6] + '…)' if cfg['client_id'] else 'НЕ настроен — registration paused; добавьте client_id в oauth_config.json'}")
     print(f"Redirect URI: {cfg['redirect_uri']}")
     print(f"Сессия хранится в: {SESSION_FILE}")

@@ -94,14 +94,7 @@
             background: rgba(239, 68, 68, 0.06);
         }
         .ghost-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
-        .profile-btn { flex-direction: column; align-items: stretch; gap: 0.3rem; text-align: left; }
-        .profile-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-        .profile-mode {
-            font-size: 0.66rem; font-weight: 500; color: var(--text-muted);
-            padding: 0.1rem 0.4rem; border-radius: 999px; border: 1px solid var(--border);
-            white-space: nowrap; flex-shrink: 0;
-        }
-        .profile-mode.synced { color: #4ade80; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
+        .garage-btn { flex-direction: column; align-items: stretch; gap: 0.3rem; text-align: left; }
         .ghost-sub.license-summary-line { max-width: none; font-size: 0.7rem; letter-spacing: 0.01em; }
 
         .section-title {
@@ -606,7 +599,7 @@
         .badge-muted { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
         .badge-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
 
-        /* License profile */
+        /* Garage licenses */
         .side-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
         .license-card {
             grid-column: 1 / -1;
@@ -644,38 +637,10 @@
             border-radius: 10px; padding: 0.85rem 1rem;
         }
         .profile-note b { color: var(--text-main); }
-
-        /* OAuth profile */
-        .oauth-card {
-            grid-column: 1 / -1;
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(6, 182, 212, 0.06));
-            border: 1px solid rgba(239, 68, 68, 0.28);
-            border-radius: 12px;
-            padding: 1rem 1.15rem;
-        }
-        .oauth-card.connected { border-color: rgba(34, 197, 94, 0.4); background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(6, 182, 212, 0.05)); }
-        .oauth-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-        .oauth-title { font-weight: 700; font-size: 0.95rem; }
-        .oauth-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; line-height: 1.45; }
-        .oauth-note { font-size: 0.78rem; color: var(--text-muted); line-height: 1.55; margin-top: 0.65rem; }
-        .oauth-note code, .profile-note code {
+        .profile-note code {
             background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
             padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.74rem; color: var(--text-main);
         }
-        .oauth-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .oauth-btn {
-            font-family: inherit; font-size: 0.8rem; font-weight: 600;
-            padding: 0.5rem 0.95rem; border-radius: 8px; cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.35);
-            color: var(--text-main); transition: all 0.15s ease;
-        }
-        .oauth-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(239, 68, 68, 0.12); }
-        .oauth-btn.primary { background: linear-gradient(135deg, var(--accent), #b91c1c); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25); }
-        .oauth-btn.ghost { background: transparent; color: var(--text-muted); }
-        .oauth-btn:disabled, .lic-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-        .lic-btn:disabled:hover { border-color: var(--border); color: var(--text-muted); }
-        .lic-btn.active:disabled:hover { color: var(--accent); }
-        .license-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; }
         .license-card.oauth-managed { border-color: rgba(34, 197, 94, 0.22); }
         .card-badge.badge-oauth { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
 
@@ -894,11 +859,13 @@
         .rec-week-count { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
         .rec-week-list {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 0.5rem;
+            align-items: start;
         }
+        .rec-row-wrap { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
         .rec-row {
-            display: flex; align-items: center; gap: 0.65rem;
+            display: flex; align-items: center; gap: 0.6rem;
             background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
-            border-radius: 10px; padding: 0.45rem 0.55rem; cursor: pointer;
+            border-radius: 10px; padding: 0.45rem 0.5rem; cursor: pointer;
             transition: all 0.16s ease; text-align: left; outline: none;
         }
         .rec-row:hover {
@@ -910,6 +877,67 @@
             border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow);
             background: rgba(239, 68, 68, 0.08);
         }
+        .rec-row[aria-expanded="true"] {
+            border-color: var(--accent); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+            border-bottom-color: var(--border); background: rgba(239, 68, 68, 0.06);
+            transform: none;
+        }
+        .rec-expand-btn {
+            flex-shrink: 0; font-family: inherit; font-size: 0.64rem; font-weight: 600;
+            padding: 0.35rem 0.5rem; border-radius: 7px; border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
+            cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+        }
+        .rec-expand-btn:hover { border-color: var(--accent); color: var(--text-main); }
+        .rec-row[aria-expanded="true"] .rec-expand-btn { border-color: var(--accent); color: var(--accent); }
+        .rec-details {
+            border: 1px solid var(--accent); border-top: 1px solid var(--border);
+            border-radius: 0 0 10px 10px; background: rgba(255, 255, 255, 0.025);
+            padding: 0.8rem 0.85rem 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;
+            animation: recDetailsIn 0.18s ease;
+        }
+        @keyframes recDetailsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        .rec-detail-track { display: flex; gap: 0.75rem; align-items: flex-start; }
+        .rec-detail-track-img {
+            width: 148px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
+            flex-shrink: 0; background: #1c1c1f; display: block;
+        }
+        .rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.32rem; }
+        .rec-detail-kicker {
+            font-size: 0.64rem; color: var(--cyan); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        .rec-detail-track-name { font-weight: 700; font-size: 0.88rem; line-height: 1.28; }
+        .rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+        .rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.62rem; }
+        .rec-detail-line { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; }
+        .rec-detail-section { display: flex; flex-direction: column; gap: 0.35rem; }
+        .rec-detail-label {
+            font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-muted); font-weight: 600;
+        }
+        .rec-detail-hint { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 0.3rem; }
+        .rec-cars { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+        .rec-car-tag {
+            font-size: 0.68rem; padding: 0.18rem 0.45rem; border-radius: 5px;
+            border: 1px solid var(--border); color: var(--text-muted); background: rgba(255, 255, 255, 0.03);
+        }
+        .rec-car-tag.owned {
+            border-color: rgba(34, 197, 94, 0.45); color: #4ade80;
+            background: rgba(34, 197, 94, 0.1); font-weight: 600;
+        }
+        .rec-car-tag em { font-style: normal; opacity: 0.75; font-size: 0.6rem; }
+        .rec-week-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+        .rec-wk-chip {
+            min-width: 26px; text-align: center; font-size: 0.67rem; padding: 0.2rem 0.38rem;
+            border-radius: 5px; border: 1px solid var(--border); color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03); font-variant-numeric: tabular-nums;
+        }
+        .rec-wk-chip.owned { color: #4ade80; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
+        .rec-wk-chip.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text-main); font-weight: 700; }
+        .rec-detail-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+        .rec-choose-btn { padding: 0.42rem 0.75rem; font-size: 0.76rem; }
+        .rec-detail-actions .btn-mini { padding: 0.42rem 0.7rem; font-size: 0.74rem; }
         .rec-row-img {
             width: 78px; height: 46px; border-radius: 6px; object-fit: cover;
             flex-shrink: 0; background: #1c1c1f; display: block;
@@ -929,7 +957,7 @@
         }
         .rec-row-badges {
             display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;
-            flex-shrink: 0; max-width: 132px;
+            flex-shrink: 0; max-width: 118px;
         }
         .rec-row-badges .card-badge { margin-bottom: 0; font-size: 0.58rem; padding: 0.15rem 0.4rem; white-space: nowrap; }
         .rec-summary { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
@@ -1007,10 +1035,23 @@
             .cal-cell { min-height: 68px; }
             .rec-summary { grid-template-columns: 1fr; }
             .rec-week-list { grid-template-columns: 1fr; }
-            .rec-row-badges { max-width: 108px; }
+            .rec-row-badges { max-width: 104px; }
+            .rec-detail-track { flex-direction: column; }
+            .rec-detail-track-img { width: 100%; max-width: 260px; }
             .modal-overlay { padding: 0.75rem; }
             .modal-search { margin-left: 0; width: 100%; }
             .modal-search input { width: 100%; }
+        }
+
+        @media (max-width: 620px) {
+            .rec-row { flex-wrap: wrap; }
+            .rec-row-main { flex: 1 1 110px; }
+            .rec-expand-btn { order: 4; margin-left: auto; }
+            .rec-row-badges {
+                order: 5; flex-direction: row; flex-wrap: wrap; align-items: center;
+                max-width: none; width: 100%;
+            }
+            .filter-label { min-width: 0; width: 100%; }
         }
     </style>
 </head>
@@ -1024,15 +1065,9 @@
         </div>
 
         <div class="side-buttons">
-            <button class="btn-ghost" onclick="openPicker('garage')">
+            <button class="btn-ghost garage-btn" onclick="openPicker('garage')">
                 <span>🔧 Мой гараж</span>
                 <span class="ghost-sub" id="garageCounts">0 авто • 0 трасс</span>
-            </button>
-            <button class="btn-ghost profile-btn" onclick="openPicker('profile')">
-                <span class="profile-row">
-                    <span id="profileBtnLabel">🪪 Лицензии iRacing</span>
-                    <span class="profile-mode" id="profileMode">вручную</span>
-                </span>
                 <span class="ghost-sub license-summary-line" id="licenseSummary">—</span>
             </button>
         </div>
@@ -1231,8 +1266,7 @@
             car: "Выберите машину",
             track: "Выберите трассу и неделю",
             garage: "Мой гараж",
-            recommend: "Что могу катать",
-            profile: "Профиль iRacing"
+            recommend: "Что могу катать"
         };
 
         // --- LICENSES ---
@@ -1296,6 +1330,7 @@
             garageTab: "cars",
             recCategory: "all",
             recLicense: "all",
+            recExpanded: null,
             time: "",
             duration: 60
         };
@@ -1556,7 +1591,9 @@
         function knowledgeControlHtml(base, kind, idx) {
             const lvl = getTrackLevel(base);
             const cur = KNOWLEDGE_LEVELS[lvl];
-            const fn = kind === 'global' ? `setTrackLevelByGlobalIndex(${idx},` : `setTrackLevelByIndex(${idx},`;
+            const fn = kind === 'global' ? `setTrackLevelByGlobalIndex(${idx},`
+                : kind === 'rec' ? `setTrackLevelByRecommendation(${idx},`
+                : `setTrackLevelByIndex(${idx},`;
             return `
                 <div class="know-control" onclick="event.stopPropagation()">
                     <div class="know-head">
@@ -2045,6 +2082,13 @@
             setTrackLevel(t.base, cur === level ? 0 : level);
         }
 
+        function setTrackLevelByRecommendation(idx, level) {
+            const rec = recommendationView[idx];
+            if (!rec) return;
+            const cur = getTrackLevel(rec.base);
+            setTrackLevel(rec.base, cur === level ? 0 : level);
+        }
+
         function afterUserDataChange() {
             saveUserData();
             refreshSelectors();
@@ -2390,6 +2434,93 @@
             </div>`;
         }
 
+        // --- RECOMMENDATION DETAILS (раскрывающаяся карточка) ---
+        function recKey(rec) {
+            return `${rec.category}::${rec.seriesIndex}::${rec.trackIndex}`;
+        }
+
+        function formatRaceLength(len) {
+            const raw = String(len || '').trim();
+            if (!raw) return '';
+            return raw
+                .replace(/(\d+)\s*mins?\b/gi, (m, n) => `${n} мин`)
+                .replace(/(\d+)\s*laps?\b/gi, (m, n) => `${n} ${getNoun(Number(n), 'круг', 'круга', 'кругов')}`);
+        }
+
+        function toggleRecDetails(i) {
+            const rec = recommendationView[i];
+            if (!rec) return;
+            const key = recKey(rec);
+            state.recExpanded = state.recExpanded === key ? null : key;
+            renderPicker(true);
+        }
+
+        function renderRecommendationDetails(rec, i) {
+            const { s, a, category, week, date, base } = rec;
+            const meta = CATEGORY_META[category] || { emoji: '🏁', color: '#71717a', label: category };
+            const trackOwned = !!rec.trackOwned;
+            const trackImg = rec.trackImage || trackImageMap.get(base) || PLACEHOLDER_TRACK;
+            const trackLen = formatRaceLength(rec.trackLength);
+            const reqLic = rec.reqLicense || s.license || 'Rookie';
+            const disciplineInfo = a.license && a.license.discipline
+                ? LICENSE_DISCIPLINES.find(d => d.id === a.license.discipline)
+                : null;
+            const userLic = a.license && a.license.discipline ? a.license.user : null;
+            const licenseLine = disciplineInfo
+                ? `🪪 Лицензия: требуется ${licenseRequiredText(reqLic)}${disciplineInfo ? ` (${disciplineInfo.name})` : ''} • ваша: ${licenseRequiredText(userLic)} ✓`
+                : '🪪 Лицензия не требуется';
+            const freq = s.frequency || (s.timeslots && s.timeslots.raw) || '';
+            const flags = (s.flags || []).map(f => {
+                const label = f === 'Team racing' ? '🤝 Командные заезды' : (f === 'Heat racing' ? '🔥 Хит-заезды' : f);
+                return `<span class="card-badge badge-muted">${esc(label)}</span>`;
+            }).join('');
+            const carsHtml = s.cars.map(c => {
+                const own = ownedCars.has(c.name);
+                return `<span class="rec-car-tag${own ? ' owned' : ''}">${own ? '✓ ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}</span>`;
+            }).join('');
+            const weekChips = s.tracks.map(t => {
+                const tb = getTrackBase(t);
+                const own = ownedTracks.has(tb);
+                const isCur = Number(t.week) === Number(week);
+                const tip = `Неделя ${t.week}: ${t.track || tb} • ${formatDate(t.date)}${own ? ' • трасса в гараже' : ' • трасса не куплена'}`;
+                return `<span class="rec-wk-chip${own ? ' owned' : ''}${isCur ? ' current' : ''}" title="${esc(tip)}">${esc(t.week)}${own ? ' ✓' : ''}</span>`;
+            }).join('');
+
+            return `
+                <div class="rec-details">
+                    <div class="rec-detail-track">
+                        ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
+                        <div class="rec-detail-track-info">
+                            <div class="rec-detail-kicker">Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
+                            <div class="rec-detail-track-name">🏁 ${esc(rec.track)}</div>
+                            <div class="rec-detail-badges">
+                                <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${meta.emoji} ${esc(meta.label || category)}</span>
+                                ${trackLen ? `<span class="card-badge badge-muted">🏁 Заезд: ${esc(trackLen)}</span>` : ''}
+                                ${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}
+                                ${trackOwned ? '<span class="card-badge badge-owned">Трасса в гараже ✓</span>' : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
+                                ${a.carOwned ? '<span class="card-badge badge-owned">Машина в гараже ✓</span>' : '<span class="card-badge badge-warn">Машина не куплена</span>'}
+                            </div>
+                            <div class="rec-detail-line">${esc(licenseLine)}</div>
+                            ${freq ? `<div class="rec-detail-line">🕒 ${esc(freq)}</div>` : ''}
+                            ${flags ? `<div class="rec-detail-badges">${flags}</div>` : ''}
+                        </div>
+                    </div>
+                    ${knowledgeControlHtml(base, 'rec', i)}
+                    <div class="rec-detail-section">
+                        <div class="rec-detail-label">Машины серии <span class="rec-detail-hint">✓ — есть в гараже${a.full ? ' • весь сезон доступен' : ` • доступно недель: ${a.ownedWeeks}/${a.total}`}</span></div>
+                        <div class="rec-cars">${carsHtml}</div>
+                    </div>
+                    <div class="rec-detail-section">
+                        <div class="rec-detail-label">Недели серии <span class="rec-detail-hint">✓ — трасса в гараже, рамка — эта неделя</span></div>
+                        <div class="rec-week-chips">${weekChips}</div>
+                    </div>
+                    <div class="rec-detail-actions">
+                        <button type="button" class="btn-mini primary rec-choose-btn" onclick="chooseRecommendation(${i})">✓ Выбрать серию и неделю</button>
+                        <button type="button" class="btn-mini" onclick="toggleRecDetails(${i})">Свернуть</button>
+                    </div>
+                </div>`;
+        }
+
         // --- PICKER MODAL ---
         function openPicker(type) {
             if (!scheduleData) return;
@@ -2401,6 +2532,7 @@
             state.garageTab = 'cars';
             state.recCategory = 'all';
             state.recLicense = 'all';
+            state.recExpanded = null;
             searchInput.value = "";
 
             renderPicker();
@@ -2415,21 +2547,25 @@
 
         function onSearch(value) {
             state.search = String(value || '').trim().toLowerCase();
+            if (state.picker === 'recommend') state.recExpanded = null;
             renderPicker(true);
         }
 
         function setFilter(id) {
             state.filter = id;
+            if (state.picker === 'recommend') state.recExpanded = null;
             renderPicker(true);
         }
 
         function setRecCategory(id) {
             state.recCategory = id || 'all';
+            state.recExpanded = null;
             renderPicker(true);
         }
 
         function setRecLicense(id) {
             state.recLicense = id || 'all';
+            state.recExpanded = null;
             renderPicker(true);
         }
 
@@ -2846,6 +2982,7 @@
                                 category, catIdx, seriesIndex, trackIndex,
                                 week: Number(t.week) || 0, date: t.date || '',
                                 track: t.track || base, base, trackOwned,
+                                trackImage: t.image || '', trackLength: t.length || '', trackFree: !!t.free,
                                 pairAvailable, pairPotential, s, a, reqLicense
                             });
                         });
@@ -2924,17 +3061,23 @@
                                 : '<span class="card-badge badge-warn">🏁 Нужна трасса</span>',
                             a.full ? '<span class="card-badge badge-free">Весь сезон ✓</span>' : ''
                         ].filter(Boolean).join('');
+                        const key = recKey(rec);
+                        const expanded = state.recExpanded === key;
                         html += `
-                            <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0"
-                                 onclick="chooseRecommendation(${i})"
-                                 onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRecommendation(${i});}">
-                                ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
-                                <div class="rec-row-main">
-                                    <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
-                                    <div class="rec-row-track" title="${esc(trackLabel)}">${meta.emoji} ${esc(meta.label || category)} • 🏁 ${esc(trackLabel)}</div>
-                                    <div class="rec-row-sub" title="${esc(carsLabel)}">🚗 ${esc(carsLabel)}</div>
+                            <div class="rec-row-wrap">
+                                <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0" aria-expanded="${expanded}"
+                                     onclick="toggleRecDetails(${i})"
+                                     onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRecDetails(${i});}">
+                                    ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
+                                    <div class="rec-row-main">
+                                        <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
+                                        <div class="rec-row-track" title="${esc(trackLabel)}">${meta.emoji} ${esc(meta.label || category)} • 🏁 ${esc(trackLabel)}</div>
+                                        <div class="rec-row-sub" title="${esc(carsLabel)}">🚗 ${esc(carsLabel)}</div>
+                                    </div>
+                                    <div class="rec-row-badges">${badges}</div>
+                                    <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ▴' : 'Подробнее ▾'}</button>
                                 </div>
-                                <div class="rec-row-badges">${badges}</div>
+                                ${expanded ? renderRecommendationDetails(rec, i) : ''}
                             </div>`;
                     });
                     html += '</div></div>';

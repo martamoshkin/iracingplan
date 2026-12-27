@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iRacing Season Planner</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ef4444'/%3E%3Cpath d='M9 25V8.5a1 1 0 0 1 .4-.8A6 6 0 0 1 13 6c3 0 5 2 7.3 2q2 0 3.1-.8A1 1 0 0 1 25 8v10a1 1 0 0 1-.4.8A6 6 0 0 1 21 20c-3 0-5-2-8-2a6 6 0 0 0-4 1.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -23,6 +23,14 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ICONS (Lucide, ISC License) */
+        .ico {
+            width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em;
+            fill: none; stroke: currentColor; stroke-width: 2;
+            stroke-linecap: round; stroke-linejoin: round;
+            flex-shrink: 0; pointer-events: none;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -68,9 +76,10 @@
             background: linear-gradient(135deg, var(--accent), #991b1b);
             border-radius: 8px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1rem;
             box-shadow: 0 0 15px var(--accent-glow);
+            color: #fff;
         }
+        .logo-icon .ico { width: 19px; height: 19px; }
 
         .btn-ghost {
             display: flex;
@@ -95,7 +104,10 @@
         }
         .ghost-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
         .garage-btn { flex-direction: column; align-items: stretch; gap: 0.3rem; text-align: left; }
-        .ghost-sub.license-summary-line { max-width: none; font-size: 0.7rem; letter-spacing: 0.01em; }
+        .garage-btn > span:first-child { display: inline-flex; align-items: center; gap: 0.45rem; }
+        .garage-btn > span:first-child .ico { width: 15px; height: 15px; }
+        .ghost-sub.license-summary-line { max-width: none; font-size: 0.7rem; letter-spacing: 0.01em; display: inline-flex; align-items: center; gap: 0.32rem; }
+        .ghost-sub.license-summary-line .ico { width: 13px; height: 13px; }
 
         .section-title {
             font-size: 0.75rem;
@@ -156,11 +168,12 @@
             width: 46px; height: 34px;
             border-radius: 6px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.3rem;
             flex-shrink: 0;
             background: rgba(255,255,255,0.04);
             overflow: hidden;
+            color: var(--text-muted);
         }
+        .field-icon .ico { width: 20px; height: 20px; }
         .field-icon img {
             width: 100%; height: 100%; object-fit: cover; display: block;
         }
@@ -177,7 +190,9 @@
             font-size: 0.7rem;
             color: var(--text-muted);
         }
-        .chevron { color: var(--text-muted); font-size: 0.8rem; flex-shrink: 0; }
+        .field-sub .ico { width: 11px; height: 11px; vertical-align: -0.10em; margin-right: 2px; }
+        .chevron { color: var(--text-muted); display: inline-flex; align-items: center; flex-shrink: 0; }
+        .chevron .ico { width: 16px; height: 16px; }
 
         .btn-primary {
             background: linear-gradient(135deg, var(--accent), #b91c1c);
@@ -199,6 +214,7 @@
             box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
         }
         .btn-primary:active { transform: translateY(1px); }
+        .btn-primary .ico { width: 18px; height: 18px; }
 
         /* MAIN CONTENT */
         .main {
@@ -289,6 +305,7 @@
         .sessions-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
         .btn-chip {
+            display: inline-flex; align-items: center; gap: 0.42rem;
             background: rgba(168, 85, 247, 0.12);
             border: 1px solid rgba(168, 85, 247, 0.35);
             color: #d8b4fe;
@@ -300,6 +317,7 @@
             font-weight: 600;
             transition: all 0.2s ease;
         }
+        .btn-chip .ico { width: 15px; height: 15px; }
         .btn-chip:hover {
             background: rgba(168, 85, 247, 0.22);
             transform: translateY(-1px);
@@ -399,9 +417,11 @@
         .sess-chip.kchip-3 { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
         .sess-chip.kchip-4 { color: #22d3ee; border-color: rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.1); }
         .sess-chip.kchip-5 { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.12); }
+        .sess-chip .ico { width: 12px; height: 12px; }
         .sess-line { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
         .sess-line b { color: var(--text-main); font-weight: 500; }
         .sess-goal { font-size: 0.76rem; color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
+        .sess-goal .ico { width: 12px; height: 12px; vertical-align: -0.12em; margin-right: 3px; }
         .btn-icon {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
@@ -414,6 +434,7 @@
             font-size: 0.9rem;
         }
         .btn-icon:hover { background: rgba(239, 68, 68, 0.2); color: var(--accent); border-color: var(--accent); }
+        .btn-icon .ico { width: 16px; height: 16px; }
         .btn-icon.done:hover { background: rgba(34, 197, 94, 0.2); color: var(--success); border-color: var(--success); }
         .btn-icon.is-done { background: rgba(34, 197, 94, 0.15); color: var(--success); border-color: rgba(34, 197, 94, 0.4); }
 
@@ -471,12 +492,13 @@
             background: transparent;
             border: none;
             color: var(--text-muted);
-            font-size: 1.2rem;
             cursor: pointer;
-            padding: 0.4rem 0.6rem;
+            padding: 0.4rem;
             border-radius: 6px;
             transition: all 0.2s;
+            display: inline-flex; align-items: center; justify-content: center;
         }
+        .modal-close .ico { width: 19px; height: 19px; }
         .modal-close:hover { color: var(--text-main); background: rgba(255,255,255,0.08); }
 
         .modal-filters {
@@ -493,10 +515,20 @@
             color: var(--text-muted); font-weight: 600; min-width: 78px; flex-shrink: 0;
         }
         .filter-sep { width: 1px; height: 20px; background: var(--border); }
+        .lic-dot {
+            display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+            margin-right: 0.34rem; vertical-align: middle; flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+        }
+        .chip.active .lic-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28); }
         .filter-actions { display: flex; justify-content: flex-end; width: 100%; }
+        .filter-hint { font-size: 0.7rem; color: var(--text-muted); line-height: 1.35; }
+        .chip.chip-date { display: inline-flex; align-items: center; gap: 0.4rem; }
+        .chip-date .ico.chip-x { width: 13px; height: 13px; opacity: 0.85; }
         .chip.chip-reset { border-style: dashed; color: var(--text-muted); }
         .chip.chip-reset:hover { color: var(--accent); border-color: var(--accent); }
         .chip {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             color: var(--text-muted);
@@ -507,6 +539,7 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
+        .chip .ico { width: 14px; height: 14px; }
         .chip:hover { border-color: var(--accent); color: var(--text-main); }
         .chip.active {
             background: rgba(239, 68, 68, 0.15);
@@ -575,6 +608,16 @@
             background: rgba(239, 68, 68, 0.08);
         }
         .card.license-locked .card-img { filter: grayscale(0.75) brightness(0.8); }
+        .card.lic-marked {
+            border-color: var(--lic-soft, var(--border));
+            border-left: 4px solid var(--lic-color, var(--accent));
+        }
+        .card.lic-marked:hover,
+        .card.lic-marked.selected,
+        .card.lic-marked:focus-visible,
+        .card.static-card.lic-marked:hover {
+            border-color: var(--lic-color, var(--accent));
+        }
         .card-img {
             width: 100%;
             aspect-ratio: 16 / 9;
@@ -584,7 +627,7 @@
         }
         .card-body { padding: 0.75rem 0.85rem 0.9rem; }
         .card-badge {
-            display: inline-block;
+            display: inline-flex; align-items: center; gap: 0.28em;
             font-size: 0.66rem;
             background: rgba(239, 68, 68, 0.15);
             color: var(--accent);
@@ -594,6 +637,7 @@
             font-weight: 700;
             letter-spacing: 0.3px;
         }
+        .card-badge .ico { width: 1.12em; height: 1.12em; }
         .card-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
         .card-badges .card-badge { margin-bottom: 0; }
         .badge-owned { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
@@ -615,7 +659,8 @@
             display: flex; align-items: center; justify-content: space-between;
             gap: 1rem; flex-wrap: wrap; margin-bottom: 0.7rem;
         }
-        .license-name { font-weight: 600; font-size: 0.95rem; }
+        .license-name { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.45rem; }
+        .license-name .ico { width: 16px; height: 16px; color: var(--text-muted); }
         .license-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
         .license-current { font-size: 0.8rem; color: var(--text-muted); }
         .license-current b { color: var(--accent); }
@@ -666,6 +711,7 @@
             margin-top: 0.6rem;
         }
         .pill-toggle {
+            display: inline-flex; align-items: center; gap: 0.3rem;
             font-family: inherit;
             font-size: 0.7rem;
             padding: 0.28rem 0.55rem;
@@ -676,6 +722,7 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+        .pill-toggle .ico { width: 12px; height: 12px; }
         .pill-toggle:hover { border-color: var(--accent); color: var(--text-main); }
         .pill-toggle.on {
             background: rgba(34, 197, 94, 0.15);
@@ -711,7 +758,11 @@
             min-height: 150px;
             gap: 0.35rem;
         }
-        .category-emoji { font-size: 2.3rem; line-height: 1; margin-bottom: 0.35rem; }
+        .category-icon {
+            display: flex; align-items: center; justify-content: center;
+            width: 46px; height: 46px; margin-bottom: 0.35rem;
+        }
+        .category-icon .ico { width: 36px; height: 36px; }
         .category-name { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px; }
         .category-count { font-size: 0.74rem; color: var(--text-muted); }
 
@@ -758,7 +809,8 @@
         .know-control { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
         .know-head { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.32rem; }
         .know-title { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; }
-        .know-current { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+        .know-current { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+        .know-current .ico { width: 12px; height: 12px; }
         .know-current.k1 { color: #a3e635; }
         .know-current.k2 { color: #facc15; }
         .know-current.k3 { color: #4ade80; }
@@ -770,10 +822,11 @@
             border-radius: 6px; border: 1px solid var(--border);
             background: rgba(0, 0, 0, 0.3); color: var(--text-muted); transition: all 0.15s ease;
         }
-        .know-step .ks-ico { font-size: 0.78rem; line-height: 1.1; filter: grayscale(0.75); opacity: 0.6; }
+        .know-step .ks-ico { display: inline-flex; align-items: center; justify-content: center; height: 1.15em; opacity: 0.62; line-height: 1; }
+        .know-step .ks-ico .ico { width: 14px; height: 14px; }
         .know-step .ks-lbl { font-size: 0.54rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
         .know-step:hover { border-color: var(--accent); color: var(--text-main); }
-        .know-step.on .ks-ico { filter: none; opacity: 1; }
+        .know-step.on .ks-ico { opacity: 1; }
         .know-step.on.k1 { background: rgba(132, 204, 22, 0.14); border-color: rgba(132, 204, 22, 0.45); color: #a3e635; }
         .know-step.on.k2 { background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); color: #facc15; }
         .know-step.on.k3 { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; }
@@ -796,7 +849,8 @@
             background: rgba(0, 0, 0, 0.35); color: var(--text-main); border-radius: 8px;
             transition: all 0.15s ease;
         }
-        .cal-nav-btn { width: 32px; height: 32px; font-size: 1.1rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
+        .cal-nav-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .cal-nav-btn .ico { width: 17px; height: 17px; }
         .cal-today-btn { padding: 0.36rem 0.75rem; font-size: 0.76rem; font-weight: 600; }
         .cal-nav-btn:hover, .cal-today-btn:hover { border-color: var(--accent); background: rgba(239, 68, 68, 0.1); }
         .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -826,10 +880,11 @@
         .cal-add {
             margin-left: auto; width: 18px; height: 18px; border-radius: 5px;
             border: 1px dashed rgba(255, 255, 255, 0.22); background: transparent;
-            color: var(--text-muted); font-size: 0.85rem; line-height: 1; cursor: pointer;
+            color: var(--text-muted); line-height: 1; cursor: pointer;
             display: flex; align-items: center; justify-content: center; padding: 0;
             opacity: 0; transition: all 0.15s ease; flex-shrink: 0;
         }
+        .cal-add .ico { width: 12px; height: 12px; }
         .cal-cell:hover .cal-add, .cal-cell.selected .cal-add { opacity: 1; }
         .cal-add:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
         .cal-events { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -859,6 +914,13 @@
             color: var(--text-main); letter-spacing: 0.4px;
         }
         .rec-week-dates { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+        .rec-week-tag {
+            align-self: center; font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px; padding: 0.12rem 0.42rem; border-radius: 999px; white-space: nowrap;
+            background: rgba(255, 255, 255, 0.06); color: var(--text-muted);
+        }
+        .rec-week-tag.current { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+        .rec-week-tag.past { background: rgba(255, 255, 255, 0.04); color: var(--text-muted); }
         .rec-week-count { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
         .rec-week-list {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 0.5rem;
@@ -867,34 +929,39 @@
         .rec-row-wrap { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
         .rec-row {
             display: flex; align-items: center; gap: 0.6rem;
-            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
-            border-radius: 10px; padding: 0.45rem 0.5rem; cursor: pointer;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--lic-soft, var(--border));
+            border-left: 4px solid var(--lic-color, var(--border));
+            border-radius: 10px; padding: 0.45rem 0.5rem 0.45rem 0.55rem; cursor: pointer;
             transition: all 0.16s ease; text-align: left; outline: none;
         }
         .rec-row:hover {
-            border-color: var(--accent); background: rgba(239, 68, 68, 0.07);
+            border-color: var(--lic-color, var(--accent)); background: rgba(239, 68, 68, 0.07);
             transform: translateY(-1px);
         }
-        .rec-row:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .rec-row:focus-visible { border-color: var(--lic-color, var(--accent)); box-shadow: 0 0 0 2px var(--accent-glow); }
         .rec-row.selected {
-            border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow);
+            border-color: var(--lic-color, var(--accent)); box-shadow: 0 0 0 2px var(--accent-glow);
             background: rgba(239, 68, 68, 0.08);
         }
         .rec-row[aria-expanded="true"] {
-            border-color: var(--accent); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-            border-bottom-color: var(--border); background: rgba(239, 68, 68, 0.06);
+            border-color: var(--lic-color, var(--accent)); border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+            border-bottom-color: var(--lic-soft, var(--border)); background: rgba(239, 68, 68, 0.06);
             transform: none;
         }
         .rec-expand-btn {
+            display: inline-flex; align-items: center; gap: 0.22rem;
             flex-shrink: 0; font-family: inherit; font-size: 0.64rem; font-weight: 600;
             padding: 0.35rem 0.5rem; border-radius: 7px; border: 1px solid var(--border);
             background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
             cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
         }
+        .rec-expand-btn .ico { width: 12px; height: 12px; }
         .rec-expand-btn:hover { border-color: var(--accent); color: var(--text-main); }
         .rec-row[aria-expanded="true"] .rec-expand-btn { border-color: var(--accent); color: var(--accent); }
         .rec-details {
-            border: 1px solid var(--accent); border-top: 1px solid var(--border);
+            border: 1px solid var(--lic-color, var(--accent)); border-top: 1px solid var(--lic-soft, var(--border));
+            border-left: 4px solid var(--lic-color, var(--accent));
             border-radius: 0 0 10px 10px; background: rgba(255, 255, 255, 0.025);
             padding: 0.8rem 0.85rem 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;
             animation: recDetailsIn 0.18s ease;
@@ -910,21 +977,26 @@
             font-size: 0.64rem; color: var(--cyan); font-weight: 600;
             text-transform: uppercase; letter-spacing: 0.4px;
         }
-        .rec-detail-track-name { font-weight: 700; font-size: 0.88rem; line-height: 1.28; }
+        .rec-detail-track-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.88rem; line-height: 1.28; }
+        .rec-detail-track-name .ico { width: 15px; height: 15px; color: var(--text-muted); }
         .rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
         .rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.62rem; }
-        .rec-detail-line { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; }
+        .rec-detail-line { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+        .rec-detail-line .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 2px; }
         .rec-detail-section { display: flex; flex-direction: column; gap: 0.35rem; }
         .rec-detail-label {
             font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.5px;
             color: var(--text-muted); font-weight: 600;
         }
         .rec-detail-hint { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 0.3rem; }
+        .rec-detail-hint .ico { width: 11px; height: 11px; vertical-align: -0.1em; margin-right: 1px; }
         .rec-cars { display: flex; flex-wrap: wrap; gap: 0.3rem; }
         .rec-car-tag {
+            display: inline-flex; align-items: center; gap: 0.22em;
             font-size: 0.68rem; padding: 0.18rem 0.45rem; border-radius: 5px;
             border: 1px solid var(--border); color: var(--text-muted); background: rgba(255, 255, 255, 0.03);
         }
+        .rec-car-tag .ico { width: 10px; height: 10px; }
         .rec-car-tag.owned {
             border-color: rgba(34, 197, 94, 0.45); color: #4ade80;
             background: rgba(34, 197, 94, 0.1); font-weight: 600;
@@ -932,10 +1004,12 @@
         .rec-car-tag em { font-style: normal; opacity: 0.75; font-size: 0.6rem; }
         .rec-week-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
         .rec-wk-chip {
+            display: inline-flex; align-items: center; justify-content: center; gap: 2px;
             min-width: 26px; text-align: center; font-size: 0.67rem; padding: 0.2rem 0.38rem;
             border-radius: 5px; border: 1px solid var(--border); color: var(--text-muted);
             background: rgba(255, 255, 255, 0.03); font-variant-numeric: tabular-nums;
         }
+        .rec-wk-chip .ico { width: 9px; height: 9px; }
         .rec-wk-chip.owned { color: #4ade80; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
         .rec-wk-chip.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text-main); font-weight: 700; }
         .rec-detail-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
@@ -954,6 +1028,7 @@
             font-size: 0.71rem; color: var(--text-main); margin-top: 0.18rem;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+        .rec-row-track .ico, .rec-row-sub .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 1px; }
         .rec-row-sub {
             font-size: 0.67rem; color: var(--text-muted); margin-top: 0.12rem;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -980,17 +1055,20 @@
             grid-column: 1 / -1; display: flex; align-items: center; gap: 0.55rem;
             margin-top: 0.35rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border);
         }
-        .rec-group .rg-emoji { font-size: 1.05rem; }
+        .rec-group .rg-icon { display: inline-flex; align-items: center; }
+        .rec-group .rg-icon .ico { width: 18px; height: 18px; }
         .rec-group .rg-name { font-weight: 700; font-size: 0.86rem; letter-spacing: 0.4px; }
         .rec-group .rg-count { font-size: 0.72rem; color: var(--text-muted); margin-left: auto; }
         .card-badge.badge-best { background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(239, 68, 68, 0.2)); color: #fbbf24; }
         .card-badge.badge-planned { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
         .rec-card-actions { display: flex; gap: 0.4rem; margin-top: 0.55rem; flex-wrap: wrap; }
         .btn-mini {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
             font-family: inherit; font-size: 0.7rem; font-weight: 600; cursor: pointer;
             padding: 0.3rem 0.55rem; border-radius: 6px; border: 1px solid var(--border);
             background: rgba(255, 255, 255, 0.04); color: var(--text-muted); transition: all 0.15s ease;
         }
+        .btn-mini .ico { width: 13px; height: 13px; }
         .btn-mini:hover { border-color: var(--accent); color: var(--text-main); }
         .btn-mini.primary { background: linear-gradient(135deg, var(--accent), #b91c1c); border-color: transparent; color: #fff; }
         .btn-mini.primary:hover { box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35); }
@@ -1019,7 +1097,8 @@
             pointer-events: none;
         }
         .toast.show { transform: translateY(0); opacity: 1; }
-        .toast-icon { color: var(--success); font-size: 1.2rem; }
+        .toast-icon { color: var(--success); display: flex; align-items: center; flex-shrink: 0; }
+        .toast-icon .ico { width: 22px; height: 22px; }
 
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -1060,16 +1139,59 @@
 </head>
 <body>
 
+    <!-- Icons: Lucide (https://lucide.dev), ISC License -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+        <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol>
+        <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/> <circle cx="7" cy="17" r="2"/> <path d="M9 17h6"/> <circle cx="17" cy="17" r="2"/></symbol>
+        <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+        <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/> <circle cx="12" cy="12" r="10"/></symbol>
+        <symbol id="i-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/> <path d="M13.9 21.818a10 10 0 0 1-3.8 0"/> <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/> <path d="M2.182 13.9a10 10 0 0 1 0-3.8"/> <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/> <path d="M21.818 10.1a10 10 0 0 1 0 3.8"/> <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/> <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></symbol>
+        <symbol id="i-trees" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0"/> <path d="M7 16v6"/> <path d="M13 19v3"/> <path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></symbol>
+        <symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol>
+        <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/> <path d="M5 21h14"/></symbol>
+        <symbol id="i-drafting-compass" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/> <path d="M19.136 12a10 10 0 0 1-14.271 0"/> <path d="m21 21-2.16-3.84"/> <path d="m3 21 8.02-14.26"/> <circle cx="12" cy="5" r="2"/></symbol>
+        <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+        <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/> <path d="m17 8-5-5-5 5"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/></symbol>
+        <symbol id="i-calendar-arrow-down" viewBox="0 0 24 24"><path d="m15 18 3 3v-6"/> <path d="M16 2v3"/> <path d="m18 21 3-3"/> <path d="M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37"/> <path d="M3 9h18"/> <path d="M8 2v3"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-id-card" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0"/> <path d="M16 10h2"/> <path d="M16 14h2"/> <circle cx="9" cy="12" r="3"/> <rect x="2" y="5" width="20" height="14" rx="2"/></symbol>
+        <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="6"/> <circle cx="12" cy="12" r="2"/></symbol>
+        <symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/> <path d="M22 10v6"/> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+        <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol>
+        <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="m16 9-5.5 5.5L8 12"/></symbol>
+        <symbol id="i-route" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/> <circle cx="18" cy="19" r="3"/> <circle cx="6" cy="5" r="3"/></symbol>
+        <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/> <line x1="12" x2="15" y1="14" y2="11"/> <circle cx="12" cy="14" r="8"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol>
+    </svg>
+
+
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="logo">
-            <div class="logo-icon">🏁</div>
+            <div class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></div>
             iRacing<span>Planner</span>
         </div>
 
         <div class="side-buttons">
             <button class="btn-ghost garage-btn" onclick="openPicker('garage')">
-                <span>🔧 Мой гараж</span>
+                <span><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg> Мой гараж</span>
                 <span class="ghost-sub" id="garageCounts">0 авто • 0 трасс</span>
                 <span class="ghost-sub license-summary-line" id="licenseSummary">—</span>
             </button>
@@ -1081,36 +1203,36 @@
             <div class="form-group">
                 <label>Категория</label>
                 <button class="selector-field" onclick="openPicker('category')">
-                    <span class="field-icon" id="categoryIcon">🏁</span>
+                    <span class="field-icon" id="categoryIcon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></span>
                     <span class="field-text" id="categoryLabel">Загрузка...</span>
-                    <span class="chevron">▾</span>
+                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
                 </button>
             </div>
 
             <div class="form-group">
                 <label>Серия</label>
                 <button class="selector-field" onclick="openPicker('series')">
-                    <span class="field-icon" id="seriesPreview">🏆</span>
+                    <span class="field-icon" id="seriesPreview"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
                     <span class="field-text" id="seriesLabel">—</span>
-                    <span class="chevron">▾</span>
+                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
                 </button>
             </div>
 
             <div class="form-group">
                 <label>Машина</label>
                 <button class="selector-field" onclick="openPicker('car')">
-                    <span class="field-icon" id="carPreview">🏎️</span>
+                    <span class="field-icon" id="carPreview"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg></span>
                     <span class="field-text" id="carLabel">—</span>
-                    <span class="chevron">▾</span>
+                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
                 </button>
             </div>
 
             <div class="form-group">
                 <label>Трасса (неделя сезона)</label>
                 <button class="selector-field" onclick="openPicker('track')">
-                    <span class="field-icon" id="trackPreview">🛣️</span>
+                    <span class="field-icon" id="trackPreview"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg></span>
                     <span class="field-text" id="trackLabel">—</span>
-                    <span class="chevron">▾</span>
+                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
                 </button>
             </div>
 
@@ -1139,7 +1261,7 @@
             </div>
 
             <button class="btn-primary" onclick="addSession()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>
                 Добавить в план
             </button>
         </div>
@@ -1153,7 +1275,7 @@
                 <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
             </div>
             <div class="header-right">
-                <button class="btn-chip schedule-refresh" id="scheduleRefreshBtn" onclick="refreshScheduleData()" title="Перечитать schedule.json с сайта (после обновления расписания в репозитории)">⟳ Обновить расписание</button>
+                <button class="btn-chip schedule-refresh" id="scheduleRefreshBtn" onclick="refreshScheduleData()" title="Перечитать schedule.json с сайта (после обновления расписания в репозитории)"><svg class="ico" aria-hidden="true"><use href="#i-refresh-cw"></use></svg> Обновить расписание</button>
                 <div class="season-badge">
                     <div class="dot"></div>
                     <span id="currentSeasonBadge">Загрузка...</span>
@@ -1191,9 +1313,9 @@
                     <div class="calendar-sub" id="calSelectedInfo">Нажмите на день, чтобы выбрать дату</div>
                 </div>
                 <div class="calendar-tools">
-                    <button class="cal-nav-btn" onclick="calShiftMonth(-1)" title="Предыдущий месяц">‹</button>
+                    <button class="cal-nav-btn" onclick="calShiftMonth(-1)" title="Предыдущий месяц"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
                     <button class="cal-today-btn" onclick="calGoToday()" title="Перейти к сегодняшнему дню">Сегодня</button>
-                    <button class="cal-nav-btn" onclick="calShiftMonth(1)" title="Следующий месяц">›</button>
+                    <button class="cal-nav-btn" onclick="calShiftMonth(1)" title="Следующий месяц"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
                 </div>
             </div>
             <div class="cal-weekdays">
@@ -1206,10 +1328,10 @@
             <div class="sessions-header">
                 <h2>Ваш план заездов</h2>
                 <div class="sessions-actions">
-                    <button class="btn-chip" onclick="openPicker('recommend')" title="Подобрать серии на основе вашего гаража">✨ Что могу катать</button>
-                    <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс">💾 Экспорт данных</button>
-                    <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла">📂 Импорт данных</button>
-                    <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)">📅 Экспорт .ics</button>
+                    <button class="btn-chip" onclick="openPicker('recommend')" title="Подобрать серии на основе вашего гаража"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Что могу катать</button>
+                    <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Экспорт данных</button>
+                    <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Импорт данных</button>
+                    <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)"><svg class="ico" aria-hidden="true"><use href="#i-calendar-arrow-down"></use></svg> Экспорт .ics</button>
                     <span id="sessionCount" style="color: var(--text-muted); font-size: 0.9rem;">0 сессий</span>
                     <input type="file" id="planImportInput" accept="application/json,.json" style="display:none" onchange="importPlanJson(event)">
                 </div>
@@ -1229,7 +1351,7 @@
                 <div class="modal-search">
                     <input type="text" id="searchInput" placeholder="Поиск..." oninput="onSearch(this.value)">
                 </div>
-                <button class="modal-close" onclick="closePicker()" title="Закрыть (Esc)">✕</button>
+                <button class="modal-close" onclick="closePicker()" title="Закрыть (Esc)"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
             </div>
             <div class="modal-filters" id="modalFilters"></div>
             <div class="modal-grid" id="modalGrid"></div>
@@ -1238,7 +1360,7 @@
 
     <!-- TOAST -->
     <div class="toast" id="toast">
-        <div class="toast-icon" id="toastIcon">✓</div>
+        <div class="toast-icon" id="toastIcon"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg></div>
         <div>
             <div class="toast-title" id="toastTitle" style="font-weight: 600; font-size: 0.9rem;">Сессия добавлена</div>
             <div class="toast-sub" id="toastSub" style="font-size: 0.8rem; color: var(--text-muted);">План успешно обновлен</div>
@@ -1246,21 +1368,26 @@
     </div>
 
     <script>
-        // --- PLACEHOLDERS ---
+        // --- ICON HELPER (Lucide sprite, см. <symbol id="i-..."> в начале <body>) ---
+        function icon(name, cls) {
+            return `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+        }
+
+        // --- PLACEHOLDERS (векторные, без эмодзи) ---
         const PLACEHOLDER_CAR = "data:image/svg+xml;utf8," + encodeURIComponent(
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#27272a'/><stop offset='100%' stop-color='#18181b'/></linearGradient></defs><rect width='400' height='225' fill='url(#g)'/><text x='200' y='138' font-size='78' text-anchor='middle'>🏎️</text></svg>"
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#27272a'/><stop offset='100%' stop-color='#18181b'/></linearGradient></defs><rect width='400' height='225' fill='url(#g)'/><g transform='translate(152 64) scale(4)' fill='none' stroke='#a1a1aa' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/><circle cx='7' cy='17' r='2'/><path d='M9 17h6'/><circle cx='17' cy='17' r='2'/></g></svg>"
         );
         const PLACEHOLDER_TRACK = "data:image/svg+xml;utf8," + encodeURIComponent(
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#27272a'/><stop offset='100%' stop-color='#18181b'/></linearGradient></defs><rect width='400' height='225' fill='url(#g)'/><text x='200' y='138' font-size='78' text-anchor='middle'>🏁</text></svg>"
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#27272a'/><stop offset='100%' stop-color='#18181b'/></linearGradient></defs><rect width='400' height='225' fill='url(#g)'/><g transform='translate(152 64) scale(4)' fill='none' stroke='#a1a1aa' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528'/></g></svg>"
         );
 
         const CATEGORY_META = {
-            "OVAL": { emoji: "🏟️", color: "#f97316", label: "Овалы" },
-            "SPORTS CAR": { emoji: "🏎️", color: "#06b6d4", label: "Спорткары" },
-            "FORMULA CAR": { emoji: "🏎️", color: "#a855f7", label: "Формулы" },
-            "DIRT OVAL": { emoji: "🟤", color: "#eab308", label: "Грязь: овал" },
-            "DIRT ROAD": { emoji: "🌲", color: "#22c55e", label: "Грязь: трасса" },
-            "UNRANKED": { emoji: "🏁", color: "#71717a", label: "Без лицензии" }
+            "OVAL": { icon: "circle-dot", color: "#f97316", label: "Овалы" },
+            "SPORTS CAR": { icon: "car", color: "#06b6d4", label: "Спорткары" },
+            "FORMULA CAR": { icon: "gauge", color: "#a855f7", label: "Формулы" },
+            "DIRT OVAL": { icon: "circle-dashed", color: "#eab308", label: "Грязь: овал" },
+            "DIRT ROAD": { icon: "trees", color: "#22c55e", label: "Грязь: трасса" },
+            "UNRANKED": { icon: "flag", color: "#71717a", label: "Без лицензии" }
         };
 
         const PICKER_TITLES = {
@@ -1277,12 +1404,20 @@
         const LICENSE_ORDER = ['Rookie', 'D', 'C', 'B', 'A', 'Pro'];
         const LICENSE_LABELS = { 'Rookie': 'Rookie', 'D': 'Class D', 'C': 'Class C', 'B': 'Class B', 'A': 'Class A', 'Pro': 'Pro' };
         const LICENSE_SHORT = { 'Rookie': 'Rk', 'D': 'D', 'C': 'C', 'B': 'B', 'A': 'A', 'Pro': 'Pro' };
+        const LICENSE_COLORS = {
+            'Rookie': '#f43f5e',
+            'D': '#f97316',
+            'C': '#eab308',
+            'B': '#22c55e',
+            'A': '#38bdf8',
+            'Pro': '#a855f7'
+        };
         const LICENSE_DISCIPLINES = [
-            { id: 'sports_car', name: 'Sports Car', emoji: '🚗', desc: 'Кузовные и GT-серии: GT3, TCR, MX-5, Porsche Cup и др.' },
-            { id: 'formula_car', name: 'Формула', emoji: '🏎️', desc: 'Открытые колёса: F4, Super Formula, INDYCAR, Formula Vee и др.' },
-            { id: 'oval', name: 'Овал', emoji: '🏟️', desc: 'Овальные серии: NASCAR, ARCA, Street Stock и др.' },
-            { id: 'dirt_oval', name: 'Грязь: овал', emoji: '🟤', desc: 'Грунтовые овалы: спринт-кары, модифицированные, Late Model' },
-            { id: 'dirt_road', name: 'Грязь: трасса', emoji: '🌲', desc: 'Ралли-кросс и Off-Road грузовики' }
+            { id: 'sports_car', name: 'Sports Car', icon: 'car', desc: 'Кузовные и GT-серии: GT3, TCR, MX-5, Porsche Cup и др.' },
+            { id: 'formula_car', name: 'Формула', icon: 'gauge', desc: 'Открытые колёса: F4, Super Formula, INDYCAR, Formula Vee и др.' },
+            { id: 'oval', name: 'Овал', icon: 'circle-dot', desc: 'Овальные серии: NASCAR, ARCA, Street Stock и др.' },
+            { id: 'dirt_oval', name: 'Грязь: овал', icon: 'circle-dashed', desc: 'Грунтовые овалы: спринт-кары, модифицированные, Late Model' },
+            { id: 'dirt_road', name: 'Грязь: трасса', icon: 'trees', desc: 'Ралли-кросс и Off-Road грузовики' }
         ];
         const CATEGORY_DISCIPLINE = {
             'OVAL': 'oval',
@@ -1294,11 +1429,11 @@
 
         // --- TRACK KNOWLEDGE LEVELS ---
         const KNOWLEDGE_LEVELS = [
-            { level: 0, icon: '○', name: 'Не изучена', chip: 'Не изучена', step: '—' },
-            { level: 1, icon: '🌱', name: 'Знакомлюсь', chip: 'Знакомлюсь', step: 'Старт' },
-            { level: 2, icon: '📐', name: 'Знаю траекторию', chip: 'Траектория', step: 'Траект.' },
-            { level: 3, icon: '🏁', name: 'Уверенно катаю', chip: 'Уверенно', step: 'Уверенно' },
-            { level: 4, icon: '🏆', name: 'Мастер', chip: 'Мастер', step: 'Мастер' }
+            { level: 0, icon: 'circle-dashed', name: 'Не изучена', chip: 'Не изучена', step: '—' },
+            { level: 1, icon: 'sprout', name: 'Знакомлюсь', chip: 'Знакомлюсь', step: 'Старт' },
+            { level: 2, icon: 'drafting-compass', name: 'Знаю траекторию', chip: 'Траектория', step: 'Траект.' },
+            { level: 3, icon: 'flag', name: 'Уверенно катаю', chip: 'Уверенно', step: 'Уверенно' },
+            { level: 4, icon: 'trophy', name: 'Мастер', chip: 'Мастер', step: 'Мастер' }
         ];
         const TRACK_KNOWLEDGE_KEY = 'iracing_track_knowledge_v1';
         const UI_STATE_KEY = 'iracing_ui_state_v1';
@@ -1336,6 +1471,8 @@
             garageKnowledge: "all",
             recCategory: "all",
             recLicense: "all",
+            recDate: null,
+            recHidePast: true,
             recExpanded: null,
             time: "",
             duration: 60
@@ -1354,6 +1491,7 @@
         const carImageMap = new Map();
         const trackImageMap = new Map();
         const seriesByKey = new Map(); // category + '::' + series name -> series
+        let recWeekStarts = new Map(); // week number -> dominant (main) week start date
         let recommendationView = [];
         let licenses = { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' };
 
@@ -1417,8 +1555,8 @@
             if (!cats || typeof cats.has !== 'function') return '';
             const order = Object.keys((scheduleData && scheduleData.categories) || {});
             return order.filter(c => cats.has(c)).map(c => {
-                const meta = CATEGORY_META[c] || { emoji: '🏁', color: '#71717a', label: c };
-                return `<span class="card-badge badge-cat" style="background:${meta.color}1f;color:${meta.color}">${meta.emoji} ${esc(meta.label || c)}</span>`;
+                const meta = CATEGORY_META[c] || { icon: 'flag', color: '#71717a', label: c };
+                return `<span class="card-badge badge-cat" style="background:${meta.color}1f;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || c)}</span>`;
             }).join('');
         }
 
@@ -1442,6 +1580,55 @@
             if (isNaN(a.getTime()) || isNaN(b.getTime())) return false;
             const diff = Math.round((a - b) / 86400000);
             return diff >= 0 && diff <= 6;
+        }
+
+        function isTrackWeekPast(iso) {
+            const start = parseIsoLocal(iso);
+            if (isNaN(start.getTime())) return false;
+            const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+            return todayIso() > isoLocal(end);
+        }
+
+        // Основная дата старта каждой недели сезона (самая частая дата среди серий этой недели).
+        function buildRecWeekStarts() {
+            const counts = new Map();
+            Object.values((scheduleData && scheduleData.categories) || {}).forEach(list => {
+                (list || []).forEach(s => (s.tracks || []).forEach(t => {
+                    const w = Number(t.week);
+                    const d = t.date;
+                    if (!Number.isFinite(w) || !/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return;
+                    if (!counts.has(w)) counts.set(w, new Map());
+                    const m = counts.get(w);
+                    m.set(d, (m.get(d) || 0) + 1);
+                }));
+            });
+            const out = new Map();
+            counts.forEach((m, w) => {
+                let best = '', bestN = -1;
+                Array.from(m.entries()).sort((a, b) => a[0].localeCompare(b[0])).forEach(([d, n]) => {
+                    if (n > bestN) { bestN = n; best = d; }
+                });
+                if (best) out.set(w, best);
+            });
+            recWeekStarts = out;
+        }
+
+        // Неделя сезона, в диапазон которой (старт + 6 дней) попадает выбранная дата.
+        function recWeekForDate(iso) {
+            if (!recWeekStarts.size) buildRecWeekStarts();
+            for (const [w, start] of recWeekStarts) {
+                if (isDateInTrackWeek(iso, { date: start })) return w;
+            }
+            return null;
+        }
+
+        function formatRecDate(iso, compact) {
+            const d = parseIsoLocal(iso);
+            if (isNaN(d.getTime())) return '';
+            const date = compact
+                ? `${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_SHORT[d.getDay()].toLowerCase()}`
+                : `${d.getDate()} ${MONTH_GEN[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_FULL[d.getDay()]}`;
+            return date;
         }
 
         function addMinutes(hhmm, minutes) {
@@ -1481,7 +1668,7 @@
             const lvl = getTrackLevel(base);
             if (!lvl) return '';
             const li = KNOWLEDGE_LEVELS[lvl];
-            return `<span class="sess-chip ${knowledgeChipClass(lvl)}" title="Уровень знания трассы: ${esc(li.name)}">${li.icon} ${esc(li.chip)}</span>`;
+            return `<span class="sess-chip ${knowledgeChipClass(lvl)}" title="Уровень знания трассы: ${esc(li.name)}">${icon(li.icon)} ${esc(li.chip)}</span>`;
         }
 
         // --- TIMESLOTS ---
@@ -1613,12 +1800,12 @@
                 <div class="know-control" onclick="event.stopPropagation()">
                     <div class="know-head">
                         <span class="know-title">Знание трассы</span>
-                        <span class="know-current k${lvl}">${lvl ? cur.icon + ' ' + esc(cur.name) : 'Не изучена'}</span>
+                        <span class="know-current k${lvl}">${icon(cur.icon)} ${lvl ? esc(cur.name) : 'Не изучена'}</span>
                     </div>
                     <div class="know-scale">
                         ${[1, 2, 3, 4].map(n => {
                             const li = KNOWLEDGE_LEVELS[n];
-                            return `<button class="know-step k${n}${lvl >= n ? ' on' : ''}${lvl === n ? ' cur' : ''}" title="${esc(li.name)} — нажмите, чтобы отметить${lvl === n ? ' (ещё раз — сбросить)' : ''}" onclick="${fn}${n})"><span class="ks-ico">${li.icon}</span><span class="ks-lbl">${esc(li.step)}</span></button>`;
+                            return `<button class="know-step k${n}${lvl >= n ? ' on' : ''}${lvl === n ? ' cur' : ''}" title="${esc(li.name)} — нажмите, чтобы отметить${lvl === n ? ' (ещё раз — сбросить)' : ''}" onclick="${fn}${n})"><span class="ks-ico">${icon(li.icon)}</span><span class="ks-lbl">${esc(li.step)}</span></button>`;
                         }).join('')}
                     </div>
                 </div>`;
@@ -1664,6 +1851,15 @@
             return LICENSE_LABELS[required] || required || 'Rookie';
         }
 
+        function licenseColor(cls) {
+            return LICENSE_COLORS[cls] || '#71717a';
+        }
+
+        function licenseMarkStyle(cls) {
+            const c = licenseColor(cls);
+            return `--lic-color:${c};--lic-soft:${c}55;`;
+        }
+
         function getDiscipline(s) {
             return s ? (CATEGORY_DISCIPLINE[s._category] || null) : null;
         }
@@ -1685,8 +1881,11 @@
 
         function licenseBadgeHtml(li) {
             if (!li.discipline) return '';
-            if (!li.ok) return `<span class="card-badge badge-warn">🔒 Нужна ${esc(licenseRequiredText(li.required))}</span>`;
-            if (li.required !== 'Rookie') return `<span class="card-badge badge-owned">🪪 ${esc(licenseRequiredText(li.required))} ✓</span>`;
+            if (!li.ok) return `<span class="card-badge badge-warn">${icon('lock')} Нужна ${esc(licenseRequiredText(li.required))}</span>`;
+            if (li.required !== 'Rookie') {
+                const c = licenseColor(li.required);
+                return `<span class="card-badge badge-lic" style="background:${c}22;color:${c}">${icon('id-card')} ${esc(licenseRequiredText(li.required))} ${icon('check')}</span>`;
+            }
             return '';
         }
 
@@ -1768,6 +1967,7 @@
 
             allCarsList = Array.from(carMap.values()).sort((a, b) => a.name.localeCompare(b.name));
             allTracksList = Array.from(trackMap.values()).sort((a, b) => a.base.localeCompare(b.base));
+            buildRecWeekStarts();
         }
 
         // --- STATIC SCHEDULE RELOAD (schedule.json на GitHub Pages) ---
@@ -1776,7 +1976,7 @@
         function setScheduleRefreshBtn(text, disabled) {
             const btn = document.getElementById('scheduleRefreshBtn');
             if (!btn) return;
-            btn.textContent = text;
+            btn.innerHTML = icon('refresh-cw') + ' ' + text;
             btn.disabled = !!disabled;
         }
 
@@ -1852,7 +2052,7 @@
         async function refreshScheduleData() {
             if (scheduleRefreshing) return;
             scheduleRefreshing = true;
-            setScheduleRefreshBtn('⟳ Обновление…', true);
+            setScheduleRefreshBtn('Обновление…', true);
             try {
                 const ok = await reloadScheduleData(true);
                 if (!ok) throw new Error('не удалось прочитать schedule.json');
@@ -1861,7 +2061,7 @@
                 alert('Не удалось обновить расписание: ' + (e && e.message ? e.message : e));
             } finally {
                 scheduleRefreshing = false;
-                setScheduleRefreshBtn('⟳ Обновить расписание', false);
+                setScheduleRefreshBtn('Обновить расписание', false);
             }
         }
 
@@ -2283,30 +2483,30 @@
             const track = getCurrentTrack();
 
             document.getElementById('categoryLabel').textContent = cat || '—';
-            document.getElementById('categoryIcon').textContent = (CATEGORY_META[cat] && CATEGORY_META[cat].emoji) || '🏁';
+            document.getElementById('categoryIcon').innerHTML = icon((CATEGORY_META[cat] && CATEGORY_META[cat].icon) || 'flag');
 
             const seriesEl = document.getElementById('seriesLabel');
             const seriesPreview = document.getElementById('seriesPreview');
             if (series) {
                 const li = getLicenseInfo(series);
-                let sub, subColor = '';
+                let subHtml, subColor = '';
                 if (!li.discipline) {
-                    sub = 'Без требования лицензии';
+                    subHtml = 'Без требования лицензии';
                 } else if (li.ok) {
-                    sub = li.required === 'Rookie' ? 'Лицензия: Rookie' : `${licenseRequiredText(li.required)} ✓`;
+                    subHtml = li.required === 'Rookie' ? 'Лицензия: Rookie' : `${esc(licenseRequiredText(li.required))} ${icon('check')}`;
                 } else {
-                    sub = `⚠ Нужна лицензия ${licenseRequiredText(li.required)}`;
+                    subHtml = `${icon('triangle-alert')} Нужна лицензия ${esc(licenseRequiredText(li.required))}`;
                     subColor = ' style="color:#fbbf24"';
                 }
-                seriesEl.innerHTML = `<span class="field-sub"${subColor}>${esc(sub)}</span>${esc(series.series)}`;
+                seriesEl.innerHTML = `<span class="field-sub"${subColor}>${subHtml}</span>${esc(series.series)}`;
                 if (seriesPreview) {
                     const sImg = getSeriesImage(series);
                     if (sImg) seriesPreview.innerHTML = imgTag(sImg, PLACEHOLDER_CAR, '');
-                    else seriesPreview.textContent = '🏆';
+                    else seriesPreview.innerHTML = icon('trophy');
                 }
             } else {
                 seriesEl.textContent = '—';
-                if (seriesPreview) seriesPreview.textContent = '🏆';
+                if (seriesPreview) seriesPreview.innerHTML = icon('trophy');
             }
 
             const carPreview = document.getElementById('carPreview');
@@ -2316,7 +2516,7 @@
                 document.getElementById('carLabel').innerHTML =
                     `<span class="field-sub">Машина${ownedMark}</span>${esc(car.name)}`;
             } else {
-                carPreview.textContent = '🏎️';
+                carPreview.innerHTML = icon('car');
                 document.getElementById('carLabel').textContent = '—';
             }
 
@@ -2326,9 +2526,9 @@
                 const base = getTrackBase(track);
                 const learned = learnedTracks.has(base);
                 document.getElementById('trackLabel').innerHTML =
-                    `<span class="field-sub">Неделя ${track.week} • ${esc(formatDate(track.date))}${learned ? ' • 🎓 изучена' : ''}</span>${esc(track.track)}`;
+                    `<span class="field-sub">Неделя ${track.week} • ${esc(formatDate(track.date))}${learned ? ' • ' + icon('graduation-cap') + ' изучена' : ''}</span>${esc(track.track)}`;
             } else {
-                trackPreview.textContent = '🛣️';
+                trackPreview.innerHTML = icon('route');
                 document.getElementById('trackLabel').textContent = '—';
             }
 
@@ -2367,7 +2567,7 @@
             const el = document.getElementById('licenseSummary');
             if (!el) return;
             const s = licenses;
-            el.textContent = `🪪 ${licenseCompactText()}`;
+            el.innerHTML = `${icon('id-card')} ${esc(licenseCompactText())}`;
             el.title = `Лицензии (открыть: Мой гараж → Лицензии) — Sports Car: ${licenseRequiredText(s.sports_car)} · Формула: ${licenseRequiredText(s.formula_car)} · Овал: ${licenseRequiredText(s.oval)} · Грязь (овал): ${licenseRequiredText(s.dirt_oval)} · Грязь (трасса): ${licenseRequiredText(s.dirt_road)}`;
         }
 
@@ -2404,7 +2604,7 @@
 
         function renderRecommendationDetails(rec, i) {
             const { s, a, category, week, date, base } = rec;
-            const meta = CATEGORY_META[category] || { emoji: '🏁', color: '#71717a', label: category };
+            const meta = CATEGORY_META[category] || { icon: 'flag', color: '#71717a', label: category };
             const trackOwned = !!rec.trackOwned;
             const trackImg = rec.trackImage || trackImageMap.get(base) || PLACEHOLDER_TRACK;
             const trackLen = formatRaceLength(rec.trackLength);
@@ -2413,24 +2613,24 @@
                 ? LICENSE_DISCIPLINES.find(d => d.id === a.license.discipline)
                 : null;
             const userLic = a.license && a.license.discipline ? a.license.user : null;
-            const licenseLine = disciplineInfo
-                ? `🪪 Лицензия: требуется ${licenseRequiredText(reqLic)}${disciplineInfo ? ` (${disciplineInfo.name})` : ''} • ваша: ${licenseRequiredText(userLic)} ✓`
-                : '🪪 Лицензия не требуется';
+            const licenseLineHtml = disciplineInfo
+                ? `${icon('id-card')} Лицензия: требуется ${esc(licenseRequiredText(reqLic))}${disciplineInfo ? ` (${esc(disciplineInfo.name)})` : ''} • ваша: ${esc(licenseRequiredText(userLic))} ${icon('check')}`
+                : `${icon('id-card')} Лицензия не требуется`;
             const freq = s.frequency || (s.timeslots && s.timeslots.raw) || '';
             const flags = (s.flags || []).map(f => {
-                const label = f === 'Team racing' ? '🤝 Командные заезды' : (f === 'Heat racing' ? '🔥 Хит-заезды' : f);
-                return `<span class="card-badge badge-muted">${esc(label)}</span>`;
+                const label = f === 'Team racing' ? `${icon('users')} Командные заезды` : (f === 'Heat racing' ? `${icon('flame')} Хит-заезды` : esc(f));
+                return `<span class="card-badge badge-muted">${label}</span>`;
             }).join('');
             const carsHtml = s.cars.map(c => {
                 const own = ownedCars.has(c.name);
-                return `<span class="rec-car-tag${own ? ' owned' : ''}">${own ? '✓ ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}</span>`;
+                return `<span class="rec-car-tag${own ? ' owned' : ''}">${own ? icon('check') + ' ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}</span>`;
             }).join('');
             const weekChips = s.tracks.map(t => {
                 const tb = getTrackBase(t);
                 const own = ownedTracks.has(tb);
                 const isCur = Number(t.week) === Number(week);
                 const tip = `Неделя ${t.week}: ${t.track || tb} • ${formatDate(t.date)}${own ? ' • трасса в гараже' : ' • трасса не куплена'}`;
-                return `<span class="rec-wk-chip${own ? ' owned' : ''}${isCur ? ' current' : ''}" title="${esc(tip)}">${esc(t.week)}${own ? ' ✓' : ''}</span>`;
+                return `<span class="rec-wk-chip${own ? ' owned' : ''}${isCur ? ' current' : ''}" title="${esc(tip)}">${esc(t.week)}${own ? ' ' + icon('check') : ''}</span>`;
             }).join('');
 
             return `
@@ -2439,37 +2639,37 @@
                         ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
                         <div class="rec-detail-track-info">
                             <div class="rec-detail-kicker">Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
-                            <div class="rec-detail-track-name">🏁 ${esc(rec.track)}</div>
+                            <div class="rec-detail-track-name">${icon('flag')} ${esc(rec.track)}</div>
                             <div class="rec-detail-badges">
-                                <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${meta.emoji} ${esc(meta.label || category)}</span>
-                                ${trackLen ? `<span class="card-badge badge-muted">🏁 Заезд: ${esc(trackLen)}</span>` : ''}
+                                <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>
+                                ${trackLen ? `<span class="card-badge badge-muted">${icon('flag')} Заезд: ${esc(trackLen)}</span>` : ''}
                                 ${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}
-                                ${trackOwned ? '<span class="card-badge badge-owned">Трасса в гараже ✓</span>' : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
-                                ${a.carOwned ? '<span class="card-badge badge-owned">Машина в гараже ✓</span>' : '<span class="card-badge badge-warn">Машина не куплена</span>'}
+                                ${trackOwned ? `<span class="card-badge badge-owned">Трасса в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
+                                ${a.carOwned ? `<span class="card-badge badge-owned">Машина в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Машина не куплена</span>'}
                             </div>
-                            <div class="rec-detail-line">${esc(licenseLine)}</div>
-                            ${freq ? `<div class="rec-detail-line">🕒 ${esc(freq)}</div>` : ''}
+                            <div class="rec-detail-line">${licenseLineHtml}</div>
+                            ${freq ? `<div class="rec-detail-line">${icon('clock')} ${esc(freq)}</div>` : ''}
                             ${flags ? `<div class="rec-detail-badges">${flags}</div>` : ''}
                         </div>
                     </div>
                     ${knowledgeControlHtml(base, 'rec', i)}
                     <div class="rec-detail-section">
-                        <div class="rec-detail-label">Машины серии <span class="rec-detail-hint">✓ — есть в гараже${a.full ? ' • весь сезон доступен' : ` • доступно недель: ${a.ownedWeeks}/${a.total}`}</span></div>
+                        <div class="rec-detail-label">Машины серии <span class="rec-detail-hint">${icon('check')} — есть в гараже${a.full ? ' • весь сезон доступен' : ` • доступно недель: ${a.ownedWeeks}/${a.total}`}</span></div>
                         <div class="rec-cars">${carsHtml}</div>
                     </div>
                     <div class="rec-detail-section">
-                        <div class="rec-detail-label">Недели серии <span class="rec-detail-hint">✓ — трасса в гараже, рамка — эта неделя</span></div>
+                        <div class="rec-detail-label">Недели серии <span class="rec-detail-hint">${icon('check')} — трасса в гараже, рамка — эта неделя</span></div>
                         <div class="rec-week-chips">${weekChips}</div>
                     </div>
                     <div class="rec-detail-actions">
-                        <button type="button" class="btn-mini primary rec-choose-btn" onclick="chooseRecommendation(${i})">✓ Выбрать серию и неделю</button>
+                        <button type="button" class="btn-mini primary rec-choose-btn" onclick="chooseRecommendation(${i})">${icon('check')} Выбрать серию и неделю</button>
                         <button type="button" class="btn-mini" onclick="toggleRecDetails(${i})">Свернуть</button>
                     </div>
                 </div>`;
         }
 
         // --- PICKER MODAL ---
-        function openPicker(type) {
+        function openPicker(type, opts) {
             if (!scheduleData) return;
             if (!type || !PICKER_TITLES[type]) return;
             if ((type === 'series' || type === 'car' || type === 'track') && !getCurrentSeries()) return;
@@ -2483,7 +2683,14 @@
             state.garageKnowledge = 'all';
             state.recCategory = 'all';
             state.recLicense = 'all';
+            state.recDate = null;
+            state.recHidePast = true;
             state.recExpanded = null;
+            if (type === 'recommend' && opts && typeof opts.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)
+                && !isNaN(parseIsoLocal(opts.date).getTime())) {
+                state.recDate = opts.date;
+                state.recHidePast = false; // явно выбранная дата показывается даже в прошедшей неделе
+            }
             searchInput.value = "";
 
             renderPicker();
@@ -2519,6 +2726,19 @@
             state.recLicense = id || 'all';
             state.recExpanded = null;
             renderPicker(true);
+        }
+
+        function setRecHidePast(id) {
+            state.recHidePast = id === 'hide';
+            state.recExpanded = null;
+            renderPicker(true);
+        }
+
+        function clearRecDate() {
+            state.recDate = null;
+            state.recHidePast = true;
+            state.recExpanded = null;
+            renderPicker();
         }
 
         function setGarageTab(tab) {
@@ -2561,30 +2781,30 @@
             const hasFilters = state.filter !== 'all' || state.garageCategory !== 'all' || state.garageAccess !== 'all'
                 || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all') || !!state.search;
             if (!hasFilters) return '<div class="modal-empty">Ничего не найдено</div>';
-            return `<div class="modal-empty">Ничего не найдено<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="resetGarageFilters(true)">✕ Сбросить фильтры и поиск</button></div>`;
+            return `<div class="modal-empty">Ничего не найдено<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="resetGarageFilters(true)">${icon('x')} Сбросить фильтры и поиск</button></div>`;
         }
 
         // --- MODAL HEADER / FILTERS ---
         function buildPickerSubtitle(type) {
-            if (type === 'series') return state.category || '';
+            if (type === 'series') return esc(state.category || '');
             if (type === 'car' || type === 'track') {
                 const s = getCurrentSeries();
-                return s ? s.series : '';
+                return esc(s ? s.series : '');
             }
             if (type === 'garage') {
-                return `${ownedCars.size} ${getNoun(ownedCars.size, 'авто', 'авто', 'авто')} • ${ownedTracks.size} ${getNoun(ownedTracks.size, 'трасса', 'трассы', 'трасс')} • ${learnedTracks.size} ${getNoun(learnedTracks.size, 'изучена', 'изучено', 'изучено')} • 🪪 ${licenseCompactText()}`;
+                return `${ownedCars.size} ${getNoun(ownedCars.size, 'авто', 'авто', 'авто')} • ${ownedTracks.size} ${getNoun(ownedTracks.size, 'трасса', 'трассы', 'трасс')} • ${learnedTracks.size} ${getNoun(learnedTracks.size, 'изучена', 'изучено', 'изучено')} • ${icon('id-card')} ${esc(licenseCompactText())}`;
             }
             if (type === 'recommend') {
-                return `${scheduleData.season} • с учётом лицензий и гаража`;
+                return esc(`${scheduleData.season} • ваши лицензии: ${licenseCompactText()} • с учётом гаража`);
             }
-            return scheduleData.season || '';
+            return esc(scheduleData.season || '');
         }
 
         function filterRowHtml(label, chips, handler, activeId, title) {
             return `<div class="filter-row">
                 <span class="filter-label">${label}</span>
                 <div class="filter-group">${chips.map(c =>
-                    `<button type="button" class="chip ${activeId === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${esc(c.label)}</button>`
+                    `<button type="button" class="chip ${activeId === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${c.dot ? `<span class="lic-dot" style="background:${c.dot}"></span>` : ''}${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`
                 ).join('')}</div>
             </div>`;
         }
@@ -2596,9 +2816,9 @@
 
             if (type === 'garage') {
                 const tabs = [
-                    { id: 'cars', label: `🚗 Машины (${ownedCars.size}/${allCarsList.length})` },
-                    { id: 'tracks', label: `🏁 Трассы (${ownedTracks.size}/${allTracksList.length})` },
-                    { id: 'licenses', label: '🪪 Лицензии' }
+                    { id: 'cars', label: `${icon('car')} Машины (${ownedCars.size}/${allCarsList.length})` },
+                    { id: 'tracks', label: `${icon('flag')} Трассы (${ownedTracks.size}/${allTracksList.length})` },
+                    { id: 'licenses', label: `${icon('id-card')} Лицензии` }
                 ];
                 html += '<div class="filter-group">' + tabs.map(t =>
                     `<button type="button" class="chip ${state.garageTab === t.id ? 'active' : ''}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
@@ -2607,8 +2827,8 @@
                 if (state.garageTab === 'cars' || state.garageTab === 'tracks') {
                     const cats = Object.keys(scheduleData.categories || {});
                     const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
-                        const meta = CATEGORY_META[c] || { emoji: '🏁', label: c };
-                        return { id: c, label: `${meta.emoji} ${meta.label || c}` };
+                        const meta = CATEGORY_META[c] || { icon: 'flag', label: c };
+                        return { id: c, label: meta.label || c, icon: meta.icon || 'flag' };
                     }));
                     const statusChips = state.garageTab === 'cars'
                         ? [
@@ -2632,7 +2852,7 @@
                     if (state.garageTab === 'tracks') {
                         const knowChips = [
                             { id: 'all', label: 'Все' },
-                            { id: 'learned', label: '🎓 Изучены' },
+                            { id: 'learned', label: 'Изучены', icon: 'graduation-cap' },
                             { id: 'unlearned', label: 'Не изучены' }
                         ];
                         html += filterRowHtml('Знание', knowChips, 'setGarageKnowledge', state.garageKnowledge, 'Уровень знания трассы');
@@ -2642,7 +2862,7 @@
                     const active = state.filter !== 'all' || state.garageCategory !== 'all'
                         || state.garageAccess !== 'all' || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all');
                     if (active) {
-                        html += '<div class="filter-actions"><button type="button" class="chip chip-reset" onclick="resetGarageFilters()">✕ Сбросить фильтры</button></div>';
+                        html += `<div class="filter-actions"><button type="button" class="chip chip-reset" onclick="resetGarageFilters()">${icon('x')} Сбросить фильтры</button></div>`;
                     }
                     modalFilters.innerHTML = html;
                     modalFilters.style.display = 'flex';
@@ -2653,7 +2873,7 @@
                     { id: 'all', label: 'Все' },
                     { id: 'owned', label: 'Куплены' },
                     { id: 'not-owned', label: 'Не куплены' },
-                    { id: 'learned', label: '🎓 Изучены' },
+                    { id: 'learned', label: 'Изучены', icon: 'graduation-cap' },
                     { id: 'unlearned', label: 'Не изучены' }
                 ];
             } else if (type === 'car') {
@@ -2665,29 +2885,47 @@
             } else if (type === 'series') {
                 chips = [
                     { id: 'all', label: 'Все' },
-                    { id: 'licensed', label: '🪪 По лицензии' },
+                    { id: 'licensed', label: 'По лицензии', icon: 'id-card' },
                     { id: 'available', label: 'Доступные' },
                     { id: 'full', label: 'Полный сезон' }
                 ];
             } else if (type === 'recommend') {
                 const cats = Object.keys(scheduleData.categories || {});
                 const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
-                    const meta = CATEGORY_META[c] || { emoji: '🏁', label: c };
-                    return { id: c, label: `${meta.emoji} ${meta.label || c}` };
+                    const meta = CATEGORY_META[c] || { icon: 'flag', label: c };
+                    return { id: c, label: meta.label || c, icon: meta.icon || 'flag' };
                 }));
                 const present = new Set();
                 Object.values(scheduleData.categories || {}).forEach(list => list.forEach(s => present.add(s.license || 'Rookie')));
                 const licChips = [{ id: 'all', label: 'Любая' }].concat(
-                    LICENSE_ORDER.filter(l => present.has(l)).map(l => ({ id: l, label: LICENSE_LABELS[l] || l }))
+                    LICENSE_ORDER.filter(l => present.has(l)).map(l => ({ id: l, label: LICENSE_LABELS[l] || l, dot: licenseColor(l) }))
                 );
                 const statusChips = [
                     { id: 'available', label: 'Можно сейчас' },
                     { id: 'full', label: 'Весь сезон' },
                     { id: 'potential', label: 'Потенциально' }
                 ];
-                html += filterRowHtml('Категория', catChips, 'setRecCategory', state.recCategory) +
+                const weekChips = [
+                    { id: 'all', label: 'Все недели' },
+                    { id: 'hide', label: 'Скрыть прошедшие' }
+                ];
+                let dateRow = '';
+                if (state.recDate) {
+                    const dateWeek = recWeekForDate(state.recDate);
+                    const dateLabel = formatRecDate(state.recDate, true) || state.recDate;
+                    dateRow = `<div class="filter-row filter-row-date">
+                        <span class="filter-label">Дата</span>
+                        <div class="filter-group">
+                            <button type="button" class="chip active chip-date" onclick="clearRecDate()" title="Снять дату и показать все недели">${icon('calendar')} ${esc(dateLabel)} ${icon('x', 'chip-x')}</button>
+                            <span class="filter-hint">${dateWeek != null ? `Неделя ${esc(dateWeek)} • серии на выбранную дату` : 'В расписании нет недели на эту дату'} • нажмите, чтобы снять</span>
+                        </div>
+                    </div>`;
+                }
+                html += dateRow +
+                    filterRowHtml('Категория', catChips, 'setRecCategory', state.recCategory) +
                     filterRowHtml('Лицензия', licChips, 'setRecLicense', state.recLicense, 'Показать серии, требующие выбранную лицензию') +
-                    filterRowHtml('Показывать', statusChips, 'setFilter', state.filter);
+                    filterRowHtml('Показывать', statusChips, 'setFilter', state.filter) +
+                    (state.recDate ? '' : filterRowHtml('Недели', weekChips, 'setRecHidePast', state.recHidePast ? 'hide' : 'all', 'Скрыть недели, которые уже закончились'));
                 modalFilters.innerHTML = html;
                 modalFilters.style.display = 'flex';
                 return;
@@ -2695,7 +2933,7 @@
 
             if (chips.length) {
                 html += '<div class="filter-group">' + chips.map(c =>
-                    `<button class="chip ${state.filter === c.id ? 'active' : ''}" onclick="setFilter('${c.id}')">${c.label}</button>`
+                    `<button class="chip ${state.filter === c.id ? 'active' : ''}" onclick="setFilter('${c.id}')">${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`
                 ).join('') + '</div>';
             }
 
@@ -2716,7 +2954,7 @@
             const scrollTop = preserveScroll ? modalGrid.scrollTop : 0;
 
             modalTitle.textContent = PICKER_TITLES[type] || 'Выбор';
-            modalSubtitle.textContent = buildPickerSubtitle(type);
+            modalSubtitle.innerHTML = buildPickerSubtitle(type);
             searchInput.parentElement.style.display = (type === 'garage' && state.garageTab === 'licenses') ? 'none' : '';
             document.querySelector('.modal-close').style.marginLeft = (type === 'garage' && state.garageTab === 'licenses') ? 'auto' : '';
             renderFilters();
@@ -2731,14 +2969,14 @@
                     .filter(({ name }) => !q || name.toLowerCase().includes(q));
 
                 filtered.forEach(({ name, seriesList, idx }) => {
-                    const meta = CATEGORY_META[name] || { emoji: '🏁', color: '#71717a' };
+                    const meta = CATEGORY_META[name] || { icon: 'flag', color: '#71717a' };
                     const selected = name === state.category ? ' selected' : '';
                     html += `
                         <div class="card category-card static-card${selected}" role="button" tabindex="0"
                              style="background: linear-gradient(145deg, ${meta.color}22, rgba(255,255,255,0.02))"
                              onclick="selectCategoryByIndex(${idx})"
                              onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCategoryByIndex(${idx});}">
-                            <div class="category-emoji">${meta.emoji}</div>
+                            <div class="category-icon">${icon(meta.icon || 'flag')}</div>
                             <div class="category-name">${esc(name)}</div>
                             <div class="category-count">${seriesList.length} ${getNoun(seriesList.length, 'серия', 'серии', 'серий')}</div>
                         </div>
@@ -2765,15 +3003,16 @@
                     const carCount = s.cars.length;
                     const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (carCount > 2 ? ` +${carCount - 2}` : '');
                     html += `
-                        <div class="card static-card${selected}${a.licenseOk ? '' : ' license-locked'}" role="button" tabindex="0"
+                        <div class="card static-card lic-marked${selected}${a.licenseOk ? '' : ' license-locked'}" role="button" tabindex="0"
+                             style="${licenseMarkStyle(a.license.required)}"
                              onclick="selectSeries(${idx})"
                              onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSeries(${idx});}">
                             ${imgTag(img, PLACEHOLDER_CAR, 'card-img')}
                             <div class="card-body">
                                 <div class="card-badges">
                                     ${licenseBadgeHtml(a.license)}
-                                    ${a.carOwned ? '<span class="card-badge badge-owned">🚗 Машина ✓</span>' : '<span class="card-badge badge-muted">Машина не куплена</span>'}
-                                    ${a.full ? '<span class="card-badge badge-free">Весь сезон ✓</span>' : `<span class="card-badge ${a.ownedWeeks ? 'badge-owned' : 'badge-muted'}">${a.ownedWeeks}/${a.total} трасс</span>`}
+                                    ${a.carOwned ? `<span class="card-badge badge-owned">${icon('car')} Машина ${icon('check')}</span>` : '<span class="card-badge badge-muted">Машина не куплена</span>'}
+                                    ${a.full ? `<span class="card-badge badge-free">Весь сезон ${icon('check')}</span>` : `<span class="card-badge ${a.ownedWeeks ? 'badge-owned' : 'badge-muted'}">${a.ownedWeeks}/${a.total} трасс</span>`}
                                 </div>
                                 <div class="card-title">${esc(s.series)}</div>
                                 <div class="card-sub">${esc(carNames)}</div>
@@ -2811,7 +3050,7 @@
                                     ${c.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">В гараже</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
                                 </div>
                                 <div class="card-title">${esc(c.name)}</div>
-                                ${!c.free ? `<div class="card-toggles"><button class="pill-toggle ${owned ? 'on' : ''}" onclick="event.stopPropagation(); toggleOwnedCarByIndex(${idx})">${owned ? '✓ В гараже' : '+ Добавить в гараж'}</button></div>` : ''}
+                                ${!c.free ? `<div class="card-toggles"><button class="pill-toggle ${owned ? 'on' : ''}" onclick="event.stopPropagation(); toggleOwnedCarByIndex(${idx})">${owned ? icon('check') + ' В гараже' : icon('plus') + ' Добавить в гараж'}</button></div>` : ''}
                             </div>
                         </div>
                     `;
@@ -2852,10 +3091,10 @@
                                 <div class="card-sub">${esc(t.length)}</div>
                                 <div class="card-badges" style="margin-top:0.5rem">
                                     ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
-                                    ${learned ? '<span class="card-badge badge-learned">🎓 Изучена</span>' : ''}
+                                    ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} Изучена</span>` : ''}
                                 </div>
                                 <div class="card-toggles">
-                                    ${!t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="event.stopPropagation(); toggleOwnedTrackByIndex(${idx})">${owned ? '✓ В гараже' : '+ В гараж'}</button>` : ''}
+                                    ${!t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="event.stopPropagation(); toggleOwnedTrackByIndex(${idx})">${owned ? icon('check') + ' В гараже' : icon('plus') + ' В гараж'}</button>` : ''}
                                     ${knowledgeControlHtml(base, 'index', idx)}
                                 </div>
                             </div>
@@ -2893,7 +3132,7 @@
                                         ${categoryBadgesHtml(c.cats)}
                                     </div>
                                     <div class="card-title">${esc(c.name)}</div>
-                                    ${!c.free ? `<div class="card-toggles"><button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedCarByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? '✓ В гараже' : '+ Добавить в гараж'}</button></div>` : ''}
+                                    ${!c.free ? `<div class="card-toggles"><button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedCarByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? icon('check') + ' В гараже' : icon('plus') + ' Добавить в гараж'}</button></div>` : ''}
                                 </div>
                             </div>
                         `;
@@ -2928,12 +3167,12 @@
                                 <div class="card-body">
                                     <div class="card-badges">
                                         ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
-                                        ${learned ? '<span class="card-badge badge-learned">🎓 Изучена</span>' : ''}
+                                        ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} Изучена</span>` : ''}
                                         ${categoryBadgesHtml(t.cats)}
                                     </div>
                                     <div class="card-title">${esc(t.base)}</div>
                                     <div class="card-toggles">
-                                        ${!t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedTrackByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? '✓ Куплена' : '+ Купить'}</button>` : ''}
+                                        ${!t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedTrackByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? icon('check') + ' Куплена' : icon('plus') + ' Купить'}</button>` : ''}
                                         ${knowledgeControlHtml(t.base, 'global', idx)}
                                     </div>
                                 </div>
@@ -2949,7 +3188,7 @@
                             <div class="license-card">
                                 <div class="license-head">
                                     <div>
-                                        <div class="license-name">${d.emoji} ${esc(d.name)}</div>
+                                        <div class="license-name">${icon(d.icon)} ${esc(d.name)}</div>
                                         <div class="license-desc">${esc(d.desc)}</div>
                                     </div>
                                     <div>
@@ -2978,6 +3217,9 @@
                 const q = state.search;
                 const catFilter = state.recCategory || 'all';
                 const licFilter = state.recLicense || 'all';
+                const recDate = state.recDate || null;
+                const dateWeek = recDate ? recWeekForDate(recDate) : null;
+                const hidePast = !recDate && !!state.recHidePast;
                 const status = state.filter;
                 const categories = scheduleData.categories || {};
                 const all = [];
@@ -2993,6 +3235,10 @@
                         const seriesHay = (s.series + ' ' + s.cars.map(c => c.name).join(' ')).toLowerCase();
                         const seriesMatch = !q || seriesHay.includes(q);
                         s.tracks.forEach((t, trackIndex) => {
+                            if (recDate) {
+                                // Показываем только неделю, в которую попадает выбранная в календаре дата.
+                                if (dateWeek == null || Number(t.week) !== Number(dateWeek)) return;
+                            } else if (hidePast && isTrackWeekPast(t.date)) return;
                             const base = getTrackBase(t);
                             const trackOwned = ownedTracks.has(base);
                             const pairAvailable = a.carOwned && trackOwned;
@@ -3029,17 +3275,34 @@
 
                 const uniqSeries = new Set(all.map(r => r.category + '::' + r.s.series)).size;
                 const uniqWeeks = new Set(all.map(r => r.week)).size;
+                const recDateLabel = recDate ? formatRecDate(recDate) : '';
+                const dateSuffix = recDateLabel ? ` • на ${recDateLabel}` : '';
                 modalSubtitle.textContent = all.length
-                    ? `${scheduleData.season || ''} • серий: ${uniqSeries} • недель: ${uniqWeeks} • с учётом лицензий и гаража`
-                    : `${scheduleData.season || ''} • с учётом лицензий и гаража`;
+                    ? `${scheduleData.season || ''}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licenseCompactText()}`
+                    : `${scheduleData.season || ''}${dateSuffix} • ваши лицензии: ${licenseCompactText()}`;
 
                 if (!all.length) {
-                    const hint = status === 'potential'
-                        ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категории и лицензии.'
-                        : (status === 'full'
-                            ? 'Пока нет серий, полностью проходимых на вашем контенте с вашей лицензией.'
-                            : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категории и лицензии, лицензии в профиле и купленные машины/трассы в «Моём гараже».');
-                    modalGrid.innerHTML = `<div class="modal-empty">${hint}</div>`;
+                    let hint, action = '';
+                    if (recDate) {
+                        const when = recDateLabel || recDate;
+                        if (dateWeek == null) {
+                            hint = `На ${when} в расписании нет недели сезона. Снимите дату, чтобы посмотреть все недели.`;
+                        } else if (catFilter !== 'all' || licFilter !== 'all' || q) {
+                            hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категории, лицензии или поиска. Снимите дату или измените фильтры.`;
+                        } else {
+                            hint = `На ${when} (неделя ${dateWeek}) нет серий, доступных с вашей лицензией и гаражом. Снимите дату, чтобы посмотреть другие недели.`;
+                        }
+                        action = `<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="clearRecDate()">${icon('x')} Показать все недели</button>`;
+                    } else {
+                        hint = hidePast
+                            ? 'Прошедшие недели скрыты. Выберите «Все недели» в фильтре «Недели» или измените категорию и лицензию.'
+                            : (status === 'potential'
+                                ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категории и лицензии.'
+                                : (status === 'full'
+                                    ? 'Пока нет серий, полностью проходимых на вашем контенте с вашей лицензией.'
+                                    : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категории и лицензии, лицензии в разделе «Мой гараж» и купленные машины/трассы.'));
+                    }
+                    modalGrid.innerHTML = `<div class="modal-empty">${esc(hint)}${action}</div>`;
                     modalGrid.scrollTop = scrollTop;
                     return;
                 }
@@ -3058,11 +3321,17 @@
                     let bestDate = '', bestCount = 0;
                     dateCounts.forEach((cnt, d) => { if (cnt > bestCount) { bestCount = cnt; bestDate = d; } });
                     const range = bestDate ? formatWeekRange(bestDate) : '';
+                    const weekPast = bestDate ? isTrackWeekPast(bestDate) : false;
+                    const weekCurrent = bestDate ? isDateInTrackWeek(todayIso(), { date: bestDate }) : false;
+                    const weekTag = weekCurrent
+                        ? '<span class="rec-week-tag current">текущая</span>'
+                        : (weekPast ? '<span class="rec-week-tag past">прошла</span>' : '');
                     html += `<div class="rec-week">
                         <div class="rec-week-head">
                             <div class="rec-week-title">
                                 <span class="rec-week-num">Неделя ${week}</span>
                                 ${range ? `<span class="rec-week-dates">${esc(range)}</span>` : ''}
+                                ${weekTag}
                             </div>
                             <span class="rec-week-count">${items.length} ${getNoun(items.length, 'серия', 'серии', 'серий')}</span>
                         </div>
@@ -3073,35 +3342,35 @@
                         const isCurrent = category === state.category &&
                             (scheduleData.categories[category] || [])[state.seriesIndex] === s &&
                             state.trackIndex === rec.trackIndex;
-                        const meta = CATEGORY_META[category] || { emoji: '🏁', label: category };
+                        const meta = CATEGORY_META[category] || { icon: 'flag', label: category };
                         const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (s.cars.length > 2 ? ` +${s.cars.length - 2}` : '');
                         const trackLabel = `${rec.track}${rec.date ? ' • ' + formatDate(rec.date) : ''}`;
                         const carsLabel = carNames + (a.full ? '' : ` • недель: ${a.ownedWeeks}/${a.total}`);
                         const badges = [
                             licenseBadgeHtml(a.license),
                             a.carOwned
-                                ? '<span class="card-badge badge-owned">🚗 Машина ✓</span>'
-                                : '<span class="card-badge badge-warn">🚗 Нужна машина</span>',
+                                ? `<span class="card-badge badge-owned">${icon('car')} Машина ${icon('check')}</span>`
+                                : `<span class="card-badge badge-warn">${icon('car')} Нужна машина</span>`,
                             trackOwned
-                                ? '<span class="card-badge badge-owned">🏁 Трасса ✓</span>'
-                                : '<span class="card-badge badge-warn">🏁 Нужна трасса</span>',
-                            a.full ? '<span class="card-badge badge-free">Весь сезон ✓</span>' : ''
+                                ? `<span class="card-badge badge-owned">${icon('flag')} Трасса ${icon('check')}</span>`
+                                : `<span class="card-badge badge-warn">${icon('flag')} Нужна трасса</span>`,
+                            a.full ? `<span class="card-badge badge-free">Весь сезон ${icon('check')}</span>` : ''
                         ].filter(Boolean).join('');
                         const key = recKey(rec);
                         const expanded = state.recExpanded === key;
                         html += `
-                            <div class="rec-row-wrap">
+                            <div class="rec-row-wrap" style="${licenseMarkStyle(rec.reqLicense)}">
                                 <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0" aria-expanded="${expanded}"
                                      onclick="toggleRecDetails(${i})"
                                      onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRecDetails(${i});}">
                                     ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
                                     <div class="rec-row-main">
                                         <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
-                                        <div class="rec-row-track" title="${esc(trackLabel)}">${meta.emoji} ${esc(meta.label || category)} • 🏁 ${esc(trackLabel)}</div>
-                                        <div class="rec-row-sub" title="${esc(carsLabel)}">🚗 ${esc(carsLabel)}</div>
+                                        <div class="rec-row-track" title="${esc(trackLabel)}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)} • ${icon('flag')} ${esc(trackLabel)}</div>
+                                        <div class="rec-row-sub" title="${esc(carsLabel)}">${icon('car')} ${esc(carsLabel)}</div>
                                     </div>
                                     <div class="rec-row-badges">${badges}</div>
-                                    <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ▴' : 'Подробнее ▾'}</button>
+                                    <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ' + icon('chevron-up') : 'Подробнее ' + icon('chevron-down')}</button>
                                 </div>
                                 ${expanded ? renderRecommendationDetails(rec, i) : ''}
                             </div>`;
@@ -3453,7 +3722,7 @@
 
             sorted.forEach((session, index) => {
                 const el = document.createElement('div');
-                const meta = CATEGORY_META[session.category] || { color: '#71717a', emoji: '🏁' };
+                const meta = CATEGORY_META[session.category] || { color: '#71717a', icon: 'flag' };
                 el.className = 'session-item' + (session.completed ? ' completed' : '');
                 el.style.animationDelay = `${index * 0.04}s`;
                 el.style.borderLeft = `3px solid ${meta.color}`;
@@ -3464,9 +3733,9 @@
                 const dur = Number(session.duration) || 60;
                 const endTime = session.time ? addMinutes(session.time, dur) : '';
                 const timeChip = session.time
-                    ? `<span class="sess-chip time">🕐 ${esc(session.time)}${endTime ? '–' + esc(endTime) : ''}</span>`
-                    : `<span class="sess-chip time">🕐 Время не указано</span>`;
-                const doneChip = session.completed ? '<span class="sess-chip done">✓ Выполнено</span>' : '';
+                    ? `<span class="sess-chip time">${icon('clock')} ${esc(session.time)}${endTime ? '–' + esc(endTime) : ''}</span>`
+                    : `<span class="sess-chip time">${icon('clock')} Время не указано</span>`;
+                const doneChip = session.completed ? `<span class="sess-chip done">${icon('check')} Выполнено</span>` : '';
                 const knowChip = knowledgeChipHtml(base);
 
                 el.innerHTML = `
@@ -3491,25 +3760,25 @@
                     </div>
                     <div class="session-body">
                         <div class="session-meta">
-                            <span class="sess-chip">${meta.emoji} ${esc(session.category || '—')}</span>
+                            <span class="sess-chip">${icon(meta.icon || 'flag')} ${esc(session.category || '—')}</span>
                             ${timeChip}
-                            <span class="sess-chip">⏱ ${esc(formatDuration(dur))}</span>
+                            <span class="sess-chip">${icon('timer')} ${esc(formatDuration(dur))}</span>
                             ${knowChip}
                             ${doneChip}
                         </div>
                         <div class="session-title">${esc(session.series)}</div>
                         <div class="sess-line"><b>${esc(session.car)}</b> <span>•</span> ${esc(session.track)}${session.week ? ` <span>•</span> неделя ${esc(session.week)}` : ''}</div>
-                        <div class="sess-goal">🎯 ${esc(session.goal || 'Свободная практика')}</div>
+                        <div class="sess-goal">${icon('target')} ${esc(session.goal || 'Свободная практика')}</div>
                     </div>
                     <div class="session-actions">
                         <button class="btn-icon ics" onclick="exportSessionIcs(${session.id})" title="Экспортировать сессию в календарь (.ics)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="12" y1="11" x2="12" y2="17"></line><polyline points="9 14 12 17 15 14"></polyline></svg>
+                            ${icon('calendar-arrow-down')}
                         </button>
                         <button class="btn-icon done${session.completed ? ' is-done' : ''}" onclick="toggleCompleted(${session.id})" title="${session.completed ? 'Отметить как запланированную' : 'Отметить как выполненную'}">
-                            ${session.completed ? '✓' : '○'}
+                            ${session.completed ? icon('circle-check') : icon('circle')}
                         </button>
                         <button class="btn-icon" onclick="removeSession(${session.id})" title="Удалить">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            ${icon('trash-2')}
                         </button>
                     </div>
                 `;
@@ -3528,10 +3797,10 @@
         function calGoToday() {
             const n = new Date();
             calendarCursor = { year: n.getFullYear(), month: n.getMonth() };
-            calSelectDay(todayIso());
+            calApplyDay(todayIso());
         }
 
-        function calSelectDay(iso) {
+        function calApplyDay(iso) {
             calendarSelected = iso;
             dateInput.value = iso;
             const p = iso.split('-').map(Number);
@@ -3541,9 +3810,15 @@
             saveUiState();
         }
 
+        // Клик по дню календаря: выбираем дату и сразу открываем «Что могу катать» для её недели.
+        function calSelectDay(iso) {
+            calApplyDay(iso);
+            openPicker('recommend', { date: iso });
+        }
+
         function calAddOnDay(iso, ev) {
             if (ev) ev.stopPropagation();
-            calSelectDay(iso);
+            calApplyDay(iso);
             addSession();
         }
 
@@ -3600,7 +3875,7 @@
                 const more = list.length > 3 ? `<div class="cal-more">ещё ${list.length - 3}</div>` : '';
                 html += `<div class="${cls}" onclick="calSelectDay('${iso}')">
                     <div class="cal-cell-head"><span class="cal-daynum">${d.getDate()}</span>${iso === today ? '<span class="cal-today-tag">сегодня</span>' : ''}
-                    <button class="cal-add" title="Добавить выбранный заезд на этот день" onclick="calAddOnDay('${iso}', event)">+</button></div>
+                    <button class="cal-add" title="Добавить выбранный заезд на этот день" onclick="calAddOnDay('${iso}', event)">${icon('plus')}</button></div>
                     <div class="cal-events">${events}${more}</div></div>`;
             }
             grid.innerHTML = html;
@@ -3630,7 +3905,7 @@
                 'BEGIN:VEVENT',
                 `UID:${x.id}@iracing-planner`,
                 `DTSTAMP:${stamp}`,
-                `SUMMARY:${esc2(`🚗 ${x.series}`)}`,
+                `SUMMARY:${esc2(x.series)}`,
                 `DESCRIPTION:${esc2(`Машина: ${x.car || ''}\nТрасса: ${x.track || ''}\nЦель: ${x.goal || 'Свободная практика'}\nДлительность: ${formatDuration(dur)}`)}`,
                 `LOCATION:${esc2(x.track || '')}`
             ];

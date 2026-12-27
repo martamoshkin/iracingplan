@@ -1,0 +1,31 @@
+/* Адаптивная вёрстка */
+@media (max-width: 900px) {
+    body { flex-direction: column; height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+    .sidebar { width: 100%; height: auto; overflow-y: visible; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { flex: none; padding: 1.5rem; overflow-y: visible; overflow-x: hidden; min-height: 0; }
+    .session-item { grid-template-columns: 1fr; gap: 0.8rem; }
+    .session-date { flex-direction: row; gap: 6px; width: fit-content; padding: 0.3rem 0.7rem; }
+    .session-thumbs { flex-wrap: wrap; }
+    .session-actions { justify-content: flex-end; }
+    .calendar-card { padding: 1rem; }
+    .cal-cell { min-height: 68px; }
+    .rec-summary { grid-template-columns: 1fr; }
+    .rec-week-list { grid-template-columns: 1fr; }
+    .rec-row-badges { max-width: 104px; }
+    .rec-detail-track { flex-direction: column; }
+    .rec-detail-track-img { width: 100%; max-width: 260px; }
+    .modal-overlay { padding: 0.75rem; }
+    .modal-search { margin-left: 0; width: 100%; }
+    .modal-search input { width: 100%; }
+}
+
+@media (max-width: 620px) {
+    .rec-row { flex-wrap: wrap; }
+    .rec-row-main { flex: 1 1 110px; }
+    .rec-expand-btn { order: 4; margin-left: auto; }
+    .rec-row-badges {
+        order: 5; flex-direction: row; flex-wrap: wrap; align-items: center;
+        max-width: none; width: 100%;
+    }
+    .filter-label { min-width: 0; width: 100%; }
+}

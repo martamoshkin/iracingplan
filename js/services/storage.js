@@ -1,0 +1,176 @@
+// Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
+import { store, state } from '../core/store.js';
+import { dateInput } from '../core/dom.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
+
+export function loadSet(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? new Set(arr) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function loadUserData() {
+    const storedCars = loadSet('iracing_owned_cars_v1');
+    store.ownedCars = storedCars || new Set();
+    store.freeCars.forEach(c => store.ownedCars.add(c));
+
+    const storedTracks = loadSet('iracing_owned_tracks_v1');
+    store.ownedTracks = storedTracks || new Set();
+    store.freeTracks.forEach(t => store.ownedTracks.add(t));
+
+    // Уровни знания трасс: 0 — не изучена, 1..4 — от «знакомлюсь» до «мастер»
+    store.trackKnowledge = new Map();
+    let hasKnowledgeKey = false;
+    try {
+        const rawK = localStorage.getItem(TRACK_KNOWLEDGE_KEY);
+        if (rawK) {
+            hasKnowledgeKey = true;
+            const parsed = JSON.parse(rawK);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                Object.entries(parsed).forEach(([base, v]) => {
+                    const n = Math.max(0, Math.min(4, Math.round(Number(v) || 0)));
+                    if (n > 0) store.trackKnowledge.set(base, n);
+                });
+            }
+        }
+    } catch (e) { /* ignore */ }
+    if (!hasKnowledgeKey) {
+        // Миграция со старой булевой отметки «изучена»
+        const legacy = loadSet('iracing_learned_tracks_v1');
+        if (legacy) legacy.forEach(base => store.trackKnowledge.set(base, 3));
+    }
+
+    try {
+        const rawLic = localStorage.getItem('iracing_licenses_v1');
+        if (rawLic) {
+            const parsed = JSON.parse(rawLic);
+            if (parsed) {
+                // Миграция со старой схемы, где Road был общим для Sports Car и Formula
+                const legacyRoad = parsed.road;
+                if (legacyRoad && !parsed.sports_car) parsed.sports_car = legacyRoad;
+                if (legacyRoad && !parsed.formula_car) parsed.formula_car = legacyRoad;
+                let migrated = false;
+                LICENSE_DISCIPLINES.forEach(d => {
+                    if (LICENSE_ORDER.includes(parsed[d.id])) store.licenses[d.id] = parsed[d.id];
+                    else migrated = true;
+                });
+                if (migrated || parsed.road) saveLicenses();
+            }
+        }
+    } catch (e) { /* ignore */ }
+}
+
+export function saveLicenses() {
+    try {
+        localStorage.setItem('iracing_licenses_v1', JSON.stringify(store.licenses));
+    } catch (e) { /* ignore */ }
+}
+
+export function saveUserData() {
+    try {
+        localStorage.setItem('iracing_owned_cars_v1', JSON.stringify([...store.ownedCars]));
+        localStorage.setItem('iracing_owned_tracks_v1', JSON.stringify([...store.ownedTracks]));
+        const obj = {};
+        store.trackKnowledge.forEach((v, k) => { if (v > 0) obj[k] = v; });
+        localStorage.setItem(TRACK_KNOWLEDGE_KEY, JSON.stringify(obj));
+    } catch (e) { /* ignore */ }
+}
+
+export function loadUiState() {
+    try {
+        const raw = localStorage.getItem(UI_STATE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) { return null; }
+}
+
+export function getUiStateSnapshot() {
+    const series = getCurrentSeries();
+    const car = getCurrentCar();
+    const track = getCurrentTrack();
+    return {
+        category: state.category,
+        series: series ? series.series : null,
+        car: car ? car.name : null,
+        trackWeek: track ? track.week : null,
+        date: dateInput.value || null,
+        time: state.time || '',
+        duration: state.duration || 60
+    };
+}
+
+export function saveUiState() {
+    try {
+        localStorage.setItem(UI_STATE_KEY, JSON.stringify(getUiStateSnapshot()));
+    } catch (e) { /* ignore */ }
+}
+
+export function applyImportedUiState(ui) {
+    if (!ui || typeof ui !== 'object') return false;
+    const cats = Object.keys((store.scheduleData && store.scheduleData.categories) || {});
+    if (!cats.length) return false;
+    if (typeof ui.category === 'string' && cats.includes(ui.category)) state.category = ui.category;
+    if (!cats.includes(state.category)) state.category = cats[0];
+
+    const list = store.scheduleData.categories[state.category] || [];
+    let si = 0;
+    if (typeof ui.series === 'string') {
+        const found = list.findIndex(s => s.series === ui.series);
+        if (found >= 0) si = found;
+    }
+    state.seriesIndex = si;
+    const series = list[si];
+    if (series) {
+        let ci = 0;
+        if (typeof ui.car === 'string') {
+            const found = series.cars.findIndex(c => c.name === ui.car);
+            if (found >= 0) ci = found;
+        }
+        state.carIndex = ci;
+        let ti = 0;
+        if (ui.trackWeek != null) {
+            const found = series.tracks.findIndex(t => t.week === Number(ui.trackWeek));
+            if (found >= 0) ti = found;
+        }
+        state.trackIndex = ti;
+    }
+    if (Number(ui.duration) > 0) state.duration = Number(ui.duration);
+    state.time = /^\d{2}:\d{2}$/.test(String(ui.time || '')) ? String(ui.time) : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || ''))) {
+        dateInput.value = String(ui.date);
+        store.calendarSelected = dateInput.value;
+        const p = dateInput.value.split('-').map(Number);
+        store.calendarCursor = { year: p[0], month: p[1] - 1 };
+    } else {
+        const tr = getCurrentTrack();
+        if (tr && tr.date) {
+            dateInput.value = tr.date;
+            store.calendarSelected = tr.date;
+            const p = tr.date.split('-').map(Number);
+            store.calendarCursor = { year: p[0], month: p[1] - 1 };
+        }
+    }
+    return true;
+}
+
+export function loadSessions() {
+    try {
+        const stored = localStorage.getItem('iracing_sessions');
+        if (stored) store.sessions = JSON.parse(stored) || [];
+    } catch (e) {
+        store.sessions = [];
+    }
+}
+
+export function saveSessions() {
+    try {
+        localStorage.setItem('iracing_sessions', JSON.stringify(store.sessions));
+    } catch (e) { /* ignore */ }
+}

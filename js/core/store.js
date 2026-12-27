@@ -1,0 +1,46 @@
+// Общее изменяемое состояние приложения.
+// ES-модули не могут переприсваивать импортированные let-переменные,
+// поэтому всё, что меняется между модулями, живёт в объекте store.
+
+export const store = {
+    scheduleData: null,
+    sessions: [],
+    calendarCursor: null,      // { year, month }
+    calendarSelected: null,    // ISO date (YYYY-MM-DD)
+    ownedCars: new Set(),
+    ownedTracks: new Set(),    // base track names
+    trackKnowledge: new Map(), // base track name -> level 1..4
+    freeCars: new Set(),
+    freeTracks: new Set(),
+    allCarsList: [],           // [{ name, image, free, cats }]
+    allTracksList: [],         // [{ base, image, free, cats }]
+    carImageMap: new Map(),
+    trackImageMap: new Map(),
+    seriesByKey: new Map(),    // category + '::' + series name -> series
+    recWeekStarts: new Map(),  // week number -> dominant (main) week start date
+    recommendationView: [],
+    licenses: { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' },
+    scheduleRefreshing: false
+};
+
+// Состояние UI (выбранные серия/машина/трасса, фильтры и т.п.)
+export const state = {
+    category: null,
+    seriesIndex: 0,
+    carIndex: 0,
+    trackIndex: 0,
+    picker: null,
+    search: "",
+    filter: "all",
+    garageTab: "cars",
+    garageCategory: "all",
+    garageAccess: "all",
+    garageKnowledge: "all",
+    recCategory: "all",
+    recLicense: "all",
+    recDate: null,
+    recHidePast: true,
+    recExpanded: null,
+    time: "",
+    duration: 60
+};

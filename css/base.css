@@ -1,0 +1,36 @@
+/* База: переменные, сброс, шрифты и иконки */
+:root {
+    --bg: #09090b;
+    --panel: rgba(24, 24, 27, 0.6);
+    --border: rgba(255, 255, 255, 0.08);
+    --accent: #ef4444;
+    --accent-glow: rgba(239, 68, 68, 0.4);
+    --cyan: #06b6d4;
+    --purple: #a855f7;
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --success: #22c55e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ICONS (Lucide, ISC License) */
+.ico {
+    width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0; pointer-events: none;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    overflow: hidden;
+    background-image:
+        radial-gradient(circle at 15% 50%, rgba(239, 68, 68, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08), transparent 40%);
+}

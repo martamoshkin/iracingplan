@@ -1,0 +1,170 @@
+/* Карточки сессий и действия с ними */
+/* SESSIONS LIST */
+.sessions-container {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.sessions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+.sessions-header h2 { font-size: 1.2rem; font-weight: 600; }
+.sessions-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+.btn-chip {
+    display: inline-flex; align-items: center; gap: 0.42rem;
+    background: rgba(168, 85, 247, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    color: #d8b4fe;
+    padding: 0.45rem 0.9rem;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn-chip .ico { width: 15px; height: 15px; }
+.btn-chip:hover {
+    background: rgba(168, 85, 247, 0.22);
+    transform: translateY(-1px);
+}
+
+.session-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.session-item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem 1.1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.8rem 0.95rem;
+    transition: all 0.2s ease;
+    animation: slideIn 0.3s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+.session-item.completed {
+    border-color: rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.06);
+}
+.session-item.completed .session-date {
+    color: var(--success);
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.35);
+}
+.session-item.completed .session-title { text-decoration: line-through; text-decoration-color: rgba(34,197,94,0.6); }
+.session-item.flash {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.35);
+}
+@keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+.session-item:hover { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); }
+
+.session-date {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--accent);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    padding: 0.4rem 0.35rem;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 54px;
+    line-height: 1.1;
+    text-align: center;
+    flex-shrink: 0;
+}
+.session-date .sd-day { font-size: 1.25rem; font-weight: 700; }
+.session-date .sd-mon { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.6px; }
+.session-date .sd-wd { font-size: 0.6rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 500; }
+
+.session-thumbs { display: flex; gap: 6px; flex-shrink: 0; }
+.sess-thumb {
+    position: relative;
+    width: 84px;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #1c1c1f;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.sess-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.25s ease;
+}
+.session-item:hover .sess-thumb img { transform: scale(1.06); }
+.sess-thumb span {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    font-size: 0.55rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    padding: 6px 4px 2px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+    color: #e4e4e7;
+}
+
+.session-body { min-width: 0; display: flex; flex-direction: column; gap: 0.28rem; }
+.session-title { font-size: 0.93rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.session-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.sess-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.68rem; font-weight: 500; line-height: 1.25;
+    padding: 0.16rem 0.42rem; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.05); color: var(--text-muted);
+    border: 1px solid var(--border); white-space: nowrap;
+}
+.sess-chip.time { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); font-weight: 700; }
+.sess-chip.kchip-1 { color: #a3e635; border-color: rgba(132, 204, 22, 0.4); background: rgba(132, 204, 22, 0.1); }
+.sess-chip.kchip-2 { color: #facc15; border-color: rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.1); }
+.sess-chip.kchip-3 { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+.sess-chip.kchip-4 { color: #22d3ee; border-color: rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.1); }
+.sess-chip.kchip-5 { color: #d8b4fe; border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.12); }
+.sess-chip .ico { width: 12px; height: 12px; }
+.sess-line { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.sess-line b { color: var(--text-main); font-weight: 500; }
+.sess-goal { font-size: 0.76rem; color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
+.sess-goal .ico { width: 12px; height: 12px; vertical-align: -0.12em; margin-right: 3px; }
+.btn-icon {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+}
+.btn-icon:hover { background: rgba(239, 68, 68, 0.2); color: var(--accent); border-color: var(--accent); }
+.btn-icon .ico { width: 16px; height: 16px; }
+.btn-icon.done:hover { background: rgba(34, 197, 94, 0.2); color: var(--success); border-color: var(--success); }
+.btn-icon.is-done { background: rgba(34, 197, 94, 0.15); color: var(--success); border-color: rgba(34, 197, 94, 0.4); }
+
+.empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    text-align: center;
+    gap: 1rem;
+}
+.empty-state svg { width: 48px; height: 48px; opacity: 0.5; }
+
+/* SESSION ACTIONS */
+.session-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.sess-chip.done { color: #4ade80; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+.btn-icon.ics:hover { background: rgba(6, 182, 212, 0.18); color: var(--cyan); border-color: rgba(6, 182, 212, 0.5); }

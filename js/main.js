@@ -1,0 +1,144 @@
+// Точка входа приложения: инициализация, подписка на события и глобальные обработчики для inline-разметки.
+import { store, state } from './core/store.js';
+import { dateInput } from './core/dom.js';
+import { loadData, enrichData } from './services/scheduleData.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses } from './services/storage.js';
+import { getCurrentTrack } from './domain/schedule.js';
+import { getTrackBase } from './domain/garage.js';
+
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack } from './components/sidebar.js';
+import { renderDurationChips, selectDuration, refreshTimeslots, selectTimeSlot, onTimeInputChange } from './components/timeslots.js';
+import { calShiftMonth, calGoToday, calApplyDay, renderCalendar, onDateInputChange } from './components/calendar.js';
+import { renderSessions } from './components/sessions.js';
+import { updateStats } from './components/stats.js';
+import { showToast } from './components/toast.js';
+import {
+    openPicker, closePicker, onSearch, setFilter,
+    setRecCategory, setRecLicense, setRecHidePast, clearRecDate,
+    setGarageTab, setGarageCategory, setGarageAccess, setGarageKnowledge,
+    resetGarageFilters, renderPicker
+} from './components/picker.js';
+
+import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails } from './features/selections.js';
+import { addSession, removeSession, toggleCompleted } from './features/sessions.js';
+import { calSelectDay, calAddOnDay } from './features/calendarActions.js';
+import {
+    toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
+    toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
+    setTrackLevel, setTrackLevelByIndex, setTrackLevelByGlobalIndex, setTrackLevelByRecommendation
+} from './features/ownership.js';
+import { setLicense } from './features/licenses.js';
+import { exportPlanJson, triggerImportPlan, importPlanJson } from './features/backup.js';
+import { exportIcs, exportSessionIcs } from './features/ics.js';
+import { refreshScheduleData } from './features/scheduleRefresh.js';
+import { openTodoistExport, closeTodoistModal, isTodoistOpen } from './features/todoist.js';
+import { esc } from './core/utils.js';
+
+async function init() {
+    await loadData();
+    enrichData();
+    loadUserData();
+
+    document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
+
+    const cats = Object.keys(store.scheduleData.categories);
+    const saved = loadUiState();
+    if (cats.length) {
+        const cat = (saved && cats.includes(saved.category)) ? saved.category : cats[0];
+        state.category = cat;
+        const list = store.scheduleData.categories[cat] || [];
+        let si = 0;
+        if (saved && saved.series) {
+            const found = list.findIndex(s => s.series === saved.series);
+            if (found >= 0) si = found;
+        }
+        state.seriesIndex = si;
+        const series = list[si];
+        if (series) {
+            let ci = 0;
+            if (saved && saved.car) {
+                const found = series.cars.findIndex(c => c.name === saved.car);
+                if (found >= 0) ci = found;
+            }
+            state.carIndex = ci;
+            let ti = 0;
+            if (saved && saved.trackWeek != null) {
+                const found = series.tracks.findIndex(t => t.week === saved.trackWeek);
+                if (found >= 0) ti = found;
+            }
+            state.trackIndex = ti;
+        }
+        if (saved && Number(saved.duration)) state.duration = Number(saved.duration);
+        if (saved && typeof saved.time === 'string') state.time = saved.time;
+        if (saved && saved.date) dateInput.value = saved.date;
+        if (!dateInput.value) {
+            const tr = getCurrentTrack();
+            if (tr && tr.date) dateInput.value = tr.date;
+        }
+    }
+    if (saved && saved.date) {
+        store.calendarSelected = saved.date;
+        const p = saved.date.split('-').map(Number);
+        if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
+    }
+    if (!store.calendarCursor) {
+        if (dateInput.value) {
+            const p = dateInput.value.split('-').map(Number);
+            if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
+        } else {
+            const n = new Date();
+            store.calendarCursor = { year: n.getFullYear(), month: n.getMonth() };
+        }
+    }
+
+    refreshSelectors();
+    refreshGarageButton();
+    refreshLicenseSummary();
+    renderDurationChips();
+    refreshTimeslots({ autoPick: !(saved && saved.time) });
+    renderCalendar();
+    renderSessions();
+    updateStats();
+}
+
+// Inline-обработчики в HTML и шаблонах ищут функции в глобальной области.
+Object.assign(window, {
+    // picker
+    openPicker, closePicker, onSearch, setFilter,
+    setRecCategory, setRecLicense, setRecHidePast, clearRecDate,
+    setGarageTab, setGarageCategory, setGarageAccess, setGarageKnowledge,
+    resetGarageFilters,
+    // selections
+    selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
+    // sessions & calendar
+    addSession, removeSession, toggleCompleted,
+    calSelectDay, calAddOnDay, calShiftMonth, calGoToday,
+    // timeslots
+    selectDuration, selectTimeSlot, onTimeInputChange,
+    // ownership & knowledge
+    toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
+    toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
+    setTrackLevel, setTrackLevelByIndex, setTrackLevelByGlobalIndex, setTrackLevelByRecommendation,
+    // licenses
+    setLicense,
+    // backup & export
+    exportPlanJson, triggerImportPlan, importPlanJson,
+    exportIcs, exportSessionIcs,
+    refreshScheduleData,
+    // todoist
+    openTodoistExport, closeTodoistModal,
+    // utils used in inline handlers
+    esc
+});
+
+dateInput.addEventListener('change', onDateInputChange);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (isTodoistOpen()) { closeTodoistModal(); return; }
+    if (state.picker) closePicker();
+});
+
+// --- START ---
+loadSessions();
+init();

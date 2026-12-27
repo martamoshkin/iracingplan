@@ -1,0 +1,219 @@
+// Вкладка «Что могу катать»: список рекомендаций по неделям и раскрывающиеся детали.
+import { store, state } from '../core/store.js';
+import { CATEGORY_META, LICENSE_DISCIPLINES, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { icon } from '../core/icons.js';
+import {
+    esc, imgTag, formatDate, formatWeekRange, todayIso, isTrackWeekPast,
+    isDateInTrackWeek, formatRecDate, getNoun
+} from '../core/utils.js';
+import { modalSubtitle } from '../core/dom.js';
+import {
+    getTrackBase,
+    knowledgeControlHtml,
+    licenseBadgeHtml,
+    licenseCompactText,
+    licenseMarkStyle,
+    licenseRequiredText
+} from '../domain/garage.js';
+import { getSeriesImage } from '../domain/schedule.js';
+import {
+    recKey,
+    recWeekForDate,
+    formatRaceLength,
+    collectRecommendations
+} from '../domain/recommendations.js';
+
+export function renderRecommendationDetails(rec, i) {
+    const { s, a, category, week, date, base } = rec;
+    const meta = CATEGORY_META[category] || { icon: 'flag', color: '#71717a', label: category };
+    const trackOwned = !!rec.trackOwned;
+    const trackImg = rec.trackImage || store.trackImageMap.get(base) || PLACEHOLDER_TRACK;
+    const trackLen = formatRaceLength(rec.trackLength);
+    const reqLic = rec.reqLicense || s.license || 'Rookie';
+    const disciplineInfo = a.license && a.license.discipline
+        ? LICENSE_DISCIPLINES.find(d => d.id === a.license.discipline)
+        : null;
+    const userLic = a.license && a.license.discipline ? a.license.user : null;
+    const licenseLineHtml = disciplineInfo
+        ? `${icon('id-card')} Лицензия: требуется ${esc(licenseRequiredText(reqLic))}${disciplineInfo ? ` (${esc(disciplineInfo.name)})` : ''} • ваша: ${esc(licenseRequiredText(userLic))} ${icon('check')}`
+        : `${icon('id-card')} Лицензия не требуется`;
+    const freq = s.frequency || (s.timeslots && s.timeslots.raw) || '';
+    const flags = (s.flags || []).map(f => {
+        const label = f === 'Team racing' ? `${icon('users')} Командные заезды` : (f === 'Heat racing' ? `${icon('flame')} Хит-заезды` : esc(f));
+        return `<span class="card-badge badge-muted">${label}</span>`;
+    }).join('');
+    const carsHtml = s.cars.map(c => {
+        const own = store.ownedCars.has(c.name);
+        return `<span class="rec-car-tag${own ? ' owned' : ''}">${own ? icon('check') + ' ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}</span>`;
+    }).join('');
+    const weekChips = s.tracks.map(t => {
+        const tb = getTrackBase(t);
+        const own = store.ownedTracks.has(tb);
+        const isCur = Number(t.week) === Number(week);
+        const tip = `Неделя ${t.week}: ${t.track || tb} • ${formatDate(t.date)}${own ? ' • трасса в гараже' : ' • трасса не куплена'}`;
+        return `<span class="rec-wk-chip${own ? ' owned' : ''}${isCur ? ' current' : ''}" title="${esc(tip)}">${esc(t.week)}${own ? ' ' + icon('check') : ''}</span>`;
+    }).join('');
+
+    return `
+        <div class="rec-details">
+            <div class="rec-detail-track">
+                ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
+                <div class="rec-detail-track-info">
+                    <div class="rec-detail-kicker">Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
+                    <div class="rec-detail-track-name">${icon('flag')} ${esc(rec.track)}</div>
+                    <div class="rec-detail-badges">
+                        <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>
+                        ${trackLen ? `<span class="card-badge badge-muted">${icon('flag')} Заезд: ${esc(trackLen)}</span>` : ''}
+                        ${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}
+                        ${trackOwned ? `<span class="card-badge badge-owned">Трасса в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
+                        ${a.carOwned ? `<span class="card-badge badge-owned">Машина в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Машина не куплена</span>'}
+                    </div>
+                    <div class="rec-detail-line">${licenseLineHtml}</div>
+                    ${freq ? `<div class="rec-detail-line">${icon('clock')} ${esc(freq)}</div>` : ''}
+                    ${flags ? `<div class="rec-detail-badges">${flags}</div>` : ''}
+                </div>
+            </div>
+            ${knowledgeControlHtml(base, 'rec', i)}
+            <div class="rec-detail-section">
+                <div class="rec-detail-label">Машины серии <span class="rec-detail-hint">${icon('check')} — есть в гараже${a.full ? ' • весь сезон доступен' : ` • доступно недель: ${a.ownedWeeks}/${a.total}`}</span></div>
+                <div class="rec-cars">${carsHtml}</div>
+            </div>
+            <div class="rec-detail-section">
+                <div class="rec-detail-label">Недели серии <span class="rec-detail-hint">${icon('check')} — трасса в гараже, рамка — эта неделя</span></div>
+                <div class="rec-week-chips">${weekChips}</div>
+            </div>
+            <div class="rec-detail-actions">
+                <button type="button" class="btn-mini primary rec-choose-btn" onclick="chooseRecommendation(${i})">${icon('check')} Выбрать серию и неделю</button>
+                <button type="button" class="btn-mini" onclick="toggleRecDetails(${i})">Свернуть</button>
+            </div>
+        </div>`;
+}
+
+// Строит HTML вкладки и обновляет store.recommendationView / подзаголовок модалки.
+export function renderRecommendationsTab() {
+    const q = state.search;
+    const catFilter = state.recCategory || 'all';
+    const licFilter = state.recLicense || 'all';
+    const recDate = state.recDate || null;
+    const dateWeek = recDate ? recWeekForDate(recDate) : null;
+    const hidePast = !recDate && !!state.recHidePast;
+    const status = state.filter;
+    const season = store.scheduleData.season || '';
+    const all = collectRecommendations({
+        category: catFilter,
+        license: licFilter,
+        status,
+        query: q,
+        recDate,
+        hidePast
+    });
+
+    store.recommendationView = all;
+
+    const uniqSeries = new Set(all.map(r => r.category + '::' + r.s.series)).size;
+    const uniqWeeks = new Set(all.map(r => r.week)).size;
+    const recDateLabel = recDate ? formatRecDate(recDate) : '';
+    const dateSuffix = recDateLabel ? ` • на ${recDateLabel}` : '';
+    const licText = licenseCompactText();
+    modalSubtitle.textContent = all.length
+        ? `${season}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licText}`
+        : `${season}${dateSuffix} • ваши лицензии: ${licText}`;
+
+    if (!all.length) {
+        let hint, action = '';
+        if (recDate) {
+            const when = recDateLabel || recDate;
+            if (dateWeek == null) {
+                hint = `На ${when} в расписании нет недели сезона. Снимите дату, чтобы посмотреть все недели.`;
+            } else if (catFilter !== 'all' || licFilter !== 'all' || q) {
+                hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категории, лицензии или поиска. Снимите дату или измените фильтры.`;
+            } else {
+                hint = `На ${when} (неделя ${dateWeek}) нет серий, доступных с вашей лицензией и гаражом. Снимите дату, чтобы посмотреть другие недели.`;
+            }
+            action = `<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="clearRecDate()">${icon('x')} Показать все недели</button>`;
+        } else {
+            hint = hidePast
+                ? 'Прошедшие недели скрыты. Выберите «Все недели» в фильтре «Недели» или измените категорию и лицензию.'
+                : (status === 'potential'
+                    ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категории и лицензии.'
+                    : (status === 'full'
+                        ? 'Пока нет серий, полностью проходимых на вашем контенте с вашей лицензией.'
+                        : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категории и лицензии, лицензии в разделе «Мой гараж» и купленные машины/трассы.'));
+        }
+        return `<div class="modal-empty">${esc(hint)}${action}</div>`;
+    }
+
+    let html = '';
+    const byWeek = new Map();
+    all.forEach((rec, i) => {
+        if (!byWeek.has(rec.week)) byWeek.set(rec.week, []);
+        byWeek.get(rec.week).push({ rec, i });
+    });
+
+    byWeek.forEach((items, week) => {
+        const dateCounts = new Map();
+        items.forEach(({ rec }) => {
+            if (rec.date) dateCounts.set(rec.date, (dateCounts.get(rec.date) || 0) + 1);
+        });
+        let bestDate = '', bestCount = 0;
+        dateCounts.forEach((cnt, d) => { if (cnt > bestCount) { bestCount = cnt; bestDate = d; } });
+        const range = bestDate ? formatWeekRange(bestDate) : '';
+        const weekPast = bestDate ? isTrackWeekPast(bestDate) : false;
+        const weekCurrent = bestDate ? isDateInTrackWeek(todayIso(), { date: bestDate }) : false;
+        const weekTag = weekCurrent
+            ? '<span class="rec-week-tag current">текущая</span>'
+            : (weekPast ? '<span class="rec-week-tag past">прошла</span>' : '');
+        html += `<div class="rec-week">
+            <div class="rec-week-head">
+                <div class="rec-week-title">
+                    <span class="rec-week-num">Неделя ${week}</span>
+                    ${range ? `<span class="rec-week-dates">${esc(range)}</span>` : ''}
+                    ${weekTag}
+                </div>
+                <span class="rec-week-count">${items.length} ${getNoun(items.length, 'серия', 'серии', 'серий')}</span>
+            </div>
+            <div class="rec-week-list">`;
+        items.forEach(({ rec, i }) => {
+            const { category, s, a, trackOwned } = rec;
+            const img = getSeriesImage(s) || PLACEHOLDER_CAR;
+            const isCurrent = category === state.category &&
+                (store.scheduleData.categories[category] || [])[state.seriesIndex] === s &&
+                state.trackIndex === rec.trackIndex;
+            const meta = CATEGORY_META[category] || { icon: 'flag', label: category };
+            const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (s.cars.length > 2 ? ` +${s.cars.length - 2}` : '');
+            const trackLabel = `${rec.track}${rec.date ? ' • ' + formatDate(rec.date) : ''}`;
+            const carsLabel = carNames + (a.full ? '' : ` • недель: ${a.ownedWeeks}/${a.total}`);
+            const badges = [
+                licenseBadgeHtml(a.license),
+                a.carOwned
+                    ? `<span class="card-badge badge-owned">${icon('car')} Машина ${icon('check')}</span>`
+                    : `<span class="card-badge badge-warn">${icon('car')} Нужна машина</span>`,
+                trackOwned
+                    ? `<span class="card-badge badge-owned">${icon('flag')} Трасса ${icon('check')}</span>`
+                    : `<span class="card-badge badge-warn">${icon('flag')} Нужна трасса</span>`,
+                a.full ? `<span class="card-badge badge-free">Весь сезон ${icon('check')}</span>` : ''
+            ].filter(Boolean).join('');
+            const key = recKey(rec);
+            const expanded = state.recExpanded === key;
+            html += `
+                <div class="rec-row-wrap" style="${licenseMarkStyle(rec.reqLicense)}">
+                    <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0" aria-expanded="${expanded}"
+                         onclick="toggleRecDetails(${i})"
+                         onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRecDetails(${i});}">
+                        ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
+                        <div class="rec-row-main">
+                            <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
+                            <div class="rec-row-track" title="${esc(trackLabel)}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)} • ${icon('flag')} ${esc(trackLabel)}</div>
+                            <div class="rec-row-sub" title="${esc(carsLabel)}">${icon('car')} ${esc(carsLabel)}</div>
+                        </div>
+                        <div class="rec-row-badges">${badges}</div>
+                        <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ' + icon('chevron-up') : 'Подробнее ' + icon('chevron-down')}</button>
+                    </div>
+                    ${expanded ? renderRecommendationDetails(rec, i) : ''}
+                </div>`;
+        });
+        html += '</div></div>';
+    });
+
+    return html;
+}

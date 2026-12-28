@@ -2,7 +2,7 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
@@ -13,9 +13,9 @@ import { renderSessions } from './components/sessions.js';
 import { updateStats } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
-    openPicker, closePicker, onSearch, setFilter,
-    setRecCategory, setRecLicense, setRecHidePast, clearRecDate,
-    setGarageTab, setGarageCategory, setGarageAccess, setGarageKnowledge,
+    openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
+    toggleRecCategory, toggleRecLicense, setRecHidePast, clearRecDate, resetRecFilters,
+    setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters, renderPicker
 } from './components/picker.js';
 
@@ -38,6 +38,7 @@ async function init() {
     await loadData();
     enrichData();
     loadUserData();
+    loadFilterPanels();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
 
@@ -104,9 +105,9 @@ async function init() {
 // Inline-обработчики в HTML и шаблонах ищут функции в глобальной области.
 Object.assign(window, {
     // picker
-    openPicker, closePicker, onSearch, setFilter,
-    setRecCategory, setRecLicense, setRecHidePast, clearRecDate,
-    setGarageTab, setGarageCategory, setGarageAccess, setGarageKnowledge,
+    openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
+    toggleRecCategory, toggleRecLicense, setRecHidePast, clearRecDate, resetRecFilters,
+    setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,

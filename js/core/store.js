@@ -20,7 +20,9 @@ export const store = {
     recWeekStarts: new Map(),  // week number -> dominant (main) week start date
     recommendationView: [],
     licenses: { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' },
-    scheduleRefreshing: false
+    scheduleRefreshing: false,
+    // Свёрнутость блоков фильтров (true — развёрнут). Сохраняется в localStorage.
+    filterPanels: { recommend: false, garage: false, series: false, car: false, track: false }
 };
 
 // Состояние UI (выбранные серия/машина/трасса, фильтры и т.п.)
@@ -33,11 +35,11 @@ export const state = {
     search: "",
     filter: "all",
     garageTab: "cars",
-    garageCategory: "all",
+    garageCategories: [],     // пусто — все категории; можно выбрать несколько
     garageAccess: "all",
     garageKnowledge: "all",
-    recCategory: "all",
-    recLicense: "all",
+    recCategories: [],        // пусто — все категории; можно выбрать несколько
+    recLicenses: [],          // пусто — любые лицензии; можно выбрать несколько
     recDate: null,
     recHidePast: true,
     recExpanded: null,

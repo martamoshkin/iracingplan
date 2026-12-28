@@ -2,12 +2,12 @@
 import { toast } from '../core/dom.js';
 
 export function showToast(title, sub) {
-    const titleEl = toast.querySelector('div > div');
-    const subEl = toast.querySelector('div > div:nth-child(2)');
-    if (titleEl && title) titleEl.textContent = title;
-    if (subEl && sub) subEl.textContent = sub;
-    else if (title && !sub) subEl.textContent = '';
-    else if (!title) { titleEl.textContent = 'Сессия добавлена'; subEl.textContent = 'План успешно обновлен'; }
+    const titleEl = document.getElementById('toastTitle');
+    const subEl = document.getElementById('toastSub');
+    const hasTitle = typeof title === 'string' && title.length > 0;
+    const hasSub = typeof sub === 'string' && sub.length > 0;
+    if (titleEl) titleEl.textContent = hasTitle ? title : 'Сессия добавлена';
+    if (subEl) subEl.textContent = hasSub ? sub : (hasTitle ? '' : 'План успешно обновлен');
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
 }

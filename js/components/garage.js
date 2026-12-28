@@ -11,7 +11,7 @@ import {
 } from '../domain/garage.js';
 
 function garageEmptyHtml() {
-    const hasFilters = state.filter !== 'all' || state.garageCategory !== 'all' || state.garageAccess !== 'all'
+    const hasFilters = state.filter !== 'all' || state.garageCategories.length > 0 || state.garageAccess !== 'all'
         || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all') || !!state.search;
     if (!hasFilters) return '<div class="modal-empty">Ничего не найдено</div>';
     return `<div class="modal-empty">Ничего не найдено<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="resetGarageFilters(true)">${icon('x')} Сбросить фильтры и поиск</button></div>`;
@@ -22,14 +22,14 @@ export function renderGarageTab() {
     let html = '';
 
     if (state.garageTab === 'cars') {
-        const catFilter = state.garageCategory || 'all';
+        const catFilter = state.garageCategories || [];
         const accessFilter = state.garageAccess || 'all';
         const filtered = store.allCarsList
             .map((c, idx) => ({ c, idx }))
             .filter(({ c }) => {
                 const owned = store.ownedCars.has(c.name);
                 if (q && !c.name.toLowerCase().includes(q)) return false;
-                if (catFilter !== 'all' && !(c.cats && c.cats.has(catFilter))) return false;
+                if (catFilter.length && !catFilter.some(cat => c.cats && c.cats.has(cat))) return false;
                 if (accessFilter === 'free' && !c.free) return false;
                 if (accessFilter === 'paid' && c.free) return false;
                 if (state.filter === 'owned' && !owned) return false;
@@ -57,7 +57,7 @@ export function renderGarageTab() {
     }
 
     if (state.garageTab === 'tracks') {
-        const catFilter = state.garageCategory || 'all';
+        const catFilter = state.garageCategories || [];
         const accessFilter = state.garageAccess || 'all';
         const knowFilter = state.garageKnowledge || 'all';
         const filtered = store.allTracksList
@@ -66,7 +66,7 @@ export function renderGarageTab() {
                 const owned = store.ownedTracks.has(t.base);
                 const learned = learnedTracks.has(t.base);
                 if (q && !t.base.toLowerCase().includes(q)) return false;
-                if (catFilter !== 'all' && !(t.cats && t.cats.has(catFilter))) return false;
+                if (catFilter.length && !catFilter.some(cat => t.cats && t.cats.has(cat))) return false;
                 if (accessFilter === 'free' && !t.free) return false;
                 if (accessFilter === 'paid' && t.free) return false;
                 if (state.filter === 'owned' && !owned) return false;

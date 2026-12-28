@@ -3,6 +3,13 @@ import { store } from '../core/store.js';
 import { getNoun, isDateInTrackWeek, isTrackWeekPast } from '../core/utils.js';
 import { seriesAvailability, getTrackBase } from './garage.js';
 
+// Приводит фильтр к списку значений: пустой список — без ограничения.
+function filterList(values, single) {
+    if (Array.isArray(values)) return values.filter(v => v && v !== 'all');
+    if (typeof single === 'string' && single !== 'all') return [single];
+    return [];
+}
+
 // Основная дата старта каждой недели сезона (самая частая дата среди серий этой недели).
 export function buildRecWeekStarts() {
     const counts = new Map();
@@ -51,8 +58,8 @@ export function formatRaceLength(len) {
 // Подбирает серии/недели под фильтры и сортирует результат.
 export function collectRecommendations(opts = {}) {
     const q = String(opts.query || '').trim().toLowerCase();
-    const catFilter = opts.category || 'all';
-    const licFilter = opts.license || 'all';
+    const catFilter = filterList(opts.categories, opts.category);
+    const licFilter = filterList(opts.licenses, opts.license);
     const status = opts.status || 'available';
     const recDate = opts.recDate || null;
     const dateWeek = recDate ? recWeekForDate(recDate) : null;
@@ -61,13 +68,13 @@ export function collectRecommendations(opts = {}) {
     const all = [];
 
     Object.keys(categories).forEach((category, catIdx) => {
-        if (catFilter !== 'all' && category !== catFilter) return;
+        if (catFilter.length && !catFilter.includes(category)) return;
         const seriesList = categories[category] || [];
         seriesList.forEach((s, seriesIndex) => {
             const a = seriesAvailability(s);
             if (!a.licenseOk) return;
             const reqLicense = s.license || 'Rookie';
-            if (licFilter !== 'all' && reqLicense !== licFilter) return;
+            if (licFilter.length && !licFilter.includes(reqLicense)) return;
             const seriesHay = (s.series + ' ' + s.cars.map(c => c.name).join(' ')).toLowerCase();
             const seriesMatch = !q || seriesHay.includes(q);
             s.tracks.forEach((t, trackIndex) => {

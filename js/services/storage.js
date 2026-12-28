@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -109,6 +109,25 @@ export function getUiStateSnapshot() {
 export function saveUiState() {
     try {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify(getUiStateSnapshot()));
+    } catch (e) { /* ignore */ }
+}
+
+// Свёрнутость блоков фильтров в модальных окнах (переживает перезагрузку страницы).
+export function loadFilterPanels() {
+    try {
+        const raw = localStorage.getItem(FILTER_PANELS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+        Object.keys(store.filterPanels).forEach(key => {
+            if (typeof parsed[key] === 'boolean') store.filterPanels[key] = parsed[key];
+        });
+    } catch (e) { /* ignore */ }
+}
+
+export function saveFilterPanels() {
+    try {
+        localStorage.setItem(FILTER_PANELS_KEY, JSON.stringify(store.filterPanels));
     } catch (e) { /* ignore */ }
 }
 

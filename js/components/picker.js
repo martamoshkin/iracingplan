@@ -25,6 +25,7 @@ import {
 } from '../domain/garage.js';
 import { getCurrentSeries, getSeriesImage } from '../domain/schedule.js';
 import { recWeekForDate } from '../domain/recommendations.js';
+import { saveFilterPanels } from '../services/storage.js';
 import { renderGarageTab } from './garage.js';
 import { renderRecommendationsTab } from './recommendations.js';
 
@@ -37,11 +38,11 @@ export function openPicker(type, opts) {
     state.search = "";
     state.filter = type === 'recommend' ? 'available' : 'all';
     state.garageTab = 'cars';
-    state.garageCategory = 'all';
+    state.garageCategories = [];
     state.garageAccess = 'all';
     state.garageKnowledge = 'all';
-    state.recCategory = 'all';
-    state.recLicense = 'all';
+    state.recCategories = [];
+    state.recLicenses = [];
     state.recDate = null;
     state.recHidePast = true;
     state.recExpanded = null;
@@ -75,20 +76,72 @@ export function setFilter(id) {
     renderPicker(true);
 }
 
-export function setRecCategory(id) {
-    state.recCategory = id || 'all';
+// Свернуть/развернуть блок фильтров текущего пикера; состояние хранится в localStorage.
+export function toggleFilterPanel(panel) {
+    const key = panel || state.picker;
+    if (!key || !(key in store.filterPanels)) return;
+    store.filterPanels[key] = !store.filterPanels[key];
+    saveFilterPanels();
+    const open = !!store.filterPanels[key];
+    const body = document.getElementById('filterPanelBody');
+    if (body) body.classList.toggle('open', open);
+    const btn = document.getElementById('filterToggleBtn');
+    if (btn) {
+        btn.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.title = open ? 'Свернуть фильтры' : 'Развернуть фильтры';
+    }
+}
+
+function toggledValue(list, id) {
+    return list.includes(id) ? list.filter(x => x !== id) : list.concat(id);
+}
+
+function scheduleCategoryKeys() {
+    return Object.keys((store.scheduleData && store.scheduleData.categories) || {});
+}
+
+function scheduleLicenseIds() {
+    const present = new Set();
+    Object.values((store.scheduleData && store.scheduleData.categories) || {}).forEach(list => {
+        (list || []).forEach(s => present.add(s.license || 'Rookie'));
+    });
+    return LICENSE_ORDER.filter(l => present.has(l));
+}
+
+// Мультивыбор категорий в «Что могу катать»: пустой список — все категории.
+export function toggleRecCategory(id) {
+    if (!id || id === 'all') {
+        state.recCategories = [];
+    } else if (scheduleCategoryKeys().includes(id)) {
+        state.recCategories = toggledValue(state.recCategories, id);
+    }
     state.recExpanded = null;
     renderPicker(true);
 }
 
-export function setRecLicense(id) {
-    state.recLicense = id || 'all';
+// Мультивыбор лицензий в «Что могу катать»: пустой список — любые лицензии.
+export function toggleRecLicense(id) {
+    if (!id || id === 'all') {
+        state.recLicenses = [];
+    } else if (scheduleLicenseIds().includes(id)) {
+        state.recLicenses = toggledValue(state.recLicenses, id);
+    }
     state.recExpanded = null;
     renderPicker(true);
 }
 
 export function setRecHidePast(id) {
     state.recHidePast = id === 'hide';
+    state.recExpanded = null;
+    renderPicker(true);
+}
+
+export function resetRecFilters() {
+    state.recCategories = [];
+    state.recLicenses = [];
+    state.filter = 'available';
+    if (!state.recDate) state.recHidePast = true;
     state.recExpanded = null;
     renderPicker(true);
 }
@@ -109,8 +162,13 @@ export function setGarageTab(tab) {
     renderPicker();
 }
 
-export function setGarageCategory(id) {
-    state.garageCategory = (id && store.scheduleData.categories && store.scheduleData.categories[id]) ? id : 'all';
+// Мультивыбор категорий в «Моём гараже»: пустой список — все категории.
+export function toggleGarageCategory(id) {
+    if (!id || id === 'all') {
+        state.garageCategories = [];
+    } else if (scheduleCategoryKeys().includes(id)) {
+        state.garageCategories = toggledValue(state.garageCategories, id);
+    }
     renderPicker(true);
 }
 
@@ -126,7 +184,7 @@ export function setGarageKnowledge(id) {
 
 export function resetGarageFilters(resetSearch) {
     state.filter = 'all';
-    state.garageCategory = 'all';
+    state.garageCategories = [];
     state.garageAccess = 'all';
     state.garageKnowledge = 'all';
     if (resetSearch) {
@@ -155,13 +213,46 @@ function buildPickerSubtitle(type) {
     return esc(store.scheduleData.season || '');
 }
 
-function filterRowHtml(label, chips, handler, activeId, title) {
+function filterRowHtml(label, chips, handler, isActive, title) {
+    const activeFn = typeof isActive === 'function' ? isActive : (id) => isActive === id;
     return `<div class="filter-row">
         <span class="filter-label">${label}</span>
-        <div class="filter-group">${chips.map(c =>
-            `<button type="button" class="chip ${activeId === c.id ? 'active' : ''}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${c.dot ? `<span class="lic-dot" style="background:${c.dot}"></span>` : ''}${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`
-        ).join('')}</div>
+        <div class="filter-group">${chips.map(c => {
+            const active = !!activeFn(c.id);
+            return `<button type="button" class="chip${active ? ' active' : ''}" aria-pressed="${active}" onclick="${handler}('${esc(c.id)}')"${title ? ` title="${esc(title)}"` : ''}>${c.dot ? `<span class="lic-dot" style="background:${c.dot}"></span>` : ''}${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`;
+        }).join('')}</div>
     </div>`;
+}
+
+function filterChipGroupHtml(chips) {
+    return '<div class="filter-group">' + chips.map(c => {
+        const active = state.filter === c.id;
+        return `<button type="button" class="chip${active ? ' active' : ''}" aria-pressed="${active}" onclick="setFilter('${esc(c.id)}')">${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`;
+    }).join('') + '</div>';
+}
+
+// Компактная панель фильтров: строка с кнопкой-переключателем и сводкой выбранных фильтров,
+// под ней — раскрываемый блок с самими фильтрами.
+function filterPanelHtml(panel, bodyHtml, summary, activeCount, resetHtml, afterBarHtml) {
+    const open = !!store.filterPanels[panel];
+    const items = summary.length ? summary : [{ text: 'Без фильтров', active: false }];
+    const summaryHtml = items.map(item =>
+        `<span class="filter-summary-item${item.active ? ' active' : ''}">${esc(item.text)}</span>`
+    ).join('<span class="filter-summary-sep">•</span>');
+    const summaryTitle = items.map(item => item.text).join(' • ');
+    return `<div class="filter-bar">
+        <button type="button" class="filter-toggle${open ? ' open' : ''}" id="filterToggleBtn" aria-expanded="${open}" aria-controls="filterPanelBody" onclick="toggleFilterPanel('${panel}')" title="${open ? 'Свернуть фильтры' : 'Развернуть фильтры'}">
+            ${icon('sliders-horizontal')}<span>Фильтры</span>${activeCount > 0 ? `<span class="filter-count">${activeCount}</span>` : ''}${icon('chevron-down', 'filter-chevron')}
+        </button>
+        <div class="filter-summary" title="${esc(summaryTitle)}">${summaryHtml}</div>
+        ${resetHtml || ''}
+    </div>
+    ${afterBarHtml || ''}
+    <div class="filter-body${open ? ' open' : ''}" id="filterPanelBody">${bodyHtml}</div>`;
+}
+
+function resetButtonHtml(action, title) {
+    return `<button type="button" class="chip chip-reset filter-reset" onclick="${action}()" title="${esc(title)}">${icon('x')} Сбросить</button>`;
 }
 
 function renderFilters() {
@@ -175,12 +266,14 @@ function renderFilters() {
             { id: 'tracks', label: `${icon('flag')} Трассы (${store.ownedTracks.size}/${store.allTracksList.length})` },
             { id: 'licenses', label: `${icon('id-card')} Лицензии` }
         ];
-        html += '<div class="filter-group">' + tabs.map(t =>
-            `<button type="button" class="chip ${state.garageTab === t.id ? 'active' : ''}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
+        html += '<div class="filter-tabs">' + tabs.map(t =>
+            `<button type="button" class="chip ${state.garageTab === t.id ? 'active' : ''}" aria-pressed="${state.garageTab === t.id}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
         ).join('') + '</div>';
 
         if (state.garageTab === 'cars' || state.garageTab === 'tracks') {
-            const cats = Object.keys(store.scheduleData.categories || {});
+            const cats = scheduleCategoryKeys();
+            const selectedCats = cats.filter(c => state.garageCategories.includes(c));
+            const catLabel = (c) => (CATEGORY_META[c] && CATEGORY_META[c].label) || c;
             const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
                 const meta = CATEGORY_META[c] || { icon: 'flag', label: c };
                 return { id: c, label: meta.label || c, icon: meta.icon || 'flag' };
@@ -202,27 +295,45 @@ function renderFilters() {
                 { id: 'paid', label: 'Платные' }
             ];
 
-            html += filterRowHtml('Категория', catChips, 'setGarageCategory', state.garageCategory, 'Тип серии, в которой используется контент');
-            html += filterRowHtml('Наличие', statusChips, 'setFilter', state.filter);
+            let bodyHtml = '';
+            bodyHtml += filterRowHtml('Категория', catChips, 'toggleGarageCategory',
+                id => id === 'all' ? selectedCats.length === 0 : selectedCats.includes(id),
+                'Тип серии, в которой используется контент. Можно выбрать несколько');
+            bodyHtml += filterRowHtml('Наличие', statusChips, 'setFilter', state.filter);
             if (state.garageTab === 'tracks') {
                 const knowChips = [
                     { id: 'all', label: 'Все' },
                     { id: 'learned', label: 'Изучены', icon: 'graduation-cap' },
                     { id: 'unlearned', label: 'Не изучены' }
                 ];
-                html += filterRowHtml('Знание', knowChips, 'setGarageKnowledge', state.garageKnowledge, 'Уровень знания трассы');
+                bodyHtml += filterRowHtml('Знание', knowChips, 'setGarageKnowledge', state.garageKnowledge, 'Уровень знания трассы');
             }
-            html += filterRowHtml('Контент', accessChips, 'setGarageAccess', state.garageAccess, 'Входит в подписку или покупается отдельно');
+            bodyHtml += filterRowHtml('Контент', accessChips, 'setGarageAccess', state.garageAccess, 'Входит в подписку или покупается отдельно');
 
-            const active = state.filter !== 'all' || state.garageCategory !== 'all'
-                || state.garageAccess !== 'all' || (state.garageTab === 'tracks' && state.garageKnowledge !== 'all');
-            if (active) {
-                html += `<div class="filter-actions"><button type="button" class="chip chip-reset" onclick="resetGarageFilters()">${icon('x')} Сбросить фильтры</button></div>`;
+            const summary = [];
+            if (selectedCats.length) summary.push({ text: selectedCats.map(catLabel).join(', '), active: true });
+            if (state.filter !== 'all') {
+                const label = state.filter === 'owned'
+                    ? (state.garageTab === 'cars' ? 'В гараже' : 'Куплены')
+                    : 'Не куплены';
+                summary.push({ text: label, active: true });
             }
-            modalFilters.innerHTML = html;
-            modalFilters.style.display = 'flex';
-            return;
+            if (state.garageTab === 'tracks' && state.garageKnowledge !== 'all') {
+                summary.push({ text: state.garageKnowledge === 'learned' ? 'Изучены' : 'Не изучены', active: true });
+            }
+            if (state.garageAccess !== 'all') {
+                summary.push({ text: state.garageAccess === 'free' ? 'В подписке' : 'Платные', active: true });
+            }
+            const activeCount = selectedCats.length
+                + (state.filter !== 'all' ? 1 : 0)
+                + (state.garageTab === 'tracks' && state.garageKnowledge !== 'all' ? 1 : 0)
+                + (state.garageAccess !== 'all' ? 1 : 0);
+            const resetHtml = activeCount > 0 ? resetButtonHtml('resetGarageFilters', 'Сбросить фильтры гаража') : '';
+            html += filterPanelHtml('garage', bodyHtml, summary, activeCount, resetHtml);
         }
+        modalFilters.innerHTML = html;
+        modalFilters.style.display = 'flex';
+        return;
     } else if (type === 'track') {
         chips = [
             { id: 'all', label: 'Все' },
@@ -245,15 +356,17 @@ function renderFilters() {
             { id: 'full', label: 'Полный сезон' }
         ];
     } else if (type === 'recommend') {
-        const cats = Object.keys(store.scheduleData.categories || {});
+        const cats = scheduleCategoryKeys();
+        const selectedCats = cats.filter(c => state.recCategories.includes(c));
+        const catLabel = (c) => (CATEGORY_META[c] && CATEGORY_META[c].label) || c;
+        const licIds = scheduleLicenseIds();
+        const selectedLics = licIds.filter(l => state.recLicenses.includes(l));
         const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
             const meta = CATEGORY_META[c] || { icon: 'flag', label: c };
             return { id: c, label: meta.label || c, icon: meta.icon || 'flag' };
         }));
-        const present = new Set();
-        Object.values(store.scheduleData.categories || {}).forEach(list => list.forEach(s => present.add(s.license || 'Rookie')));
         const licChips = [{ id: 'all', label: 'Любая' }].concat(
-            LICENSE_ORDER.filter(l => present.has(l)).map(l => ({ id: l, label: LICENSE_LABELS[l] || l, dot: licenseColor(l) }))
+            licIds.map(l => ({ id: l, label: LICENSE_LABELS[l] || l, dot: licenseColor(l) }))
         );
         const statusChips = [
             { id: 'available', label: 'Можно сейчас' },
@@ -276,29 +389,50 @@ function renderFilters() {
                 </div>
             </div>`;
         }
-        html += dateRow +
-            filterRowHtml('Категория', catChips, 'setRecCategory', state.recCategory) +
-            filterRowHtml('Лицензия', licChips, 'setRecLicense', state.recLicense, 'Показать серии, требующие выбранную лицензию') +
+
+        const bodyHtml =
+            filterRowHtml('Категория', catChips, 'toggleRecCategory',
+                id => id === 'all' ? selectedCats.length === 0 : selectedCats.includes(id),
+                'Можно выбрать несколько категорий') +
+            filterRowHtml('Лицензия', licChips, 'toggleRecLicense',
+                id => id === 'all' ? selectedLics.length === 0 : selectedLics.includes(id),
+                'Можно выбрать несколько лицензий') +
             filterRowHtml('Показывать', statusChips, 'setFilter', state.filter) +
             (state.recDate ? '' : filterRowHtml('Недели', weekChips, 'setRecHidePast', state.recHidePast ? 'hide' : 'all', 'Скрыть недели, которые уже закончились'));
+
+        const statusLabels = { available: 'Можно сейчас', full: 'Весь сезон', potential: 'Потенциально' };
+        const summary = [];
+        if (selectedCats.length) summary.push({ text: selectedCats.map(catLabel).join(', '), active: true });
+        if (selectedLics.length) summary.push({ text: selectedLics.map(l => LICENSE_LABELS[l] || l).join(', '), active: true });
+        summary.push({ text: statusLabels[state.filter] || statusLabels.available, active: state.filter !== 'available' });
+        if (!state.recDate) {
+            summary.push({ text: state.recHidePast ? 'Прошедшие скрыты' : 'Все недели', active: !state.recHidePast });
+        }
+
+        const activeCount = selectedCats.length + selectedLics.length
+            + (state.filter !== 'available' ? 1 : 0)
+            + (state.recDate ? 1 : 0)
+            + (!state.recDate && !state.recHidePast ? 1 : 0);
+        const hasNonDefault = selectedCats.length > 0 || selectedLics.length > 0
+            || state.filter !== 'available' || (!state.recDate && !state.recHidePast);
+        const resetHtml = hasNonDefault ? resetButtonHtml('resetRecFilters', 'Сбросить фильтры к значениям по умолчанию') : '';
+        html = filterPanelHtml('recommend', bodyHtml, summary, activeCount, resetHtml, dateRow);
         modalFilters.innerHTML = html;
         modalFilters.style.display = 'flex';
         return;
     }
 
-    if (chips.length) {
-        html += '<div class="filter-group">' + chips.map(c =>
-            `<button class="chip ${state.filter === c.id ? 'active' : ''}" onclick="setFilter('${c.id}')">${c.icon ? icon(c.icon) + ' ' : ''}${esc(c.label)}</button>`
-        ).join('') + '</div>';
-    }
-
-    if (!html) {
+    if (!chips.length) {
         modalFilters.innerHTML = '';
         modalFilters.style.display = 'none';
-    } else {
-        modalFilters.innerHTML = html;
-        modalFilters.style.display = 'flex';
+        return;
     }
+
+    const activeChip = chips.find(c => c.id === state.filter) || chips[0];
+    const summary = [{ text: activeChip.label, active: state.filter !== 'all' }];
+    html = filterPanelHtml(type, filterChipGroupHtml(chips), summary, state.filter !== 'all' ? 1 : 0, '');
+    modalFilters.innerHTML = html;
+    modalFilters.style.display = 'flex';
 }
 
 // --- RENDER PICKER CONTENT ---

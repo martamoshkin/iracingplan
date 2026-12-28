@@ -92,16 +92,16 @@ export function renderRecommendationDetails(rec, i) {
 // Строит HTML вкладки и обновляет store.recommendationView / подзаголовок модалки.
 export function renderRecommendationsTab() {
     const q = state.search;
-    const catFilter = state.recCategory || 'all';
-    const licFilter = state.recLicense || 'all';
+    const catFilter = state.recCategories || [];
+    const licFilter = state.recLicenses || [];
     const recDate = state.recDate || null;
     const dateWeek = recDate ? recWeekForDate(recDate) : null;
     const hidePast = !recDate && !!state.recHidePast;
     const status = state.filter;
     const season = store.scheduleData.season || '';
     const all = collectRecommendations({
-        category: catFilter,
-        license: licFilter,
+        categories: catFilter,
+        licenses: licFilter,
         status,
         query: q,
         recDate,
@@ -125,20 +125,20 @@ export function renderRecommendationsTab() {
             const when = recDateLabel || recDate;
             if (dateWeek == null) {
                 hint = `На ${when} в расписании нет недели сезона. Снимите дату, чтобы посмотреть все недели.`;
-            } else if (catFilter !== 'all' || licFilter !== 'all' || q) {
-                hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категории, лицензии или поиска. Снимите дату или измените фильтры.`;
+            } else if (catFilter.length || licFilter.length || q) {
+                hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категорий, лицензий или поиска. Снимите дату или измените фильтры.`;
             } else {
                 hint = `На ${when} (неделя ${dateWeek}) нет серий, доступных с вашей лицензией и гаражом. Снимите дату, чтобы посмотреть другие недели.`;
             }
             action = `<br><button type="button" class="chip chip-reset" style="margin-top:0.8rem" onclick="clearRecDate()">${icon('x')} Показать все недели</button>`;
         } else {
             hint = hidePast
-                ? 'Прошедшие недели скрыты. Выберите «Все недели» в фильтре «Недели» или измените категорию и лицензию.'
+                ? 'Прошедшие недели скрыты. Разверните «Фильтры» и выберите «Все недели» в строке «Недели» или измените категории и лицензии.'
                 : (status === 'potential'
-                    ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категории и лицензии.'
+                    ? 'Нет серий, для которых не хватает только машины или только трассы: проверьте фильтры категорий и лицензий.'
                     : (status === 'full'
                         ? 'Пока нет серий, полностью проходимых на вашем контенте с вашей лицензией.'
-                        : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категории и лицензии, лицензии в разделе «Мой гараж» и купленные машины/трассы.'));
+                        : 'Нет серий, которые можно катать уже сейчас: проверьте фильтры категорий и лицензий, лицензии в разделе «Мой гараж» и купленные машины/трассы.'));
         }
         return `<div class="modal-empty">${esc(hint)}${action}</div>`;
     }

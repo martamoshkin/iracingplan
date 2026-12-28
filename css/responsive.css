@@ -28,4 +28,6 @@
         max-width: none; width: 100%;
     }
     .filter-label { min-width: 0; width: 100%; }
+    .filter-bar { flex-wrap: wrap; row-gap: 0.4rem; }
+    .filter-summary { order: 3; flex-basis: 100%; }
 }

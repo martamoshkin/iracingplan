@@ -64,6 +64,7 @@ const KNOWLEDGE_LEVELS = [
 ];
 const TRACK_KNOWLEDGE_KEY = 'iracing_track_knowledge_v1';
 const UI_STATE_KEY = 'iracing_ui_state_v1';
+const FILTER_PANELS_KEY = 'iracing_filter_panels_v1';
 
 const DURATION_OPTIONS = [
     { min: 30, label: '30 мин' },
@@ -96,6 +97,7 @@ export {
     KNOWLEDGE_LEVELS,
     TRACK_KNOWLEDGE_KEY,
     UI_STATE_KEY,
+    FILTER_PANELS_KEY,
     DURATION_OPTIONS,
     MONTH_NOM,
     MONTH_SHORT,

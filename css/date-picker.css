@@ -115,7 +115,7 @@
 
 .dp-weekdays span {
     text-align: center;
-    font-size: 0.62rem;
+    font-size: 0.73rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -210,7 +210,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     color: var(--text-muted);
 }
 
@@ -226,7 +226,7 @@
     background: transparent;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.68rem;
+    font-size: 0.73rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;

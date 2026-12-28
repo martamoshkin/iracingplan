@@ -91,13 +91,13 @@
     flex-shrink: 0;
 }
 .session-date .sd-day { font-size: 1.25rem; font-weight: 700; }
-.session-date .sd-mon { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.6px; }
-.session-date .sd-wd { font-size: 0.6rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 500; }
+.session-date .sd-mon { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.6px; }
+.session-date .sd-wd { font-size: 0.68rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 500; }
 
 .session-thumbs { display: flex; gap: 6px; flex-shrink: 0; }
 .sess-thumb {
     position: relative;
-    width: 84px;
+    width: 108px;
     aspect-ratio: 16 / 10;
     border-radius: 8px;
     overflow: hidden;
@@ -112,8 +112,8 @@
 .session-item:hover .sess-thumb img { transform: scale(1.06); }
 .sess-thumb span {
     position: absolute; left: 0; right: 0; bottom: 0;
-    font-size: 0.55rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
-    padding: 6px 4px 2px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    padding: 8px 6px 3px;
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
     color: #e4e4e7;
 }
@@ -123,7 +123,7 @@
 .session-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .sess-chip {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.68rem; font-weight: 500; line-height: 1.25;
+    font-size: 0.73rem; font-weight: 500; line-height: 1.25;
     padding: 0.16rem 0.42rem; border-radius: 5px;
     background: rgba(255, 255, 255, 0.05); color: var(--text-muted);
     border: 1px solid var(--border); white-space: nowrap;

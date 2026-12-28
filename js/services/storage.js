@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -131,6 +131,26 @@ export function saveFilterPanels() {
     } catch (e) { /* ignore */ }
 }
 
+// Фильтры «Что могу катать»: категории, лицензии, статус, скрытие прошедших недель.
+export function loadRecFilters() {
+    try {
+        const raw = localStorage.getItem(REC_FILTERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) { return {}; }
+}
+
+export function saveRecFilters() {
+    try {
+        localStorage.setItem(REC_FILTERS_KEY, JSON.stringify({
+            categories: Array.isArray(state.recCategories) ? state.recCategories : [],
+            licenses: Array.isArray(state.recLicenses) ? state.recLicenses : [],
+            status: state.filter || 'available',
+            hidePast: !!state.recHidePast
+        }));
+    } catch (e) { /* ignore */ }
+}
+
 // Развёрнутость блока статистики в основной области.
 export function loadStatsOpen() {
     try {
@@ -160,6 +180,22 @@ export function loadTimeOpen() {
 export function saveTimeOpen() {
     try {
         localStorage.setItem(TIME_OPEN_KEY, JSON.stringify(!!store.timeOpen));
+    } catch (e) { /* ignore */ }
+}
+
+// Развёрнутость блока «Цель тренировки» в сайдбаре.
+export function loadGoalOpen() {
+    try {
+        const raw = localStorage.getItem(GOAL_OPEN_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.goalOpen = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveGoalOpen() {
+    try {
+        localStorage.setItem(GOAL_OPEN_KEY, JSON.stringify(!!store.goalOpen));
     } catch (e) { /* ignore */ }
 }
 

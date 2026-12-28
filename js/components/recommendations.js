@@ -4,13 +4,13 @@ import { CATEGORY_META, LICENSE_DISCIPLINES, PLACEHOLDER_CAR, PLACEHOLDER_TRACK 
 import { icon } from '../core/icons.js';
 import {
     esc, imgTag, formatDate, formatWeekRange, todayIso, isTrackWeekPast,
-    isDateInTrackWeek, formatRecDate, getNoun
+    isDateInTrackWeek, formatRecDate, getNoun, parseIsoLocal, isIsoDate
 } from '../core/utils.js';
 import { modalSubtitle } from '../core/dom.js';
 import {
     getTrackBase,
     knowledgeControlHtml,
-    licenseCompactText,
+    licenseBadgesHtml,
     licenseColor,
     licenseMarkStyle,
     licenseRequiredText
@@ -115,10 +115,9 @@ export function renderRecommendationsTab() {
     const uniqWeeks = new Set(all.map(r => r.week)).size;
     const recDateLabel = recDate ? formatRecDate(recDate) : '';
     const dateSuffix = recDateLabel ? ` • на ${recDateLabel}` : '';
-    const licText = licenseCompactText();
-    modalSubtitle.textContent = all.length
-        ? `${season}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licText}`
-        : `${season}${dateSuffix} • ваши лицензии: ${licText}`;
+    modalSubtitle.innerHTML = all.length
+        ? `${esc(season)}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licenseBadgesHtml()}`
+        : `${esc(season)}${dateSuffix} • ваши лицензии: ${licenseBadgesHtml()}`;
 
     if (!all.length) {
         let hint, action = '';
@@ -151,6 +150,10 @@ export function renderRecommendationsTab() {
         byWeek.get(rec.week).push({ rec, i });
     });
 
+    // Диапазоны недель по группам. Сезоны перекрываются на несколько дней:
+    // в диапазон «сегодня» могут попасть и уходящая неделя старого сезона,
+    // и уже начавшаяся нового. «Текущей» помечаем только самую позднюю по окончанию.
+    const weekDates = new Map();
     byWeek.forEach((items, week) => {
         const dateCounts = new Map();
         items.forEach(({ rec }) => {
@@ -158,12 +161,31 @@ export function renderRecommendationsTab() {
         });
         let bestDate = '', bestCount = 0;
         dateCounts.forEach((cnt, d) => { if (cnt > bestCount) { bestCount = cnt; bestDate = d; } });
+        weekDates.set(week, bestDate);
+    });
+    const weekEndIso = (d) => {
+        if (!d || !isIsoDate(d)) return '';
+        const end = parseIsoLocal(d);
+        end.setDate(end.getDate() + 6);
+        return [end.getFullYear(), end.getMonth() + 1, end.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+    };
+    const today = todayIso();
+    let currentEndIso = '';
+    weekDates.forEach((d) => {
+        if (!d || !isDateInTrackWeek(today, { date: d })) return;
+        const endIso = weekEndIso(d);
+        if (endIso > currentEndIso) currentEndIso = endIso;
+    });
+
+    byWeek.forEach((items, week) => {
+        const bestDate = weekDates.get(week);
         const range = bestDate ? formatWeekRange(bestDate) : '';
         const weekPast = bestDate ? isTrackWeekPast(bestDate) : false;
-        const weekCurrent = bestDate ? isDateInTrackWeek(todayIso(), { date: bestDate }) : false;
+        const weekCurrent = !!bestDate && !!currentEndIso &&
+            isDateInTrackWeek(today, { date: bestDate }) && weekEndIso(bestDate) === currentEndIso;
         const weekTag = weekCurrent
             ? '<span class="rec-week-tag current">текущая</span>'
-            : (weekPast ? '<span class="rec-week-tag past">прошла</span>' : '');
+            : (weekPast && !weekCurrent ? '<span class="rec-week-tag past">прошла</span>' : '');
         html += `<div class="rec-week">
             <div class="rec-week-head">
                 <div class="rec-week-title">

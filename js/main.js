@@ -2,11 +2,11 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
-import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact } from './components/sidebar.js';
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, toggleGoalBlock, onGoalInput, applyGoalBlock } from './components/sidebar.js';
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
@@ -41,9 +41,11 @@ async function init() {
     loadFilterPanels();
     loadStatsOpen();
     loadTimeOpen();
+    loadGoalOpen();
     loadCalendarOpen();
     loadCalendarView();
     loadSidebarCompact();
+    applyGoalBlock();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
 
@@ -126,6 +128,8 @@ Object.assign(window, {
     toggleStatsPanel,
     // timeslots
     selectTimeSlot, onTimeInputChange, toggleTimeBlock,
+    // goal block
+    toggleGoalBlock, onGoalInput,
     // ownership & knowledge
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,

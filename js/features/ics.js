@@ -21,12 +21,13 @@ export function buildIcsEventLines(x, stamp) {
     const day = String(x.date || '').replace(/-/g, '');
     const t = /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '';
     const dur = 60; // длительность события в календаре фиксированная — 1 час
+    const goalLines = x.goal ? `\nЦель: ${x.goal}` : '';
     const lines = [
         'BEGIN:VEVENT',
         `UID:${x.id}@iracing-planner`,
         `DTSTAMP:${stamp}`,
         `SUMMARY:${esc2(x.series)}`,
-        `DESCRIPTION:${esc2(`Машина: ${x.car || ''}\nТрасса: ${x.track || ''}\nЦель: ${x.goal || 'Свободная практика'}`)}`,
+        `DESCRIPTION:${esc2(`Машина: ${x.car || ''}\nТрасса: ${x.track || ''}${goalLines}`)}`,
         `LOCATION:${esc2(x.track || '')}`
     ];
     if (t) {

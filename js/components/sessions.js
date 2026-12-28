@@ -80,7 +80,7 @@ export function renderSessions() {
                 </div>
                 <div class="session-title">${esc(session.series)}</div>
                 <div class="sess-line"><b>${esc(session.car)}</b> <span>•</span> ${esc(session.track)}${session.week ? ` <span>•</span> неделя ${esc(session.week)}` : ''}</div>
-                <div class="sess-goal">${icon('target')} ${esc(session.goal || 'Свободная практика')}</div>
+                ${(session.goal ? `<div class="sess-goal">${icon('target')} ${esc(session.goal)}</div>` : '')}
             </div>
             <div class="session-actions">
                 <button class="btn-icon ics" onclick="exportSessionIcs(${session.id})" title="Экспортировать сессию в календарь (.ics)">

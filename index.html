@@ -99,8 +99,16 @@
             </div>
 
             <div class="form-group goal-group">
-                <label>Цель тренировки</label>
-                <textarea id="goalInput" placeholder="Например: отработать квалификационный темп..."></textarea>
+                <button type="button" class="time-toggle" id="goalToggle" onclick="toggleGoalBlock()" aria-expanded="true" aria-controls="goalBody" title="Цель тренировки — необязательно, если не заполнить, в плане будет пусто">
+                    <span class="tt-label"><svg class="ico" aria-hidden="true"><use href="#i-target"></use></svg> Цель тренировки</span>
+                    <span class="tt-right">
+                        <span class="tt-summary" id="goalSummary"></span>
+                        <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+                    </span>
+                </button>
+                <div class="time-body" id="goalBody">
+                    <textarea id="goalInput" placeholder="Например: отработать квалификационный темп..." oninput="onGoalInput(this.value)"></textarea>
+                </div>
             </div>
 
             <button class="btn-primary" onclick="addSession()">

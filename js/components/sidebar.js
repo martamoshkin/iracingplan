@@ -1,15 +1,15 @@
 // Боковая панель: подписи выбранных категории/серии/машины/трассы, итоги гаража и лицензий.
 import { store, state } from '../core/store.js';
-import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, LICENSE_COLORS, LICENSE_SHORT, LICENSE_DISCIPLINES } from '../core/config.js';
+import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
 import { esc, formatDate, imgTag, getNoun } from '../core/utils.js';
 import { icon } from '../core/icons.js';
-import { dateInput } from '../core/dom.js';
-import { saveSidebarCompact } from '../services/storage.js';
+import { dateInput, goalInput } from '../core/dom.js';
+import { saveSidebarCompact, saveGoalOpen } from '../services/storage.js';
 import {
     getTrackBase,
     learnedTracks,
     getLicenseInfo,
-    licenseCompactText,
+    licenseBadgesHtml,
     licenseRequiredText
 } from '../domain/garage.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack, getSeriesImage } from '../domain/schedule.js';
@@ -105,10 +105,7 @@ export function refreshLicenseSummary() {
     const el = document.getElementById('licenseSummary');
     if (!el) return;
     const s = store.licenses;
-    const short = { sports_car: 'SC', formula_car: 'F', oval: 'O', dirt_oval: 'DO', dirt_road: 'DR' };
-    el.innerHTML = LICENSE_DISCIPLINES.map(d =>
-        `<span class="gw-lic" style="--lic:${LICENSE_COLORS[s[d.id]]}" title="${esc(d.name)}: ${esc(licenseRequiredText(s[d.id]))}">${short[d.id]} ${LICENSE_SHORT[s[d.id]]}</span>`
-    ).join('');
+    el.innerHTML = licenseBadgesHtml({ compact: true });
     el.title = `Лицензии (открыть: Мой гараж → Лицензии) — Sports Car: ${licenseRequiredText(s.sports_car)} · Формула: ${licenseRequiredText(s.formula_car)} · Овал: ${licenseRequiredText(s.oval)} · Грязь (овал): ${licenseRequiredText(s.dirt_oval)} · Грязь (трасса): ${licenseRequiredText(s.dirt_road)}`;
 }
 
@@ -126,4 +123,30 @@ export function toggleSidebarCompact() {
     store.sidebarCompact = !store.sidebarCompact;
     applySidebarCompact();
     saveSidebarCompact();
+}
+
+// Сворачиваемый блок «Цель тренировки»: кнопка-шапка + тело с textarea.
+export function applyGoalBlock() {
+    const body = document.getElementById('goalBody');
+    const btn = document.getElementById('goalToggle');
+    if (!body || !btn) return;
+    body.hidden = !store.goalOpen;
+    btn.setAttribute('aria-expanded', store.goalOpen ? 'true' : 'false');
+    btn.classList.toggle('open', store.goalOpen);
+    updateGoalSummary();
+}
+
+export function updateGoalSummary() {
+    const summary = document.getElementById('goalSummary');
+    if (summary && goalInput) summary.textContent = goalInput.value.trim() || '';
+}
+
+export function onGoalInput(value) {
+    updateGoalSummary();
+}
+
+export function toggleGoalBlock() {
+    store.goalOpen = !store.goalOpen;
+    applyGoalBlock();
+    saveGoalOpen();
 }

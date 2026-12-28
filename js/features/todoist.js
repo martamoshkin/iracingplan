@@ -312,7 +312,7 @@ function buildTaskPayload(session, projectId, sectionId) {
     if (session.category) lines.push(`Категория: ${session.category}`);
     const week = sessionWeek(session);
     if (week != null) lines.push(`Неделя сезона: ${week}`);
-    lines.push(`Цель: ${session.goal || 'Свободная практика'}`);
+    if (session.goal) lines.push(`Цель: ${session.goal}`);
     if (session.completed) lines.push('Статус в планере: выполнено');
 
     const body = { content, description: lines.join('\n'), project_id: projectId };

@@ -70,6 +70,8 @@ const TIME_OPEN_KEY = 'iracing_time_open_v1';
 const CAL_OPEN_KEY = 'iracing_cal_open_v1';
 const CAL_VIEW_KEY = 'iracing_cal_view_v1';
 const SB_COMPACT_KEY = 'iracing_sidebar_compact_v1';
+const GOAL_OPEN_KEY = 'iracing_goal_open_v1';
+const REC_FILTERS_KEY = 'iracing_rec_filters_v1';
 
 const MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -100,6 +102,8 @@ export {
     CAL_OPEN_KEY,
     CAL_VIEW_KEY,
     SB_COMPACT_KEY,
+    GOAL_OPEN_KEY,
+    REC_FILTERS_KEY,
     MONTH_NOM,
     MONTH_SHORT,
     MONTH_GEN,

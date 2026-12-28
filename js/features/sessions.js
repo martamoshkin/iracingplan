@@ -3,8 +3,9 @@ import { store, state } from '../core/store.js';
 import { dateInput, goalInput } from '../core/dom.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack, trackWeekError } from '../domain/schedule.js';
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
-import { saveSessions } from '../services/storage.js';
+import { saveSessions, saveGoalOpen } from '../services/storage.js';
 import { renderSessions } from '../components/sessions.js';
+import { applyGoalBlock } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 
@@ -42,7 +43,7 @@ export function addSession() {
         track: track.track,
         week: track.week,
         time: state.time || '',
-        goal: goalInput.value.trim() || 'Свободная практика',
+        goal: goalInput.value.trim(),
         completed: false
     });
 
@@ -51,6 +52,12 @@ export function addSession() {
     updateStats();
     showToast();
     goalInput.value = '';
+    // Цель добавлена — сворачиваем блок, как это делает выбор времени.
+    if (store.goalOpen) {
+        store.goalOpen = false;
+        applyGoalBlock();
+        saveGoalOpen();
+    }
 }
 
 export function removeSession(id) {

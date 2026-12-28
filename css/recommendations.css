@@ -11,17 +11,17 @@
     font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.9rem;
     color: var(--text-main); letter-spacing: 0.4px;
 }
-.rec-week-dates { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+.rec-week-dates { font-size: 0.76rem; color: var(--text-muted); font-weight: 500; }
 .rec-week-tag {
-    align-self: center; font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+    align-self: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.4px; padding: 0.12rem 0.42rem; border-radius: 999px; white-space: nowrap;
     background: rgba(255, 255, 255, 0.06); color: var(--text-muted);
 }
 .rec-week-tag.current { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
 .rec-week-tag.past { background: rgba(255, 255, 255, 0.04); color: var(--text-muted); }
-.rec-week-count { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+.rec-week-count { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
 .rec-week-list {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 0.5rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 0.5rem;
     align-items: start;
 }
 .rec-row-wrap { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
@@ -49,7 +49,7 @@
 }
 .rec-expand-btn {
     display: inline-flex; align-items: center; gap: 0.22rem;
-    flex-shrink: 0; font-family: inherit; font-size: 0.64rem; font-weight: 600;
+    flex-shrink: 0; font-family: inherit; font-size: 0.71rem; font-weight: 600;
     padding: 0.35rem 0.5rem; border-radius: 7px; border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
     cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
@@ -67,12 +67,12 @@
 @keyframes recDetailsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .rec-detail-track { display: flex; gap: 0.75rem; align-items: flex-start; }
 .rec-detail-track-img {
-    width: 148px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
+    width: 180px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
     flex-shrink: 0; background: #1c1c1f; display: block;
 }
 .rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.32rem; }
 .rec-detail-kicker {
-    font-size: 0.64rem; color: var(--cyan); font-weight: 600;
+    font-size: 0.71rem; color: var(--cyan); font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.4px;
 }
 .rec-detail-series {
@@ -83,12 +83,12 @@
 .rec-detail-track-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.8rem; line-height: 1.28; color: var(--text-main); }
 .rec-detail-track-name .ico { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
 .rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.62rem; }
-.rec-detail-line { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.73rem; }
+.rec-detail-line { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
 .rec-detail-line .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 2px; }
 .rec-detail-section { display: flex; flex-direction: column; gap: 0.35rem; }
 .rec-detail-label {
-    font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.5px;
+    font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.5px;
     color: var(--text-muted); font-weight: 600;
 }
 .rec-detail-hint { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 0.3rem; }
@@ -96,7 +96,7 @@
 .rec-cars { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .rec-car-tag {
     display: inline-flex; align-items: center; gap: 0.22em;
-    font-size: 0.68rem; padding: 0.18rem 0.45rem; border-radius: 5px;
+    font-size: 0.73rem; padding: 0.18rem 0.45rem; border-radius: 5px;
     border: 1px solid var(--border); color: var(--text-muted); background: rgba(255, 255, 255, 0.03);
 }
 .rec-car-tag .ico { width: 10px; height: 10px; }
@@ -104,11 +104,11 @@
     border-color: rgba(34, 197, 94, 0.45); color: #4ade80;
     background: rgba(34, 197, 94, 0.1); font-weight: 600;
 }
-.rec-car-tag em { font-style: normal; opacity: 0.75; font-size: 0.6rem; }
+.rec-car-tag em { font-style: normal; opacity: 0.75; font-size: 0.68rem; }
 .rec-week-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .rec-wk-chip {
     display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-    min-width: 26px; text-align: center; font-size: 0.67rem; padding: 0.2rem 0.38rem;
+    min-width: 26px; text-align: center; font-size: 0.73rem; padding: 0.2rem 0.38rem;
     border-radius: 5px; border: 1px solid var(--border); color: var(--text-muted);
     background: rgba(255, 255, 255, 0.03); font-variant-numeric: tabular-nums;
 }
@@ -117,11 +117,11 @@
 .rec-wk-chip.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text-main); font-weight: 700; }
 .rec-detail-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
 .rec-choose-btn { padding: 0.42rem 0.75rem; font-size: 0.76rem; }
-.rec-detail-actions .btn-mini { padding: 0.42rem 0.7rem; font-size: 0.74rem; }
+.rec-detail-actions .btn-mini { padding: 0.42rem 0.7rem; font-size: 0.76rem; }
 .rec-row-media { display: flex; align-items: stretch; gap: 0.45rem; flex-shrink: 0; min-width: 0; }
 /* Пара мини-карточек «серия + трасса»: фото 16:9, название под ним и метка статуса трассы */
 .rec-media-card {
-    position: relative; width: 118px; flex-shrink: 0;
+    position: relative; width: 152px; flex-shrink: 0;
     display: flex; flex-direction: column;
     border-radius: 8px; overflow: hidden;
     border: 1px solid var(--border);
@@ -136,7 +136,7 @@
 }
 .rec-media-track:not(.owned) .rec-row-track-img { filter: saturate(0.65) brightness(0.85); }
 .rec-media-cap {
-    font-size: 0.62rem; font-weight: 600; line-height: 1.25; color: var(--text-main);
+    font-size: 0.73rem; font-weight: 600; line-height: 1.25; color: var(--text-main);
     padding: 0.2rem 0.38rem 0.24rem;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -155,7 +155,7 @@
 .rec-info-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.65rem; }
 .rec-fact {
     display: inline-flex; align-items: center; gap: 0.25rem;
-    font-size: 0.67rem; font-weight: 600; line-height: 1.3; white-space: nowrap;
+    font-size: 0.73rem; font-weight: 600; line-height: 1.3; white-space: nowrap;
     color: var(--text-muted);
 }
 .rec-fact .ico { width: 13px; height: 13px; flex-shrink: 0; }
@@ -169,7 +169,7 @@
     border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.8rem;
 }
 .rec-stat .rs-val { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; font-weight: 700; }
-.rec-stat .rs-lbl { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; }
+.rec-stat .rs-lbl { font-size: 0.73rem; color: var(--text-muted); margin-top: 0.1rem; }
 .rec-stat.green { border-color: rgba(34, 197, 94, 0.3); }
 .rec-stat.green .rs-val { color: #4ade80; }
 .rec-stat.cyan { border-color: rgba(6, 182, 212, 0.3); }
@@ -183,13 +183,13 @@
 .rec-group .rg-icon { display: inline-flex; align-items: center; }
 .rec-group .rg-icon .ico { width: 18px; height: 18px; }
 .rec-group .rg-name { font-weight: 700; font-size: 0.86rem; letter-spacing: 0.4px; }
-.rec-group .rg-count { font-size: 0.72rem; color: var(--text-muted); margin-left: auto; }
+.rec-group .rg-count { font-size: 0.75rem; color: var(--text-muted); margin-left: auto; }
 .card-badge.badge-best { background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(239, 68, 68, 0.2)); color: #fbbf24; }
 .card-badge.badge-planned { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
 .rec-card-actions { display: flex; gap: 0.4rem; margin-top: 0.55rem; flex-wrap: wrap; }
 .btn-mini {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
-    font-family: inherit; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     padding: 0.3rem 0.55rem; border-radius: 6px; border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.04); color: var(--text-muted); transition: all 0.15s ease;
 }

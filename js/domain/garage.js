@@ -8,6 +8,7 @@ import {
     LICENSE_SHORT,
     LICENSE_COLORS,
     LICENSE_RANKS,
+    LICENSE_DISCIPLINES,
     CATEGORY_DISCIPLINE,
     KNOWLEDGE_LEVELS
 } from '../core/config.js';
@@ -89,6 +90,18 @@ export function licenseMarkStyle(cls) {
 export function licenseCompactText() {
     const s = store.licenses;
     return `SC ${LICENSE_SHORT[s.sports_car]} · F ${LICENSE_SHORT[s.formula_car]} · O ${LICENSE_SHORT[s.oval]} · DO ${LICENSE_SHORT[s.dirt_oval]} · DR ${LICENSE_SHORT[s.dirt_road]}`;
+}
+
+// Цветные бейджи лицензий (как в виджете «Мой гараж» в шапке).
+// compact: короткие коды (SC/F/O/DO/DR), иначе — полное название дисциплины.
+export function licenseBadgesHtml({ compact = false } = {}) {
+    const s = store.licenses;
+    const short = { sports_car: 'SC', formula_car: 'F', oval: 'O', dirt_oval: 'DO', dirt_road: 'DR' };
+    return LICENSE_DISCIPLINES.map(d => {
+        const lvl = s[d.id];
+        const label = compact ? `${short[d.id]} ${LICENSE_SHORT[lvl]}` : `${d.name} ${LICENSE_SHORT[lvl]}`;
+        return `<span class="gw-lic" style="--lic:${LICENSE_COLORS[lvl]}" title="${esc(d.name)}: ${esc(licenseRequiredText(lvl))}">${esc(label)}</span>`;
+    }).join('');
 }
 
 export function getDiscipline(s) {

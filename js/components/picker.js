@@ -16,7 +16,7 @@ import {
 import {
     getTrackBase,
     learnedTracks,
-    licenseCompactText,
+    licenseBadgesHtml,
     licenseColor,
     licenseBadgeHtml,
     licenseMarkStyle,
@@ -25,7 +25,7 @@ import {
 } from '../domain/garage.js';
 import { getCurrentSeries, getSeriesImage } from '../domain/schedule.js';
 import { recWeekForDate } from '../domain/recommendations.js';
-import { saveFilterPanels } from '../services/storage.js';
+import { saveFilterPanels, loadRecFilters, saveRecFilters } from '../services/storage.js';
 import { renderGarageTab } from './garage.js';
 import { renderRecommendationsTab } from './recommendations.js';
 
@@ -36,16 +36,26 @@ export function openPicker(type, opts) {
 
     state.picker = type;
     state.search = "";
-    state.filter = type === 'recommend' ? 'available' : 'all';
     state.garageTab = 'cars';
     state.garageCategories = [];
     state.garageAccess = 'all';
     state.garageKnowledge = 'all';
-    state.recCategories = [];
-    state.recLicenses = [];
-    state.recDate = null;
-    state.recHidePast = true;
     state.recExpanded = null;
+    if (type === 'recommend') {
+        // «Что могу катать»: восстанавливаем сохранённые фильтры
+        const saved = loadRecFilters();
+        state.recCategories = Array.isArray(saved.categories) ? saved.categories : [];
+        state.recLicenses = Array.isArray(saved.licenses) ? saved.licenses : [];
+        state.filter = ['available', 'full', 'potential'].includes(saved.status) ? saved.status : 'available';
+        state.recHidePast = typeof saved.hidePast === 'boolean' ? saved.hidePast : true;
+        state.recDate = null;
+    } else {
+        state.filter = 'all';
+        state.recCategories = [];
+        state.recLicenses = [];
+        state.recDate = null;
+        state.recHidePast = true;
+    }
     if (type === 'recommend' && opts && typeof opts.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)
         && !isNaN(parseIsoLocal(opts.date).getTime())) {
         state.recDate = opts.date;
@@ -72,7 +82,10 @@ export function onSearch(value) {
 
 export function setFilter(id) {
     state.filter = id;
-    if (state.picker === 'recommend') state.recExpanded = null;
+    if (state.picker === 'recommend') {
+        state.recExpanded = null;
+        saveRecFilters();
+    }
     renderPicker(true);
 }
 
@@ -117,6 +130,7 @@ export function toggleRecCategory(id) {
         state.recCategories = toggledValue(state.recCategories, id);
     }
     state.recExpanded = null;
+    saveRecFilters();
     renderPicker(true);
 }
 
@@ -128,12 +142,14 @@ export function toggleRecLicense(id) {
         state.recLicenses = toggledValue(state.recLicenses, id);
     }
     state.recExpanded = null;
+    saveRecFilters();
     renderPicker(true);
 }
 
 export function setRecHidePast(id) {
     state.recHidePast = id === 'hide';
     state.recExpanded = null;
+    saveRecFilters();
     renderPicker(true);
 }
 
@@ -143,6 +159,7 @@ export function resetRecFilters() {
     state.filter = 'available';
     if (!state.recDate) state.recHidePast = true;
     state.recExpanded = null;
+    saveRecFilters();
     renderPicker(true);
 }
 
@@ -150,6 +167,7 @@ export function clearRecDate() {
     state.recDate = null;
     state.recHidePast = true;
     state.recExpanded = null;
+    saveRecFilters();
     renderPicker();
 }
 
@@ -205,10 +223,10 @@ function buildPickerSubtitle(type) {
         const cars = store.ownedCars.size;
         const tracks = store.ownedTracks.size;
         const learned = learnedTracks.size;
-        return `${cars} ${getNoun(cars, 'авто', 'авто', 'авто')} • ${tracks} ${getNoun(tracks, 'трасса', 'трассы', 'трасс')} • ${learned} ${getNoun(learned, 'изучена', 'изучено', 'изучено')} • ${icon('id-card')} ${esc(licenseCompactText())}`;
+        return `${cars} ${getNoun(cars, 'авто', 'авто', 'авто')} • ${tracks} ${getNoun(tracks, 'трасса', 'трассы', 'трасс')} • ${learned} ${getNoun(learned, 'изучена', 'изучено', 'изучено')} • ${icon('id-card')} ${licenseBadgesHtml()}`;
     }
     if (type === 'recommend') {
-        return esc(`${store.scheduleData.season} • ваши лицензии: ${licenseCompactText()} • с учётом гаража`);
+        return `${esc(store.scheduleData.season)} • ваши лицензии: ${licenseBadgesHtml()} • с учётом гаража`;
     }
     return esc(store.scheduleData.season || '');
 }

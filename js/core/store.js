@@ -25,6 +25,7 @@ export const store = {
     // Развёрнут ли блок статистики в основной области. Сохраняется в localStorage.
     statsOpen: false,
     timeOpen: false,
+    goalOpen: true,          // блок «Цель тренировки» развёрнут по умолчанию
     // Календарь плана: свёрнутость и режим ('month' | 'week'). Сохраняются в localStorage.
     calendarOpen: true,
     calendarView: 'month',

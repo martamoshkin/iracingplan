@@ -18,7 +18,7 @@ export function refreshTimeslots(opts) {
     const local = iso ? parseIsoLocal(iso) : new Date();
     const tz = localUtcOffsetLabel(isNaN(local.getTime()) ? new Date() : local);
     const hint = document.getElementById('timeHint');
-    if (hint) hint.textContent = `${tz} · местное время`;
+    if (hint) hint.textContent = tz;
 
     const has = t => slots.some(sl => sl.local === t);
     if (autoPick && (!state.time || !has(state.time))) {

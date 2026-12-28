@@ -144,8 +144,8 @@ export function renderCalendar() {
         const d = parseIsoLocal(calendarSelected);
         const n = sessions.filter(x => x.date === calendarSelected).length;
         info.innerHTML = isNaN(d.getTime()) ? '' :
-            `Выбрано: <b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_FULL[d.getDay()]}</b>` +
-            (n ? ` • ${n} ${getNoun(n, 'заезд', 'заезда', 'заездов')}` : '');
+            `<span class="cal-sel-chip">${icon('calendar')}<b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_FULL[d.getDay()]}</b></span>` +
+            (n ? `<span class="cal-sel-chip cal-sel-sessions">${icon('trophy')}${n} ${getNoun(n, 'заезд', 'заезда', 'заездов')}</span>` : '');
     } else {
         info.textContent = 'Нажмите на день, чтобы выбрать дату';
     }
@@ -164,7 +164,11 @@ export function renderCalendar() {
     if (availEl) {
         if (availTrack) {
             availEl.hidden = false;
-            availEl.innerHTML = `<span class="cal-avail-main">${icon('flag')}<span>Можно добавить: <b>${esc(availTrack.track)}</b> · неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span></span>` +
+            availEl.innerHTML = `<span class="cal-avail-main"><span class="cal-avail-ico">${icon('flag')}</span><span class="cal-avail-text">` +
+                `<span class="cal-avail-label">Можно добавить</span>` +
+                `<span class="cal-avail-track">${esc(availTrack.track)}</span>` +
+                `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span>` +
+                `</span></span>` +
                 `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>`;
         } else {
             availEl.hidden = true;

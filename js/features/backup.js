@@ -6,7 +6,7 @@ import {
     getUiStateSnapshot, saveUiState, saveSessions, saveUserData, saveLicenses, applyImportedUiState
 } from '../services/storage.js';
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary } from '../components/sidebar.js';
-import { renderDurationChips, refreshTimeslots } from '../components/timeslots.js';
+import { refreshTimeslots } from '../components/timeslots.js';
 import { renderCalendar } from '../components/calendar.js';
 import { renderSessions } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
@@ -86,7 +86,6 @@ export async function importPlanJson(event) {
             }
             usedIds.add(id);
             const weekNum = Number(x.week);
-            const durNum = Number(x.duration);
             imported.push({
                 id,
                 date,
@@ -96,7 +95,6 @@ export async function importPlanJson(event) {
                 track,
                 week: Number.isFinite(weekNum) && weekNum > 0 ? weekNum : null,
                 time: /^\d{2}:\d{2}$/.test(String(x.time || '')) ? String(x.time) : '',
-                duration: Number.isFinite(durNum) && durNum > 0 ? durNum : 60,
                 goal: String(x.goal || 'Свободная практика'),
                 completed: !!x.completed
             });
@@ -161,10 +159,9 @@ export async function importPlanJson(event) {
 
         if (isFull) {
             saveUserData();
-            refreshSelectors();
+            refreshSelectors({ autoPick: !uiApplied });
             refreshGarageButton();
             refreshLicenseSummary();
-            renderDurationChips();
             refreshTimeslots({ autoPick: !uiApplied || !state.time });
             renderCalendar();
             saveUiState();

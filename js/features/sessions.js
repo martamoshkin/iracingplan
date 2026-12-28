@@ -1,7 +1,7 @@
 // Действия с планом: добавить, удалить и отметить выполненной сессию.
 import { store, state } from '../core/store.js';
 import { dateInput, goalInput } from '../core/dom.js';
-import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
+import { getCurrentSeries, getCurrentCar, getCurrentTrack, trackWeekError } from '../domain/schedule.js';
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { saveSessions } from '../services/storage.js';
 import { renderSessions } from '../components/sessions.js';
@@ -21,6 +21,11 @@ export function addSession() {
         alert('Пожалуйста, выберите дату.');
         return;
     }
+    const dateError = trackWeekError(dateInput.value, track);
+    if (dateError) {
+        alert(dateError);
+        return;
+    }
 
     const licInfo = getLicenseInfo(series);
     if (!licInfo.ok) {
@@ -37,7 +42,6 @@ export function addSession() {
         track: track.track,
         week: track.week,
         time: state.time || '',
-        duration: state.duration || 60,
         goal: goalInput.value.trim() || 'Свободная практика',
         completed: false
     });

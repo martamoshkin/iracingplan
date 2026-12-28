@@ -1,10 +1,10 @@
 // Календарь плана: отображение месяца, выбор даты и синхронизация с полем даты.
 import { store } from '../core/store.js';
 import { CATEGORY_META, MONTH_NOM, MONTH_GEN, WEEKDAY_FULL } from '../core/config.js';
-import { esc, parseIsoLocal, todayIso, isoLocal, getNoun } from '../core/utils.js';
+import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTrackWeek, formatWeekRange } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
-import { findSeriesForSession } from '../domain/schedule.js';
+import { findSeriesForSession, getCurrentTrack } from '../domain/schedule.js';
 import { saveUiState } from '../services/storage.js';
 import { refreshTimeslots } from './timeslots.js';
 
@@ -20,6 +20,13 @@ export function calGoToday() {
     const n = new Date();
     store.calendarCursor = { year: n.getFullYear(), month: n.getMonth() };
     calApplyDay(todayIso());
+}
+
+// Выбрать дату начала недели выбранного этапа и показать её месяц в календаре.
+export function calGoToTrackWeek() {
+    const track = getCurrentTrack();
+    if (!track || !isIsoDate(track.date)) return;
+    calApplyDay(track.date);
 }
 
 export function calApplyDay(iso) {
@@ -70,6 +77,21 @@ export function renderCalendar() {
     });
     byDate.forEach(list => list.sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))));
 
+    // Доступные для добавления дни недели выбранного этапа.
+    const track = getCurrentTrack();
+    const availTrack = (track && isIsoDate(track.date)) ? track : null;
+    const availEl = document.getElementById('calAvailInfo');
+    if (availEl) {
+        if (availTrack) {
+            availEl.hidden = false;
+            availEl.innerHTML = `<span class="cal-avail-main">${icon('flag')}<span>Можно добавить: <b>${esc(availTrack.track)}</b> · неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span></span>` +
+                `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>`;
+        } else {
+            availEl.hidden = true;
+            availEl.innerHTML = '';
+        }
+    }
+
     const first = new Date(year, month, 1);
     const offset = (first.getDay() + 6) % 7; // неделя с понедельника
     const start = new Date(year, month, 1 - offset);
@@ -81,11 +103,13 @@ export function renderCalendar() {
         const iso = isoLocal(d);
         const list = byDate.get(iso) || [];
         const wd = d.getDay();
+        const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
         const cls = ['cal-cell',
             d.getMonth() !== month ? 'other' : '',
             (wd === 0 || wd === 6) ? 'weekend' : '',
             iso === today ? 'today' : '',
             iso === calendarSelected ? 'selected' : '',
+            canAdd ? 'can-add' : '',
             list.length ? 'has-events' : ''].filter(Boolean).join(' ');
         const events = list.slice(0, 3).map(x => {
             const meta = CATEGORY_META[x.category] || { color: '#71717a' };
@@ -99,7 +123,7 @@ export function renderCalendar() {
         const more = list.length > 3 ? `<div class="cal-more">ещё ${list.length - 3}</div>` : '';
         html += `<div class="${cls}" onclick="calSelectDay('${iso}')">
             <div class="cal-cell-head"><span class="cal-daynum">${d.getDate()}</span>${iso === today ? '<span class="cal-today-tag">сегодня</span>' : ''}
-            <button class="cal-add" title="Добавить выбранный заезд на этот день" onclick="calAddOnDay('${iso}', event)">${icon('plus')}</button></div>
+            ${canAdd ? `<button class="cal-add" title="Добавить выбранный заезд на этот день (неделя ${esc(availTrack.week)})" onclick="calAddOnDay('${iso}', event)">${icon('plus')}</button>` : ''}</div>
             <div class="cal-events">${events}${more}</div></div>`;
     }
     grid.innerHTML = html;

@@ -6,7 +6,7 @@ import { loadData, enrichData } from '../services/scheduleData.js';
 import { loadUserData, saveUiState } from '../services/storage.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary } from '../components/sidebar.js';
-import { renderDurationChips, refreshTimeslots } from '../components/timeslots.js';
+import { refreshTimeslots } from '../components/timeslots.js';
 import { renderCalendar } from '../components/calendar.js';
 import { renderSessions } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
@@ -30,8 +30,7 @@ export async function reloadScheduleData(bustCache) {
         car: prevCar ? prevCar.name : null,
         week: prevTrack ? prevTrack.week : null,
         date: dateInput.value || null,
-        time: state.time || '',
-        duration: state.duration || 60
+        time: state.time || ''
     };
 
     await loadData(bustCache);
@@ -60,7 +59,6 @@ export async function reloadScheduleData(bustCache) {
     }
 
     state.time = keep.time;
-    state.duration = Number(keep.duration) || 60;
     dateInput.value = keep.date || '';
     if (!dateInput.value) {
         const tr = getCurrentTrack();
@@ -80,7 +78,6 @@ export async function reloadScheduleData(bustCache) {
     refreshSelectors();
     refreshGarageButton();
     refreshLicenseSummary();
-    renderDurationChips();
     refreshTimeslots({ autoPick: false });
     renderCalendar();
     renderSessions();

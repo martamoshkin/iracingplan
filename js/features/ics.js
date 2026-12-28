@@ -1,6 +1,6 @@
 // Экспорт плана и отдельных сессий в календарь (.ics, RFC 5545).
 import { store } from '../core/store.js';
-import { parseIsoLocal, isoLocal, pad2, formatDuration } from '../core/utils.js';
+import { parseIsoLocal, isoLocal, pad2 } from '../core/utils.js';
 
 export function buildIcsEventLines(x, stamp) {
     const esc2 = t => String(t == null ? '' : t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -20,13 +20,13 @@ export function buildIcsEventLines(x, stamp) {
     };
     const day = String(x.date || '').replace(/-/g, '');
     const t = /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '';
-    const dur = Number(x.duration) || 60;
+    const dur = 60; // длительность события в календаре фиксированная — 1 час
     const lines = [
         'BEGIN:VEVENT',
         `UID:${x.id}@iracing-planner`,
         `DTSTAMP:${stamp}`,
         `SUMMARY:${esc2(x.series)}`,
-        `DESCRIPTION:${esc2(`Машина: ${x.car || ''}\nТрасса: ${x.track || ''}\nЦель: ${x.goal || 'Свободная практика'}\nДлительность: ${formatDuration(dur)}`)}`,
+        `DESCRIPTION:${esc2(`Машина: ${x.car || ''}\nТрасса: ${x.track || ''}\nЦель: ${x.goal || 'Свободная практика'}`)}`,
         `LOCATION:${esc2(x.track || '')}`
     ];
     if (t) {

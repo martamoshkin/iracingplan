@@ -1,7 +1,7 @@
 // Расписание серий: таймслоты, текущий выбор и визуальные данные сессии.
 import { store, state } from '../core/store.js';
 import { DAY_JS, DAY_RU, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
-import { pad2, getNoun } from '../core/utils.js';
+import { pad2, getNoun, isIsoDate, isDateInTrackWeek, formatWeekRange } from '../core/utils.js';
 import { getTrackBase } from './garage.js';
 
 export function getSeriesTimeslots(series) {
@@ -102,6 +102,20 @@ export function getCurrentCar() {
 export function getCurrentTrack() {
     const s = getCurrentSeries();
     return s && s.tracks[state.trackIndex] ? s.tracks[state.trackIndex] : null;
+}
+
+// Проверка, что дату можно добавить для выбранного этапа (недели сезона).
+// Возвращает текст ошибки или пустую строку, если дата допустима.
+export function trackWeekError(iso, track) {
+    if (!track) return 'Трасса не выбрана.';
+    if (!isIsoDate(track.date)) {
+        return `Для этапа «${track.track}» в расписании не указана дата недели — добавление невозможно.`;
+    }
+    if (!isIsoDate(iso)) return 'Выберите корректную дату.';
+    if (!isDateInTrackWeek(iso, track)) {
+        return `Этап «${track.track}» (неделя ${track.week}) доступен только ${formatWeekRange(track.date)}. Выберите дату в пределах этой недели или другой этап.`;
+    }
+    return '';
 }
 
 export function getSeriesImage(s) {

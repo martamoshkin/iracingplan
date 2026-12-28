@@ -2,15 +2,15 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack } from './components/sidebar.js';
-import { renderDurationChips, selectDuration, refreshTimeslots, selectTimeSlot, onTimeInputChange } from './components/timeslots.js';
-import { calShiftMonth, calGoToday, calApplyDay, renderCalendar, onDateInputChange } from './components/calendar.js';
+import { refreshTimeslots, selectTimeSlot, onTimeInputChange } from './components/timeslots.js';
+import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange } from './components/calendar.js';
 import { renderSessions } from './components/sessions.js';
-import { updateStats } from './components/stats.js';
+import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
@@ -39,6 +39,7 @@ async function init() {
     enrichData();
     loadUserData();
     loadFilterPanels();
+    loadStatsOpen();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
 
@@ -69,7 +70,6 @@ async function init() {
             }
             state.trackIndex = ti;
         }
-        if (saved && Number(saved.duration)) state.duration = Number(saved.duration);
         if (saved && typeof saved.time === 'string') state.time = saved.time;
         if (saved && saved.date) dateInput.value = saved.date;
         if (!dateInput.value) {
@@ -92,14 +92,14 @@ async function init() {
         }
     }
 
-    refreshSelectors();
+    refreshSelectors({ autoPick: !(saved && saved.time) });
     refreshGarageButton();
     refreshLicenseSummary();
-    renderDurationChips();
     refreshTimeslots({ autoPick: !(saved && saved.time) });
     renderCalendar();
     renderSessions();
     updateStats();
+    applyStatsPanel();
 }
 
 // Inline-обработчики в HTML и шаблонах ищут функции в глобальной области.
@@ -113,9 +113,11 @@ Object.assign(window, {
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
     // sessions & calendar
     addSession, removeSession, toggleCompleted,
-    calSelectDay, calAddOnDay, calShiftMonth, calGoToday,
+    calSelectDay, calAddOnDay, calShiftMonth, calGoToday, calGoToTrackWeek,
+    // stats
+    toggleStatsPanel,
     // timeslots
-    selectDuration, selectTimeSlot, onTimeInputChange,
+    selectTimeSlot, onTimeInputChange,
     // ownership & knowledge
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,

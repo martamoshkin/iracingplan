@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -101,8 +101,7 @@ export function getUiStateSnapshot() {
         car: car ? car.name : null,
         trackWeek: track ? track.week : null,
         date: dateInput.value || null,
-        time: state.time || '',
-        duration: state.duration || 60
+        time: state.time || ''
     };
 }
 
@@ -128,6 +127,22 @@ export function loadFilterPanels() {
 export function saveFilterPanels() {
     try {
         localStorage.setItem(FILTER_PANELS_KEY, JSON.stringify(store.filterPanels));
+    } catch (e) { /* ignore */ }
+}
+
+// Развёрнутость блока статистики в основной области.
+export function loadStatsOpen() {
+    try {
+        const raw = localStorage.getItem(STATS_OPEN_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.statsOpen = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveStatsOpen() {
+    try {
+        localStorage.setItem(STATS_OPEN_KEY, JSON.stringify(!!store.statsOpen));
     } catch (e) { /* ignore */ }
 }
 
@@ -160,7 +175,6 @@ export function applyImportedUiState(ui) {
         }
         state.trackIndex = ti;
     }
-    if (Number(ui.duration) > 0) state.duration = Number(ui.duration);
     state.time = /^\d{2}:\d{2}$/.test(String(ui.time || '')) ? String(ui.time) : '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || ''))) {
         dateInput.value = String(ui.date);

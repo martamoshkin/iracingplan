@@ -11,7 +11,6 @@
     .cal-cell { min-height: 68px; }
     .rec-summary { grid-template-columns: 1fr; }
     .rec-week-list { grid-template-columns: 1fr; }
-    .rec-row-badges { max-width: 104px; }
     .rec-detail-track { flex-direction: column; }
     .rec-detail-track-img { width: 100%; max-width: 260px; }
     .modal-overlay { padding: 0.75rem; }
@@ -20,14 +19,24 @@
 }
 
 @media (max-width: 620px) {
-    .rec-row { flex-wrap: wrap; }
-    .rec-row-main { flex: 1 1 110px; }
-    .rec-expand-btn { order: 4; margin-left: auto; }
-    .rec-row-badges {
-        order: 5; flex-direction: row; flex-wrap: wrap; align-items: center;
-        max-width: none; width: 100%;
-    }
+    .rec-row { flex-wrap: wrap; gap: 0.55rem; }
+    .rec-row-media { order: 1; flex: 1 1 100%; gap: 0.5rem; }
+    .rec-media-card { width: auto; flex: 1 1 0; min-width: 0; }
+    .rec-media-cap { font-size: 0.66rem; }
+    .rec-row-info { order: 2; flex: 1 1 auto; }
+    .rec-expand-btn { order: 3; margin-left: auto; }
     .filter-label { min-width: 0; width: 100%; }
     .filter-bar { flex-wrap: wrap; row-gap: 0.4rem; }
     .filter-summary { order: 3; flex-basis: 100%; }
+    .stats-brief { gap: 0.15rem 0.65rem; font-size: 0.7rem; }
+    .stats-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+    .cal-grid { gap: 3px; }
+    .cal-cell { min-height: 60px; padding: 0.22rem 0.15rem; }
+    .cal-cell-head { min-height: 15px; gap: 0; }
+    .cal-daynum { font-size: 0.62rem; }
+    .cal-today-tag { display: none; }
+    .cal-add { width: 13px; height: 13px; border-radius: 4px; }
+    .cal-add .ico { width: 9px; height: 9px; }
+    .calendar-avail { align-items: flex-start; }
+    .cal-avail-link { margin-left: 0; }
 }

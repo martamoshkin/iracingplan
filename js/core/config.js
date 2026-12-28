@@ -65,14 +65,7 @@ const KNOWLEDGE_LEVELS = [
 const TRACK_KNOWLEDGE_KEY = 'iracing_track_knowledge_v1';
 const UI_STATE_KEY = 'iracing_ui_state_v1';
 const FILTER_PANELS_KEY = 'iracing_filter_panels_v1';
-
-const DURATION_OPTIONS = [
-    { min: 30, label: '30 мин' },
-    { min: 60, label: '1 ч' },
-    { min: 90, label: '1.5 ч' },
-    { min: 120, label: '2 ч' },
-    { min: 180, label: '3 ч' }
-];
+const STATS_OPEN_KEY = 'iracing_stats_open_v1';
 
 const MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -98,7 +91,7 @@ export {
     TRACK_KNOWLEDGE_KEY,
     UI_STATE_KEY,
     FILTER_PANELS_KEY,
-    DURATION_OPTIONS,
+    STATS_OPEN_KEY,
     MONTH_NOM,
     MONTH_SHORT,
     MONTH_GEN,

@@ -22,7 +22,9 @@ export const store = {
     licenses: { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' },
     scheduleRefreshing: false,
     // Свёрнутость блоков фильтров (true — развёрнут). Сохраняется в localStorage.
-    filterPanels: { recommend: false, garage: false, series: false, car: false, track: false }
+    filterPanels: { recommend: false, garage: false, series: false, car: false, track: false },
+    // Развёрнут ли блок статистики в основной области. Сохраняется в localStorage.
+    statsOpen: false
 };
 
 // Состояние UI (выбранные серия/машина/трасса, фильтры и т.п.)
@@ -43,6 +45,5 @@ export const state = {
     recDate: null,
     recHidePast: true,
     recExpanded: null,
-    time: "",
-    duration: 60
+    time: ""
 };

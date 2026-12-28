@@ -21,16 +21,16 @@
 .rec-week-tag.past { background: rgba(255, 255, 255, 0.04); color: var(--text-muted); }
 .rec-week-count { margin-left: auto; font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 .rec-week-list {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 0.5rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 0.5rem;
     align-items: start;
 }
 .rec-row-wrap { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
 .rec-row {
-    display: flex; align-items: center; gap: 0.6rem;
+    display: flex; align-items: center; gap: 0.65rem;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--lic-soft, var(--border));
     border-left: 4px solid var(--lic-color, var(--border));
-    border-radius: 10px; padding: 0.45rem 0.5rem 0.45rem 0.55rem; cursor: pointer;
+    border-radius: 10px; padding: 0.5rem 0.55rem 0.5rem 0.6rem; cursor: pointer;
     transition: all 0.16s ease; text-align: left; outline: none;
 }
 .rec-row:hover {
@@ -75,8 +75,13 @@
     font-size: 0.64rem; color: var(--cyan); font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.4px;
 }
-.rec-detail-track-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.88rem; line-height: 1.28; }
-.rec-detail-track-name .ico { width: 15px; height: 15px; color: var(--text-muted); }
+.rec-detail-series {
+    display: flex; align-items: flex-start; gap: 0.35rem;
+    font-weight: 700; font-size: 0.92rem; line-height: 1.28;
+}
+.rec-detail-series .ico { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; margin-top: 0.12rem; }
+.rec-detail-track-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.8rem; line-height: 1.28; color: var(--text-main); }
+.rec-detail-track-name .ico { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
 .rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.62rem; }
 .rec-detail-line { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
@@ -113,29 +118,51 @@
 .rec-detail-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
 .rec-choose-btn { padding: 0.42rem 0.75rem; font-size: 0.76rem; }
 .rec-detail-actions .btn-mini { padding: 0.42rem 0.7rem; font-size: 0.74rem; }
-.rec-row-img {
-    width: 78px; height: 46px; border-radius: 6px; object-fit: cover;
-    flex-shrink: 0; background: #1c1c1f; display: block;
+.rec-row-media { display: flex; align-items: stretch; gap: 0.45rem; flex-shrink: 0; min-width: 0; }
+/* Пара мини-карточек «серия + трасса»: фото 16:9, название под ним и метка статуса трассы */
+.rec-media-card {
+    position: relative; width: 118px; flex-shrink: 0;
+    display: flex; flex-direction: column;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: #141416; transition: border-color 0.16s ease;
 }
-.rec-row-main { flex: 1; min-width: 0; }
-.rec-row-title {
-    font-weight: 600; font-size: 0.8rem; line-height: 1.28;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+.rec-media-series { border-color: rgba(255, 255, 255, 0.1); }
+.rec-media-track { border-color: rgba(245, 158, 11, 0.4); }
+.rec-media-track.owned { border-color: rgba(34, 197, 94, 0.5); }
+.rec-row:hover .rec-media-card { border-color: var(--lic-color, var(--accent)); }
+.rec-row-img, .rec-row-track-img {
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #1c1c1f;
 }
-.rec-row-track {
-    font-size: 0.71rem; color: var(--text-main); margin-top: 0.18rem;
+.rec-media-track:not(.owned) .rec-row-track-img { filter: saturate(0.65) brightness(0.85); }
+.rec-media-cap {
+    font-size: 0.62rem; font-weight: 600; line-height: 1.25; color: var(--text-main);
+    padding: 0.2rem 0.38rem 0.24rem;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.rec-row-track .ico, .rec-row-sub .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 1px; }
-.rec-row-sub {
-    font-size: 0.67rem; color: var(--text-muted); margin-top: 0.12rem;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.rec-media-series .rec-media-cap { color: #d4d4d8; }
+.rec-media-mark {
+    position: absolute; top: 4px; right: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 17px; border-radius: 50%; color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
-.rec-row-badges {
-    display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;
-    flex-shrink: 0; max-width: 118px;
+.rec-media-mark .ico { width: 10px; height: 10px; }
+.rec-media-mark.ok { background: #16a34a; }
+.rec-media-mark.locked { background: #d97706; }
+/* Правая часть строки: характеристики списком и кнопка «Подробнее» */
+.rec-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.32rem; }
+.rec-info-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.65rem; }
+.rec-fact {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-size: 0.67rem; font-weight: 600; line-height: 1.3; white-space: nowrap;
+    color: var(--text-muted);
 }
-.rec-row-badges .card-badge { margin-bottom: 0; font-size: 0.58rem; padding: 0.15rem 0.4rem; white-space: nowrap; }
+.rec-fact .ico { width: 13px; height: 13px; flex-shrink: 0; }
+.rec-fact.ok { color: #4ade80; }
+.rec-fact.warn { color: #fbbf24; }
+.rec-fact.free { color: #22d3ee; }
+.rec-fact.muted { color: var(--text-muted); font-weight: 500; }
 .rec-summary { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .rec-stat {
     background: linear-gradient(145deg, rgba(6, 182, 212, 0.08), rgba(255, 255, 255, 0.02));

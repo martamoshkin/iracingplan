@@ -14,8 +14,9 @@ import {
 import { getCurrentSeries, getCurrentCar, getCurrentTrack, getSeriesImage } from '../domain/schedule.js';
 import { refreshTimeslots } from './timeslots.js';
 
-export function refreshSelectors() {
+export function refreshSelectors(opts) {
     if (!store.scheduleData) return;
+    const autoPick = !(opts && opts.autoPick === false);
 
     const cat = state.category;
     const series = getCurrentSeries();
@@ -76,7 +77,7 @@ export function refreshSelectors() {
         dateInput.value = track.date;
     }
     if (series && dateInput.value) {
-        refreshTimeslots({ autoPick: true });
+        refreshTimeslots({ autoPick });
     }
 }
 

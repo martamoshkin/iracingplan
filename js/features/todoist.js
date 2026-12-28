@@ -3,7 +3,7 @@
 import { store } from '../core/store.js';
 import { icon } from '../core/icons.js';
 import {
-    esc, getNoun, formatDuration, parseIsoLocal, isIsoDate, isTimeHHMM, formatWeekRange
+    esc, getNoun, parseIsoLocal, isIsoDate, isTimeHHMM, formatWeekRange
 } from '../core/utils.js';
 import { recWeekForDate } from '../domain/recommendations.js';
 
@@ -312,7 +312,6 @@ function buildTaskPayload(session, projectId, sectionId) {
     if (session.category) lines.push(`Категория: ${session.category}`);
     const week = sessionWeek(session);
     if (week != null) lines.push(`Неделя сезона: ${week}`);
-    lines.push(`Длительность: ${formatDuration(Number(session.duration) || 60)}`);
     lines.push(`Цель: ${session.goal || 'Свободная практика'}`);
     if (session.completed) lines.push('Статус в планере: выполнено');
 

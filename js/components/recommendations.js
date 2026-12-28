@@ -10,8 +10,8 @@ import { modalSubtitle } from '../core/dom.js';
 import {
     getTrackBase,
     knowledgeControlHtml,
-    licenseBadgeHtml,
     licenseCompactText,
+    licenseColor,
     licenseMarkStyle,
     licenseRequiredText
 } from '../domain/garage.js';
@@ -60,6 +60,7 @@ export function renderRecommendationDetails(rec, i) {
                 ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
                 <div class="rec-detail-track-info">
                     <div class="rec-detail-kicker">Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
+                    <div class="rec-detail-series">${icon('trophy')} ${esc(s.series)}</div>
                     <div class="rec-detail-track-name">${icon('flag')} ${esc(rec.track)}</div>
                     <div class="rec-detail-badges">
                         <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>
@@ -176,37 +177,56 @@ export function renderRecommendationsTab() {
         items.forEach(({ rec, i }) => {
             const { category, s, a, trackOwned } = rec;
             const img = getSeriesImage(s) || PLACEHOLDER_CAR;
+            const trackImg = rec.trackImage || store.trackImageMap.get(rec.base) || PLACEHOLDER_TRACK;
             const isCurrent = category === state.category &&
                 (store.scheduleData.categories[category] || [])[state.seriesIndex] === s &&
                 state.trackIndex === rec.trackIndex;
-            const meta = CATEGORY_META[category] || { icon: 'flag', label: category };
-            const carNames = s.cars.slice(0, 2).map(c => c.name).join(', ') + (s.cars.length > 2 ? ` +${s.cars.length - 2}` : '');
+            const meta = CATEGORY_META[category] || { icon: 'flag', color: '#71717a', label: category };
             const trackLabel = `${rec.track}${rec.date ? ' • ' + formatDate(rec.date) : ''}`;
-            const carsLabel = carNames + (a.full ? '' : ` • недель: ${a.ownedWeeks}/${a.total}`);
-            const badges = [
-                licenseBadgeHtml(a.license),
-                a.carOwned
-                    ? `<span class="card-badge badge-owned">${icon('car')} Машина ${icon('check')}</span>`
-                    : `<span class="card-badge badge-warn">${icon('car')} Нужна машина</span>`,
-                trackOwned
-                    ? `<span class="card-badge badge-owned">${icon('flag')} Трасса ${icon('check')}</span>`
-                    : `<span class="card-badge badge-warn">${icon('flag')} Нужна трасса</span>`,
-                a.full ? `<span class="card-badge badge-free">Весь сезон ${icon('check')}</span>` : ''
+            const lic = a.license || {};
+            let licenseFact = '';
+            if (lic.discipline) {
+                if (!lic.ok) {
+                    licenseFact = `<span class="rec-fact warn">${icon('lock')} Нужна ${esc(licenseRequiredText(lic.required))}</span>`;
+                } else if (lic.required !== 'Rookie') {
+                    licenseFact = `<span class="rec-fact" style="color:${licenseColor(lic.required)}">${icon('id-card')} ${esc(licenseRequiredText(lic.required))}</span>`;
+                }
+            }
+            const factsTop = [
+                `<span class="rec-fact" style="color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>`,
+                licenseFact
             ].filter(Boolean).join('');
+            const factsBottom = [
+                a.carOwned
+                    ? `<span class="rec-fact ok">${icon('car')} Машина в гараже</span>`
+                    : `<span class="rec-fact warn">${icon('car')} Нужна машина</span>`,
+                a.full
+                    ? `<span class="rec-fact free">${icon('circle-check')} Весь сезон</span>`
+                    : `<span class="rec-fact muted">${icon('calendar')} Недель: ${a.ownedWeeks}/${a.total}</span>`
+            ].join('');
             const key = recKey(rec);
             const expanded = state.recExpanded === key;
+            const trackCardTip = `Трасса: ${trackLabel}${trackOwned ? ' • в гараже' : ' • не куплена'}`;
             html += `
                 <div class="rec-row-wrap" style="${licenseMarkStyle(rec.reqLicense)}">
                     <div class="rec-row${isCurrent ? ' selected' : ''}" role="button" tabindex="0" aria-expanded="${expanded}"
                          onclick="toggleRecDetails(${i})"
                          onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRecDetails(${i});}">
-                        ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
-                        <div class="rec-row-main">
-                            <div class="rec-row-title" title="${esc(s.series)}">${esc(s.series)}</div>
-                            <div class="rec-row-track" title="${esc(trackLabel)}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)} • ${icon('flag')} ${esc(trackLabel)}</div>
-                            <div class="rec-row-sub" title="${esc(carsLabel)}">${icon('car')} ${esc(carsLabel)}</div>
+                        <div class="rec-row-media">
+                            <div class="rec-media-card rec-media-series" title="Серия: ${esc(s.series)}">
+                                ${imgTag(img, PLACEHOLDER_CAR, 'rec-row-img')}
+                                <div class="rec-media-cap">${esc(s.series)}</div>
+                            </div>
+                            <div class="rec-media-card rec-media-track${trackOwned ? ' owned' : ''}" title="${esc(trackCardTip)}">
+                                ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-row-track-img')}
+                                <div class="rec-media-cap">${esc(rec.track)}</div>
+                                <span class="rec-media-mark ${trackOwned ? 'ok' : 'locked'}" title="${trackOwned ? 'Трасса в гараже' : 'Трасса не куплена'}">${icon(trackOwned ? 'check' : 'lock')}</span>
+                            </div>
                         </div>
-                        <div class="rec-row-badges">${badges}</div>
+                        <div class="rec-row-info">
+                            <div class="rec-info-line">${factsTop}</div>
+                            <div class="rec-info-line">${factsBottom}</div>
+                        </div>
                         <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ' + icon('chevron-up') : 'Подробнее ' + icon('chevron-down')}</button>
                     </div>
                     ${expanded ? renderRecommendationDetails(rec, i) : ''}

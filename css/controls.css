@@ -1,4 +1,4 @@
-/* Таймслоты, длительность и знание трасс */
+/* Таймслоты и знание трасс */
 /* TIMESLOTS & DURATION */
 .label-hint { font-size: 0.68rem; color: var(--text-muted); font-weight: 400; margin-left: 0.25rem; }
 .slot-chips {
@@ -21,15 +21,6 @@
 .slot-rule { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.4rem; line-height: 1.4; }
 .time-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.45rem; }
 .time-row input[type="time"] { flex: 1; padding: 0.4rem 0.55rem; font-size: 0.82rem; }
-.dur-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.dur-chip {
-    font-family: inherit; font-size: 0.72rem; font-weight: 600;
-    padding: 0.28rem 0.55rem; border-radius: 7px; cursor: pointer;
-    border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); color: var(--text-muted);
-    transition: all 0.15s ease;
-}
-.dur-chip:hover { border-color: var(--accent); color: var(--text-main); }
-.dur-chip.active { background: rgba(239, 68, 68, 0.16); border-color: var(--accent); color: #fca5a5; }
 
 /* TRACK KNOWLEDGE */
 .know-control { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }

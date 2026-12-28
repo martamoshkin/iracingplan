@@ -1,4 +1,4 @@
-// Общие чистые помощники: экранирование, даты, склонения, длительность.
+// Общие чистые помощники: экранирование, даты, склонения.
 import { MONTH_SHORT, MONTH_GEN, WEEKDAY_SHORT, WEEKDAY_FULL } from './config.js';
 
 export function esc(s) {
@@ -88,14 +88,6 @@ export function formatRecDate(iso, compact) {
         : `${d.getDate()} ${MONTH_GEN[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_FULL[d.getDay()]}`;
 }
 
-export function addMinutes(hhmm, minutes) {
-    const parts = String(hhmm || '').split(':').map(Number);
-    const h = parts[0], m = parts[1];
-    if (isNaN(h) || isNaN(m)) return '';
-    const total = ((h * 60 + m + Number(minutes || 60)) % 1440 + 1440) % 1440;
-    return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
-}
-
 export function getSessionDateParts(iso) {
     const d = parseIsoLocal(iso);
     if (isNaN(d.getTime())) return { day: '?', mon: '—', wd: '' };
@@ -108,12 +100,4 @@ export function localUtcOffsetLabel(date) {
     const a = Math.abs(off);
     const hh = Math.floor(a / 60), mm = a % 60;
     return `UTC${sign}${hh}${mm ? ':' + pad2(mm) : ''}`;
-}
-
-export function formatDuration(minutes) {
-    const m = Number(minutes) || 60;
-    if (m < 60) return `${m} мин`;
-    const h = m / 60;
-    const str = Number.isInteger(h) ? String(h) : String(Math.round(h * 10) / 10).replace('.', ',');
-    return `${str} ${getNoun(Math.round(h * 10) / 10, 'час', 'часа', 'часов')}`;
 }

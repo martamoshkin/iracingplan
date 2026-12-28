@@ -92,11 +92,6 @@
             </div>
 
             <div class="form-group">
-                <label>Длительность сессии</label>
-                <div class="dur-chips" id="durChips"></div>
-            </div>
-
-            <div class="form-group">
                 <label>Цель тренировки</label>
                 <textarea id="goalInput" placeholder="Например: отработать квалификационный темп..."></textarea>
             </div>
@@ -124,28 +119,55 @@
             </div>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">Запланировано сессий</div>
-                <div class="stat-value" id="statSessions">0</div>
-                <div class="stat-sub">в текущем сезоне</div>
+        <section class="stats-panel" id="statsPanel">
+            <div class="stats-bar">
+                <button type="button" class="stats-toggle" id="statsToggle" onclick="toggleStatsPanel()" aria-expanded="false" aria-controls="statsBody">
+                    <svg class="ico" aria-hidden="true"><use href="#i-chart-column"></use></svg>
+                    <span>Статистика</span>
+                    <svg class="ico stats-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </button>
+                <div class="stats-brief" id="statsBrief"></div>
             </div>
-            <div class="stat-card cyan">
-                <div class="stat-label">Уникальных трасс</div>
-                <div class="stat-value" id="statTracks">0</div>
-                <div class="stat-sub">для подготовки</div>
+            <div class="stats-body" id="statsBody" hidden>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Сессии в плане</div>
+                        <div class="stat-value" id="statSessions">0</div>
+                        <div class="stat-sub" id="statSessionsSub">выполнено 0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-label">Прогресс плана</div>
+                        <div class="stat-value" id="statProgress">0%</div>
+                        <div class="stat-sub">выполнено</div>
+                    </div>
+                    <div class="stat-card cyan">
+                        <div class="stat-label">Уникальных трасс в плане</div>
+                        <div class="stat-value" id="statTracks">0</div>
+                        <div class="stat-sub">для подготовки</div>
+                    </div>
+                    <div class="stat-card cyan">
+                        <div class="stat-label">Трассы в гараже</div>
+                        <div class="stat-value" id="statOwnedTracks">0</div>
+                        <div class="stat-sub" id="statOwnedTracksSub">гараж пуст</div>
+                    </div>
+                    <div class="stat-card purple" id="statLearnedCard">
+                        <div class="stat-label">Изучено трасс</div>
+                        <div class="stat-value" id="statLearned">0 / 0</div>
+                        <div class="stat-sub" id="statLearnedSub">трасс в гараже пока нет</div>
+                    </div>
+                    <div class="stat-card amber">
+                        <div class="stat-label">Машины в гараже</div>
+                        <div class="stat-value" id="statOwnedCars">0</div>
+                        <div class="stat-sub" id="statOwnedCarsSub">гараж пуст</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-label">Доступно серий</div>
+                        <div class="stat-value" id="statAvailable">0</div>
+                        <div class="stat-sub" id="statAvailableSub">0 сезонов полностью</div>
+                    </div>
+                </div>
             </div>
-            <div class="stat-card purple">
-                <div class="stat-label">Доступно серий</div>
-                <div class="stat-value" id="statAvailable">0</div>
-                <div class="stat-sub" id="statAvailableSub">0 сезонов полностью</div>
-            </div>
-            <div class="stat-card success">
-                <div class="stat-label">Прогресс плана</div>
-                <div class="stat-value" id="statProgress">0%</div>
-                <div class="stat-sub">выполнено</div>
-            </div>
-        </div>
+        </section>
 
         <section class="calendar-card">
             <div class="calendar-top">
@@ -159,6 +181,7 @@
                     <button class="cal-nav-btn" onclick="calShiftMonth(1)" title="Следующий месяц"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
                 </div>
             </div>
+            <div class="calendar-avail" id="calAvailInfo" hidden></div>
             <div class="cal-weekdays">
                 <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="we">Сб</div><div class="we">Вс</div>
             </div>

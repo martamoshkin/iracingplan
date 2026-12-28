@@ -1,6 +1,5 @@
-// Длительность сессии, таймслоты серии и ручной ввод времени.
+// Таймслоты серии и ручной ввод времени старта.
 import { state } from '../core/store.js';
-import { DURATION_OPTIONS } from '../core/config.js';
 import { esc, parseIsoLocal, todayIso, localUtcOffsetLabel } from '../core/utils.js';
 import { dateInput, timeInput } from '../core/dom.js';
 import {
@@ -10,20 +9,6 @@ import {
     describeTimeslots
 } from '../domain/schedule.js';
 import { saveUiState } from '../services/storage.js';
-
-export function renderDurationChips() {
-    const el = document.getElementById('durChips');
-    if (!el) return;
-    el.innerHTML = DURATION_OPTIONS.map(d =>
-        `<button class="dur-chip${Number(state.duration) === d.min ? ' active' : ''}" onclick="selectDuration(${d.min})">${d.label}</button>`
-    ).join('');
-}
-
-export function selectDuration(min) {
-    state.duration = Number(min) || 60;
-    renderDurationChips();
-    saveUiState();
-}
 
 export function refreshTimeslots(opts) {
     const autoPick = !!(opts && opts.autoPick);

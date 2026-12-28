@@ -1,7 +1,7 @@
 // Список карточек запланированных сессий.
 import { store } from '../core/store.js';
 import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
-import { esc, imgTag, getNoun, formatDate, addMinutes, getSessionDateParts, formatDuration } from '../core/utils.js';
+import { esc, imgTag, getNoun, formatDate, getSessionDateParts } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml } from '../domain/garage.js';
@@ -45,10 +45,8 @@ export function renderSessions() {
         const dp = getSessionDateParts(session.date);
         const visuals = getSessionVisuals(session);
         const base = visuals.base;
-        const dur = Number(session.duration) || 60;
-        const endTime = session.time ? addMinutes(session.time, dur) : '';
         const timeChip = session.time
-            ? `<span class="sess-chip time">${icon('clock')} ${esc(session.time)}${endTime ? '–' + esc(endTime) : ''}</span>`
+            ? `<span class="sess-chip time">${icon('clock')} ${esc(session.time)}</span>`
             : `<span class="sess-chip time">${icon('clock')} Время не указано</span>`;
         const doneChip = session.completed ? `<span class="sess-chip done">${icon('check')} Выполнено</span>` : '';
         const knowChip = knowledgeChipHtml(base);
@@ -77,7 +75,6 @@ export function renderSessions() {
                 <div class="session-meta">
                     <span class="sess-chip">${icon(meta.icon || 'flag')} ${esc(session.category || '—')}</span>
                     ${timeChip}
-                    <span class="sess-chip">${icon('timer')} ${esc(formatDuration(dur))}</span>
                     ${knowChip}
                     ${doneChip}
                 </div>

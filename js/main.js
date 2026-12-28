@@ -2,13 +2,14 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
-import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack } from './components/sidebar.js';
-import { refreshTimeslots, selectTimeSlot, onTimeInputChange } from './components/timeslots.js';
-import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange } from './components/calendar.js';
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact } from './components/sidebar.js';
+import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
+import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
+import './components/datePicker.js';
 import { renderSessions } from './components/sessions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
@@ -30,7 +31,6 @@ import {
 import { setLicense } from './features/licenses.js';
 import { exportPlanJson, triggerImportPlan, importPlanJson } from './features/backup.js';
 import { exportIcs, exportSessionIcs } from './features/ics.js';
-import { refreshScheduleData } from './features/scheduleRefresh.js';
 import { openTodoistExport, closeTodoistModal, isTodoistOpen } from './features/todoist.js';
 import { esc } from './core/utils.js';
 
@@ -40,6 +40,10 @@ async function init() {
     loadUserData();
     loadFilterPanels();
     loadStatsOpen();
+    loadTimeOpen();
+    loadCalendarOpen();
+    loadCalendarView();
+    loadSidebarCompact();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
 
@@ -71,6 +75,7 @@ async function init() {
             state.trackIndex = ti;
         }
         if (saved && typeof saved.time === 'string') state.time = saved.time;
+        if (saved && typeof saved.lastTime === 'string') state.lastTime = saved.lastTime;
         if (saved && saved.date) dateInput.value = saved.date;
         if (!dateInput.value) {
             const tr = getCurrentTrack();
@@ -96,6 +101,8 @@ async function init() {
     refreshGarageButton();
     refreshLicenseSummary();
     refreshTimeslots({ autoPick: !(saved && saved.time) });
+    applySidebarCompact();
+    applyCalendarOpen();
     renderCalendar();
     renderSessions();
     updateStats();
@@ -111,13 +118,14 @@ Object.assign(window, {
     resetGarageFilters,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
+    toggleSidebarCompact,
     // sessions & calendar
     addSession, removeSession, toggleCompleted,
-    calSelectDay, calAddOnDay, calShiftMonth, calGoToday, calGoToTrackWeek,
+    calSelectDay, calAddOnDay, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats
     toggleStatsPanel,
     // timeslots
-    selectTimeSlot, onTimeInputChange,
+    selectTimeSlot, onTimeInputChange, toggleTimeBlock,
     // ownership & knowledge
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
@@ -127,7 +135,6 @@ Object.assign(window, {
     // backup & export
     exportPlanJson, triggerImportPlan, importPlanJson,
     exportIcs, exportSessionIcs,
-    refreshScheduleData,
     // todoist
     openTodoistExport, closeTodoistModal,
     // utils used in inline handlers

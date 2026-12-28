@@ -23,25 +23,28 @@
 .time-row input[type="time"] { flex: 1; padding: 0.4rem 0.55rem; font-size: 0.82rem; }
 
 /* TRACK KNOWLEDGE */
-.know-control { margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
-.know-head { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.32rem; }
-.know-title { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; }
-.know-current { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+/* Знание трассы: отдельная строка на всю ширину карточки — шкала + текущий уровень */
+.know-control {
+    flex: 1 1 100%; /* переносим под кнопку «Купить» в .card-toggles */
+    margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem; min-width: 0;
+}
+.know-current { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; padding: 0.1rem 0.45rem; border-radius: 99px; background: rgba(255, 255, 255, 0.05); flex-shrink: 0; max-width: 48%; overflow: hidden; }
+.know-current { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; padding: 0.1rem 0.45rem; border-radius: 99px; background: rgba(255, 255, 255, 0.05); }
 .know-current .ico { width: 12px; height: 12px; }
 .know-current.k1 { color: #a3e635; }
 .know-current.k2 { color: #facc15; }
 .know-current.k3 { color: #4ade80; }
 .know-current.k4 { color: #d8b4fe; }
-.know-scale { display: flex; gap: 3px; }
+.know-scale { display: flex; gap: 4px; flex: 1; min-width: 0; }
 .know-step {
-    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
-    font-family: inherit; cursor: pointer; padding: 0.24rem 0.08rem;
-    border-radius: 6px; border: 1px solid var(--border);
+    flex: 1; height: 28px; min-width: 0; display: flex; align-items: center; justify-content: center;
+    font-family: inherit; cursor: pointer; padding: 0;
+    border-radius: 7px; border: 1px solid var(--border);
     background: rgba(0, 0, 0, 0.3); color: var(--text-muted); transition: all 0.15s ease;
 }
-.know-step .ks-ico { display: inline-flex; align-items: center; justify-content: center; height: 1.15em; opacity: 0.62; line-height: 1; }
-.know-step .ks-ico .ico { width: 14px; height: 14px; }
-.know-step .ks-lbl { font-size: 0.54rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.know-step .ks-ico { display: inline-flex; align-items: center; justify-content: center; opacity: 0.55; line-height: 1; }
+.know-step .ks-ico .ico { width: 15px; height: 15px; }
 .know-step:hover { border-color: var(--accent); color: var(--text-main); }
 .know-step.on .ks-ico { opacity: 1; }
 .know-step.on.k1 { background: rgba(132, 204, 22, 0.14); border-color: rgba(132, 204, 22, 0.45); color: #a3e635; }

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://opencode.ai",
+  "providers": {
+    "lmstudio": {
+      "models": {
+        "google/gemma-4-26b-a4b-qat": {
+          "limit": {
+            "context": 24000,
+            "output": 4096
+          }
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "background": false,
+    "buffer": "25%",
+    "keep": {
+      "tokens": 6000
+    }
+  },
+  "tool_output": {
+    "max_lines": 400,
+    "max_bytes": 16384
+  },
+  "agent": {
+    "plan": {
+      "permission": {
+        "edit": "deny",
+        "bash": "ask"
+      }
+    }
+  },
+  "mcp": {
+    "openaiDeveloperDocs": {
+      "type": "remote",
+      "url": "https://openai.com",
+      "oauth": false,
+      "enabled": false
+    },
+    "codebase-memory": {
+      "type": "local",
+      "command": ["codebase-memory-mcp"],
+      "enabled": true,
+      "environment": {
+        "CBM_LOG_LEVEL": "warn",
+        "CBM_MEM_BUDGET_MB": "512",
+        "CBM_WORKERS": "2"
+      },
+      "timeout": 60000
+    },
+    "yandex_cloud_docs": {
+      "type": "remote",
+      "url": "https://yandex.net",
+      "oauth": false,
+      "enabled": false
+    },
+    "shadcn": {
+      "type": "local",
+      "command": ["pnpm", "dlx", "shadcn@4.24.1", "mcp"],
+      "enabled": false
+    }
+  }
+}

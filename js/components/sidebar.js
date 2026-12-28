@@ -1,9 +1,10 @@
 // Боковая панель: подписи выбранных категории/серии/машины/трассы, итоги гаража и лицензий.
 import { store, state } from '../core/store.js';
-import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, LICENSE_COLORS, LICENSE_SHORT, LICENSE_DISCIPLINES } from '../core/config.js';
 import { esc, formatDate, imgTag, getNoun } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
+import { saveSidebarCompact } from '../services/storage.js';
 import {
     getTrackBase,
     learnedTracks,
@@ -93,18 +94,36 @@ export function syncDateToTrack() {
     state.time = '';
 }
 
-export function refreshGarageButton() {
-    const el = document.getElementById('garageCounts');
-    if (!el) return;
-    const cars = store.ownedCars.size;
-    const tracks = store.ownedTracks.size;
-    el.textContent = `${cars} ${getNoun(cars, 'авто', 'авто', 'авто')} • ${tracks} ${getNoun(tracks, 'трасса', 'трассы', 'трасс')}`;
+export function refreshGarageButton() {    const carsEl = document.getElementById('garageCars');
+    const tracksEl = document.getElementById('garageTracks');
+    if (!carsEl || !tracksEl) return;
+    carsEl.textContent = store.ownedCars.size;
+    tracksEl.textContent = store.ownedTracks.size;
 }
 
 export function refreshLicenseSummary() {
     const el = document.getElementById('licenseSummary');
     if (!el) return;
     const s = store.licenses;
-    el.innerHTML = `${icon('id-card')} ${esc(licenseCompactText())}`;
+    const short = { sports_car: 'SC', formula_car: 'F', oval: 'O', dirt_oval: 'DO', dirt_road: 'DR' };
+    el.innerHTML = LICENSE_DISCIPLINES.map(d =>
+        `<span class="gw-lic" style="--lic:${LICENSE_COLORS[s[d.id]]}" title="${esc(d.name)}: ${esc(licenseRequiredText(s[d.id]))}">${short[d.id]} ${LICENSE_SHORT[s[d.id]]}</span>`
+    ).join('');
     el.title = `Лицензии (открыть: Мой гараж → Лицензии) — Sports Car: ${licenseRequiredText(s.sports_car)} · Формула: ${licenseRequiredText(s.formula_car)} · Овал: ${licenseRequiredText(s.oval)} · Грязь (овал): ${licenseRequiredText(s.dirt_oval)} · Грязь (трасса): ${licenseRequiredText(s.dirt_road)}`;
+}
+
+// Компактный режим сайдбара («в полоску»): только иконки.
+export function applySidebarCompact() {
+    document.body.classList.toggle('sb-compact', !!store.sidebarCompact);
+    const btn = document.getElementById('sbToggle');
+    if (btn) {
+        btn.setAttribute('aria-expanded', store.sidebarCompact ? 'false' : 'true');
+        btn.title = store.sidebarCompact ? 'Развернуть панель' : 'Компактный режим';
+    }
+}
+
+export function toggleSidebarCompact() {
+    store.sidebarCompact = !store.sidebarCompact;
+    applySidebarCompact();
+    saveSidebarCompact();
 }

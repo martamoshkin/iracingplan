@@ -1,0 +1,242 @@
+/* Кастомный календарь выбора даты в сайдбаре (вместо системного пикера) */
+
+/* Само поле: прячем системную иконку пикера, добавляем свою */
+.date-wrap { position: relative; }
+
+#dateInput {
+    cursor: pointer;
+    color-scheme: dark;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding-right: 2.4rem;
+}
+
+#dateInput::-webkit-calendar-picker-indicator { display: none; }
+#dateInput::-webkit-inner-spin-button { display: none; }
+
+.date-wrap::after {
+    content: '';
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background: var(--text-muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.date-wrap.open::after {
+    background: var(--accent);
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* Выпадающий календарь */
+.date-picker {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: #131316;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 68, 68, 0.06);
+    padding: 0.7rem 0.75rem 0.55rem;
+    animation: dp-in 0.16s ease;
+}
+
+@keyframes dp-in {
+    from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.date-picker.fixed {
+    position: fixed;
+    left: auto; right: auto; top: auto;
+    width: 290px;
+}
+
+/* Шапка: месяц и навигация */
+.dp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+}
+
+.dp-month {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-main);
+}
+
+.dp-nav { display: inline-flex; align-items: center; gap: 0.15rem; }
+
+.dp-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.dp-nav-btn .ico { width: 14px; height: 14px; }
+
+.dp-nav-btn:hover {
+    border-color: var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+}
+
+.dp-nav-btn.dp-now:hover { color: var(--accent); border-color: rgba(239, 68, 68, 0.35); }
+
+/* Дни недели */
+.dp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 3px;
+}
+
+.dp-weekdays span {
+    text-align: center;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.25rem 0;
+}
+
+/* Сетка дней */
+.dp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.dp-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.dp-day:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border);
+}
+
+.dp-day.other { color: rgba(161, 161, 170, 0.4); }
+
+.dp-day.weekend:not(.selected) { color: #fca5a5; }
+.dp-day.other.weekend:not(.selected) { color: rgba(252, 165, 165, 0.35); }
+
+/* Сегодня — тонкое акцентное кольцо */
+.dp-day.today {
+    border-color: rgba(239, 68, 68, 0.45);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Выбранный день — залит акцентом */
+.dp-day.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.dp-day.selected:hover { background: #dc2626; }
+
+/* День недели этапа, доступный для добавления */
+.dp-day.can-add:not(.selected) { border-color: rgba(34, 197, 94, 0.35); }
+.dp-day.can-add:not(.selected):hover { border-color: rgba(34, 197, 94, 0.7); }
+
+/* Точка-маркер: на дне есть заезд */
+.dp-day.has-session::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.dp-day.selected.has-session::after,
+.dp-day.today.has-session::after { background: currentColor; }
+
+/* Подвал: легенда и кнопка «Сегодня» */
+.dp-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.55rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.dp-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+}
+
+.dp-legend .dp-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.dp-legend-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.dp-legend-btn:hover {
+    color: var(--accent);
+    background: rgba(239, 68, 68, 0.08);
+}

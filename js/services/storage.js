@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -101,7 +101,8 @@ export function getUiStateSnapshot() {
         car: car ? car.name : null,
         trackWeek: track ? track.week : null,
         date: dateInput.value || null,
-        time: state.time || ''
+        time: state.time || '',
+        lastTime: state.lastTime || ''
     };
 }
 
@@ -143,6 +144,69 @@ export function loadStatsOpen() {
 export function saveStatsOpen() {
     try {
         localStorage.setItem(STATS_OPEN_KEY, JSON.stringify(!!store.statsOpen));
+    } catch (e) { /* ignore */ }
+}
+
+// Развёрнутость блока «Время старта» в сайдбаре.
+export function loadTimeOpen() {
+    try {
+        const raw = localStorage.getItem(TIME_OPEN_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.timeOpen = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveTimeOpen() {
+    try {
+        localStorage.setItem(TIME_OPEN_KEY, JSON.stringify(!!store.timeOpen));
+    } catch (e) { /* ignore */ }
+}
+
+// Календарь плана: свёрнутость и режим представления.
+export function loadCalendarOpen() {
+    try {
+        const raw = localStorage.getItem(CAL_OPEN_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.calendarOpen = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveCalendarOpen() {
+    try {
+        localStorage.setItem(CAL_OPEN_KEY, JSON.stringify(!!store.calendarOpen));
+    } catch (e) { /* ignore */ }
+}
+
+export function loadCalendarView() {
+    try {
+        const raw = localStorage.getItem(CAL_VIEW_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (parsed === 'month' || parsed === 'week') store.calendarView = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveCalendarView() {
+    try {
+        localStorage.setItem(CAL_VIEW_KEY, JSON.stringify(store.calendarView));
+    } catch (e) { /* ignore */ }
+}
+
+// Компактный режим левого сайдбара («в полоску»).
+export function loadSidebarCompact() {
+    try {
+        const raw = localStorage.getItem(SB_COMPACT_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.sidebarCompact = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function saveSidebarCompact() {
+    try {
+        localStorage.setItem(SB_COMPACT_KEY, JSON.stringify(!!store.sidebarCompact));
     } catch (e) { /* ignore */ }
 }
 

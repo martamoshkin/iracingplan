@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/controls.css">
     <link rel="stylesheet" href="css/calendar.css">
+    <link rel="stylesheet" href="css/date-picker.css">
     <link rel="stylesheet" href="css/recommendations.css">
     <link rel="stylesheet" href="css/toast.css">
     <link rel="stylesheet" href="css/responsive.css">
@@ -25,17 +26,12 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></div>
-            iRacing<span>Planner</span>
-        </div>
-
-        <div class="side-buttons">
-            <button class="btn-ghost garage-btn" onclick="openPicker('garage')">
-                <span><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg> Мой гараж</span>
-                <span class="ghost-sub" id="garageCounts">0 авто • 0 трасс</span>
-                <span class="ghost-sub license-summary-line" id="licenseSummary">—</span>
-            </button>
+        <div class="sidebar-top">
+            <div class="logo">
+                <div class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></div>
+                <span class="logo-text">iRacing<b>Planner</b></span>
+            </div>
+            <button type="button" class="sb-toggle" id="sbToggle" onclick="toggleSidebarCompact()" title="Компактный режим" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
         </div>
 
         <div>
@@ -79,19 +75,30 @@
 
             <div class="form-group">
                 <label>Дата</label>
-                <input type="date" id="dateInput">
-            </div>
-
-            <div class="form-group">
-                <label>Время старта <span class="label-hint" id="timeHint"></span></label>
-                <div class="slot-chips" id="slotChips"></div>
-                <div class="time-row">
-                    <input type="time" id="timeInput" onchange="onTimeInputChange(this.value)" title="Своё время старта (местное)">
+                <div class="date-wrap" id="dateWrap">
+                    <input type="date" id="dateInput">
+                    <div class="date-picker" id="datePicker" hidden></div>
                 </div>
-                <div class="slot-rule" id="slotRule"></div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group time-group">
+                <button type="button" class="time-toggle" id="timeToggle" onclick="toggleTimeBlock()" aria-expanded="false" aria-controls="timeBody" title="Таймслоты серии и своё время старта">
+                    <span class="tt-label"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg> Время старта <span class="label-hint" id="timeHint"></span></span>
+                    <span class="tt-right">
+                        <span class="tt-summary" id="timeSummary"></span>
+                        <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+                    </span>
+                </button>
+                <div class="time-body" id="timeBody" hidden>
+                    <div class="slot-chips" id="slotChips"></div>
+                    <div class="time-row">
+                        <input type="time" id="timeInput" onchange="onTimeInputChange(this.value)" title="Своё время старта (местное)">
+                    </div>
+                    <div class="slot-rule" id="slotRule"></div>
+                </div>
+            </div>
+
+            <div class="form-group goal-group">
                 <label>Цель тренировки</label>
                 <textarea id="goalInput" placeholder="Например: отработать квалификационный темп..."></textarea>
             </div>
@@ -111,7 +118,14 @@
                 <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
             </div>
             <div class="header-right">
-                <button class="btn-chip schedule-refresh" id="scheduleRefreshBtn" onclick="refreshScheduleData()" title="Перечитать schedule.json с сайта (после обновления расписания в репозитории)"><svg class="ico" aria-hidden="true"><use href="#i-refresh-cw"></use></svg> Обновить расписание</button>
+                <button class="garage-widget" id="garageHeaderBtn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
+                    <span class="gw-name"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>Мой гараж</span>
+                    <span class="gw-sep"></span>
+                    <span class="gw-stat" title="Машины в гараже"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg><b id="garageCars">0</b></span>
+                    <span class="gw-stat" title="Купленные трассы"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg><b id="garageTracks">0</b></span>
+                    <span class="gw-sep"></span>
+                    <span class="gw-licenses" id="licenseSummary"></span>
+                </button>
                 <div class="season-badge">
                     <div class="dot"></div>
                     <span id="currentSeasonBadge">Загрузка...</span>
@@ -169,23 +183,30 @@
             </div>
         </section>
 
-        <section class="calendar-card">
+        <section class="calendar-card" id="calendarCard">
             <div class="calendar-top">
                 <div>
                     <div class="calendar-month" id="calMonthLabel">—</div>
                     <div class="calendar-sub" id="calSelectedInfo">Нажмите на день, чтобы выбрать дату</div>
                 </div>
                 <div class="calendar-tools">
-                    <button class="cal-nav-btn" onclick="calShiftMonth(-1)" title="Предыдущий месяц"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+                    <div class="cal-view-switch">
+                        <button type="button" class="cal-view-btn" id="calViewMonthBtn" onclick="calSetView('month')">Месяц</button>
+                        <button type="button" class="cal-view-btn" id="calViewWeekBtn" onclick="calSetView('week')">Неделя</button>
+                    </div>
+                    <button class="cal-nav-btn" onclick="calShiftMonth(-1)" title="Назад"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
                     <button class="cal-today-btn" onclick="calGoToday()" title="Перейти к сегодняшнему дню">Сегодня</button>
-                    <button class="cal-nav-btn" onclick="calShiftMonth(1)" title="Следующий месяц"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+                    <button class="cal-nav-btn" onclick="calShiftMonth(1)" title="Вперёд"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+                    <button class="cal-nav-btn cal-collapse-btn" id="calCollapseBtn" onclick="toggleCalendar()" title="Свернуть/развернуть календарь" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
                 </div>
             </div>
             <div class="calendar-avail" id="calAvailInfo" hidden></div>
-            <div class="cal-weekdays">
-                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="we">Сб</div><div class="we">Вс</div>
+            <div class="cal-body" id="calBody">
+                <div class="cal-weekdays">
+                    <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="we">Сб</div><div class="we">Вс</div>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
             </div>
-            <div class="cal-grid" id="calGrid"></div>
         </section>
 
         <div class="sessions-container">

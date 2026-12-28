@@ -49,17 +49,14 @@ export function knowledgeControlHtml(base, kind, idx) {
         : kind === 'rec' ? `setTrackLevelByRecommendation(${idx},`
         : `setTrackLevelByIndex(${idx},`;
     return `
-        <div class="know-control" onclick="event.stopPropagation()">
-            <div class="know-head">
-                <span class="know-title">Знание трассы</span>
-                <span class="know-current k${lvl}">${icon(cur.icon)} ${lvl ? esc(cur.name) : 'Не изучена'}</span>
-            </div>
+        <div class="know-control" onclick="event.stopPropagation()" title="Знание трассы — отметьте уровень: знакомлюсь, знаю траекторию, уверенно, мастер">
             <div class="know-scale">
                 ${[1, 2, 3, 4].map(n => {
                     const li = KNOWLEDGE_LEVELS[n];
-                    return `<button class="know-step k${n}${lvl >= n ? ' on' : ''}${lvl === n ? ' cur' : ''}" title="${esc(li.name)} — нажмите, чтобы отметить${lvl === n ? ' (ещё раз — сбросить)' : ''}" onclick="${fn}${n})"><span class="ks-ico">${icon(li.icon)}</span><span class="ks-lbl">${esc(li.step)}</span></button>`;
+                    return `<button class="know-step k${n}${lvl >= n ? ' on' : ''}${lvl === n ? ' cur' : ''}" title="${esc(li.name)} — нажмите, чтобы отметить${lvl === n ? ' (ещё раз — сбросить)' : ''}" onclick="${fn}${n})"><span class="ks-ico">${icon(li.icon)}</span></button>`;
                 }).join('')}
             </div>
+            <span class="know-current k${lvl}" title="${lvl ? esc(cur.name) : 'Трасса не изучена'}">${icon(cur.icon)} ${lvl ? esc(cur.chip) : 'Не изучена'}</span>
         </div>`;
 }
 

@@ -1,0 +1,147 @@
+// Кастомный тёмный календарь для поля «Дата» в сайдбаре (вместо системного пикера).
+// Сам <input type="date"> остаётся источником значения: все изменения идут через
+// dateInput.value + событие change, поэтому остальной код приложения не меняется.
+import { store } from '../core/store.js';
+import { MONTH_NOM, WEEKDAY_SHORT } from '../core/config.js';
+import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, esc } from '../core/utils.js';
+import { icon } from '../core/icons.js';
+import { dateInput } from '../core/dom.js';
+import { getCurrentTrack } from '../domain/schedule.js';
+
+const wrap = document.getElementById('dateWrap');
+const picker = document.getElementById('datePicker');
+let cursor = null; // { year, month } — отображаемый месяц
+
+// Кастомный календарь берёт поле на себя только если разметка попапа на месте.
+// Иначе поле остаётся нативным (например, при закэшированном старом JS).
+if (wrap && picker) {
+    dateInput.readOnly = true;
+}
+
+function cursorFromDate() {
+    const v = dateInput.value;
+    if (isIsoDate(v)) {
+        const p = v.split('-').map(Number);
+        return { year: p[0], month: p[1] - 1 };
+    }
+    const n = new Date();
+    return { year: n.getFullYear(), month: n.getMonth() };
+}
+
+function renderDatePicker() {
+    if (!cursor) return;
+    const { year, month } = cursor;
+    const selected = dateInput.value;
+    const today = todayIso();
+
+    // Дни с заездами — точка-маркер под числом.
+    const byDate = new Set(store.sessions.map(x => x.date));
+
+    // Дни недели выбранного этапа, доступные для добавления заезда.
+    const track = getCurrentTrack();
+    const availTrack = (track && isIsoDate(track.date)) ? track : null;
+
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7; // неделя с понедельника
+    const start = new Date(year, month, 1 - offset);
+    const weeks = Math.ceil((offset + new Date(year, month + 1, 0).getDate()) / 7);
+
+    let days = '';
+    for (let i = 0; i < weeks * 7; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const iso = isoLocal(d);
+        const wd = d.getDay();
+        const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const cls = ['dp-day',
+            d.getMonth() !== month ? 'other' : '',
+            (wd === 0 || wd === 6) ? 'weekend' : '',
+            iso === today ? 'today' : '',
+            iso === selected ? 'selected' : '',
+            canAdd ? 'can-add' : '',
+            byDate.has(iso) ? 'has-session' : ''].filter(Boolean).join(' ');
+        days += `<button type="button" class="${cls}" data-iso="${iso}" onclick="dpSelect('${iso}')">${d.getDate()}</button>`;
+    }
+
+    picker.innerHTML = `
+        <div class="dp-head">
+            <span class="dp-month">${MONTH_NOM[month]} ${year}</span>
+            <span class="dp-nav">
+                <button type="button" class="dp-nav-btn" title="Предыдущий месяц" onclick="dpShift(-1)">${icon('chevron-left')}</button>
+                <button type="button" class="dp-nav-btn dp-now" title="Текущий месяц" onclick="dpTodayMonth()">${icon('circle-dot')}</button>
+                <button type="button" class="dp-nav-btn" title="Следующий месяц" onclick="dpShift(1)">${icon('chevron-right')}</button>
+            </span>
+        </div>
+        <div class="dp-weekdays">${WEEKDAY_SHORT.slice(1).concat(WEEKDAY_SHORT[0]).map(w => `<span>${esc(w)}</span>`).join('')}</div>
+        <div class="dp-grid">${days}</div>
+        <div class="dp-foot">
+            <span class="dp-legend"><i class="dp-dot"></i> есть заезд</span>
+            <button type="button" class="dp-legend-btn" onclick="dpSelect('${today}')">Сегодня</button>
+        </div>`;
+}
+
+export function openDatePicker() {
+    if (!wrap || !picker) return;
+    cursor = cursorFromDate();
+    renderDatePicker();
+    // В компактном сайдбаре попап шире полоски: позиционируем фиксированно у поля.
+    if (document.body.classList.contains('sb-compact')) {
+        picker.classList.add('fixed');
+        const r = dateInput.getBoundingClientRect();
+        const w = 290;
+        picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+        picker.style.top = (r.bottom + 8) + 'px';
+    } else {
+        picker.classList.remove('fixed');
+        picker.style.left = '';
+        picker.style.top = '';
+    }
+    picker.hidden = false;
+    wrap.classList.add('open');
+}
+
+export function closeDatePicker() {
+    if (!wrap || !picker) return;
+    picker.hidden = true;
+    wrap.classList.remove('open');
+}
+
+export function dpToggle() {
+    if (picker.hidden) openDatePicker(); else closeDatePicker();
+}
+
+window.dpToggle = dpToggle;
+window.dpShift = (delta) => {
+    if (!cursor) return;
+    const d = new Date(cursor.year, cursor.month + delta, 1);
+    cursor = { year: d.getFullYear(), month: d.getMonth() };
+    renderDatePicker();
+};
+window.dpTodayMonth = () => {
+    const n = new Date();
+    cursor = { year: n.getFullYear(), month: n.getMonth() };
+    renderDatePicker();
+};
+window.dpSelect = (iso) => {
+    dateInput.value = iso;
+    dateInput.dispatchEvent(new Event('change'));
+    cursor = cursorFromDate();
+    renderDatePicker();
+    closeDatePicker();
+};
+
+// Клик по полю открывает календарь, клик мимо — закрывает.
+dateInput.addEventListener('click', dpToggle);
+dateInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dpToggle(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); openDatePicker(); }
+});
+document.addEventListener('click', (e) => {
+    if (!picker.hidden && !wrap.contains(e.target)) closeDatePicker();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !picker.hidden) closeDatePicker();
+});
+// Прокрутка сайдбара в компактном режиме уводит поле от фиксированного попапа — закрываем.
+const sbEl = wrap && wrap.closest('.sidebar');
+if (sbEl) sbEl.addEventListener('scroll', closeDatePicker, { passive: true });
+window.addEventListener('resize', closeDatePicker);

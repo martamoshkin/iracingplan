@@ -44,9 +44,10 @@
 .cal-weekdays div.we { color: #f87171; opacity: 0.85; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .cal-cell {
-    min-height: 86px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--border);
-    border-radius: 9px; padding: 0.3rem 0.32rem 0.28rem; cursor: pointer;
-    display: flex; flex-direction: column; gap: 3px; transition: all 0.15s ease;
+    aspect-ratio: 1 / 1; /* идеальные квадраты */
+    min-height: 96px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--border);
+    border-radius: 9px; padding: 0.38rem 0.42rem 0.36rem; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px; transition: all 0.15s ease;
     position: relative; overflow: hidden; min-width: 0;
 }
 .cal-cell:hover { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.05); }
@@ -84,16 +85,91 @@
 }
 .cal-cell:hover .cal-add, .cal-cell.selected .cal-add { opacity: 1; }
 .cal-add:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
-.cal-events { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-events { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cal-event {
-    display: flex; align-items: center; gap: 3px; min-width: 0;
-    background: rgba(0, 0, 0, 0.45); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    background: rgba(0, 0, 0, 0.55); border: 1px solid var(--border);
     border-left: 3px solid var(--ev-color, var(--accent));
-    border-radius: 5px; padding: 1px 3px 1px 2px; overflow: hidden; cursor: pointer;
+    border-radius: 6px; padding: 3px 5px 3px 4px; overflow: hidden; cursor: pointer;
 }
-.cal-event:hover { background: rgba(255, 255, 255, 0.09); }
+.cal-event:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
 .cal-event.done { opacity: 0.5; }
-.cal-ev-thumb { width: 20px; height: 14px; border-radius: 3px; object-fit: cover; flex-shrink: 0; }
-.cal-ev-time { font-size: 0.56rem; font-weight: 700; color: #fbbf24; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.cal-ev-name { font-size: 0.58rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-more { font-size: 0.55rem; color: var(--text-muted); padding-left: 3px; }
+.cal-ev-thumb { width: 26px; height: 17px; border-radius: 3px; object-fit: cover; flex-shrink: 0; }
+.cal-ev-time { font-size: 0.64rem; font-weight: 700; color: #fbbf24; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.cal-ev-name { font-size: 0.68rem; font-weight: 500; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-more { font-size: 0.62rem; color: var(--text-muted); padding-left: 4px; }
+
+/* Вид «Неделя» — агенда: строка на день, заезды широкими строками */
+.cal-grid.agenda { display: block; }
+
+.cal-agenda-day {
+    display: flex; align-items: stretch; position: relative;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22); margin-bottom: 6px; overflow: hidden;
+    cursor: pointer; transition: all 0.15s ease; min-width: 0;
+}
+.cal-agenda-day:hover { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.04); }
+.cal-agenda-day.today { border-color: rgba(6, 182, 212, 0.55); box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.25) inset; }
+.cal-agenda-day.selected { border-color: var(--accent); background: rgba(239, 68, 68, 0.07); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35) inset; }
+.cal-agenda-day.can-add:not(.selected) { border-color: rgba(34, 197, 94, 0.4); }
+.cal-agenda-day.can-add:not(.selected):hover { border-color: rgba(74, 222, 128, 0.7); }
+
+.ca-day {
+    flex: 0 0 86px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; padding: 0.5rem 0.3rem; border-right: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+}
+.ca-wd { font-size: 0.6rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+.ca-num { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+.ca-mon { font-size: 0.6rem; color: var(--text-muted); }
+.cal-agenda-day.today .ca-num, .cal-agenda-day.today .ca-wd { color: var(--cyan); }
+.cal-agenda-day.selected .ca-num, .cal-agenda-day.selected .ca-wd { color: var(--accent); }
+
+.ca-events {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;
+    gap: 4px; padding: 0.45rem 0.55rem;
+}
+.ca-empty { font-size: 0.72rem; color: var(--text-muted); opacity: 0.55; padding: 0.15rem 0.2rem; }
+
+.ca-event {
+    display: flex; align-items: center; gap: 9px; min-width: 0;
+    padding: 5px 8px 5px 6px; border-radius: 7px;
+    background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border);
+    border-left: 3px solid var(--ev-color, var(--accent));
+    transition: all 0.15s ease;
+}
+.ca-event:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.22); }
+.ca-event.done { opacity: 0.5; }
+.ca-event img { width: 46px; height: 29px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+.ca-time { font-size: 0.8rem; font-weight: 700; color: #fbbf24; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.ca-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.ca-info b { font-size: 0.8rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-info > span { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-done { display: inline-flex; color: #4ade80; flex-shrink: 0; }
+.ca-done .ico { width: 15px; height: 15px; }
+
+.cal-agenda-day .cal-add {
+    position: absolute; top: 7px; right: 8px; margin: 0;
+    width: 22px; height: 22px; opacity: 0.9;
+}
+
+/* Переключатель вида */
+.cal-view-switch {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+    border-radius: 8px; padding: 2px;
+}
+.cal-view-btn {
+    font-family: inherit; cursor: pointer; border: none; background: transparent;
+    color: var(--text-muted); font-size: 0.74rem; font-weight: 600;
+    padding: 0.3rem 0.65rem; border-radius: 6px; transition: all 0.15s ease;
+}
+.cal-view-btn:hover { color: var(--text-main); }
+.cal-view-btn.active {
+    background: rgba(239, 68, 68, 0.16); color: var(--accent);
+}
+
+/* Сворачивание календаря */
+.cal-collapse-btn .ico { transition: transform 0.2s ease; }
+.calendar-card.closed .cal-collapse-btn .ico { transform: rotate(-90deg); }
+.cal-body[hidden] { display: none; }

@@ -1,5 +1,5 @@
 // Таймслоты серии и ручной ввод времени старта.
-import { state } from '../core/store.js';
+import { state, store } from '../core/store.js';
 import { esc, parseIsoLocal, todayIso, localUtcOffsetLabel } from '../core/utils.js';
 import { dateInput, timeInput } from '../core/dom.js';
 import {
@@ -8,7 +8,7 @@ import {
     generateSlotsForDate,
     describeTimeslots
 } from '../domain/schedule.js';
-import { saveUiState } from '../services/storage.js';
+import { saveUiState, saveTimeOpen } from '../services/storage.js';
 
 export function refreshTimeslots(opts) {
     const autoPick = !!(opts && opts.autoPick);
@@ -22,17 +22,22 @@ export function refreshTimeslots(opts) {
 
     const has = t => slots.some(sl => sl.local === t);
     if (autoPick && (!state.time || !has(state.time))) {
-        let pickSlot = slots[0] || null;
-        if (iso === todayIso() && pickSlot) {
-            const now = new Date();
-            const nowMin = now.getHours() * 60 + now.getMinutes();
-            const next = slots.find(sl => {
-                const parts = sl.local.split(':').map(Number);
-                return parts[0] * 60 + parts[1] >= nowMin;
-            });
-            if (next) pickSlot = next;
+        // Предпочитаем последнее время, выбранное пользователем вручную.
+        if (state.lastTime && has(state.lastTime)) {
+            state.time = state.lastTime;
+        } else {
+            let pickSlot = slots[0] || null;
+            if (iso === todayIso() && pickSlot) {
+                const now = new Date();
+                const nowMin = now.getHours() * 60 + now.getMinutes();
+                const next = slots.find(sl => {
+                    const parts = sl.local.split(':').map(Number);
+                    return parts[0] * 60 + parts[1] >= nowMin;
+                });
+                if (next) pickSlot = next;
+            }
+            state.time = pickSlot ? pickSlot.local : '';
         }
-        state.time = pickSlot ? pickSlot.local : '';
     }
     if (!state.time && slots.length) state.time = slots[0].local;
 
@@ -62,16 +67,43 @@ export function refreshTimeslots(opts) {
         const desc = describeTimeslots(getSeriesTimeslots(series));
         ruleEl.innerHTML = desc ? `Расписание серии: ${esc(desc)}` : '';
     }
+    applyTimeBlock();
+    // Нет таймслотов на дату — раскрываем блок, чтобы было видно ручной ввод.
+    if (!slots.length && !store.timeOpen) toggleTimeBlock();
+}
+
+// Сворачиваемый блок времени: кнопка-шапка со сводкой + тело с таймслотами.
+export function applyTimeBlock() {
+    const body = document.getElementById('timeBody');
+    const btn = document.getElementById('timeToggle');
+    if (!body || !btn) return;
+    const open = !!store.timeOpen;
+    body.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('open', open);
+    const summary = document.getElementById('timeSummary');
+    if (summary) summary.textContent = state.time || '—';
+}
+
+export function toggleTimeBlock() {
+    store.timeOpen = !store.timeOpen;
+    applyTimeBlock();
+    saveTimeOpen();
 }
 
 export function selectTimeSlot(t) {
     state.time = t;
+    state.lastTime = t;
     refreshTimeslots({ autoPick: false });
     saveUiState();
+    // Время выбрано — сворачиваем блок, чтобы «Добавить в план» была видна.
+    if (store.timeOpen) toggleTimeBlock();
 }
 
 export function onTimeInputChange(value) {
     state.time = String(value || '').slice(0, 5);
+    state.lastTime = state.time;
     refreshTimeslots({ autoPick: false });
     saveUiState();
+    if (store.timeOpen) toggleTimeBlock();
 }

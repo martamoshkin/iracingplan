@@ -24,7 +24,42 @@
     align-items: center;
     gap: 10px;
 }
-.logo span { color: var(--accent); }
+.logo-text b { color: var(--accent); font-weight: 900; }
+
+/* Шапка сайдбара: логотип + кнопка компактного режима */
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+.sb-toggle {
+    width: 28px; height: 28px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--border); border-radius: 7px;
+    color: var(--text-muted); cursor: pointer; font-family: inherit;
+    transition: all 0.15s ease;
+}
+.sb-toggle .ico { width: 14px; height: 14px; transition: transform 0.2s ease; }
+.sb-toggle:hover { color: var(--text-main); border-color: var(--accent); background: rgba(239, 68, 68, 0.08); }
+
+/* Компактный режим: сайдбар «в полоску» — только иконки */
+body.sb-compact .sidebar { width: 76px; padding: 1.2rem 0.7rem; gap: 0.9rem; }
+body.sb-compact .sidebar-top { flex-direction: column; gap: 0.7rem; }
+body.sb-compact .logo { justify-content: center; gap: 0; }
+body.sb-compact .logo-text { display: none; }
+body.sb-compact .sb-toggle .ico { transform: rotate(180deg); }
+body.sb-compact .section-title,
+body.sb-compact .form-group > label,
+body.sb-compact .goal-group,
+body.sb-compact .field-text,
+body.sb-compact .selector-field .chevron,
+body.sb-compact .date-wrap::after,
+body.sb-compact .time-toggle .label-hint,
+body.sb-compact .time-toggle .chevron { display: none; }
+body.sb-compact .form-group { margin-bottom: 0.3rem; gap: 0.3rem; }
+body.sb-compact .selector-field { justify-content: center; padding: 0.45rem 0.4rem; gap: 0; }
+body.sb-compact .time-toggle { justify-content: center; padding: 0.4rem 0.2rem; }
+body.sb-compact .time-toggle .tt-label { font-size: 0; gap: 0.25rem; }
+body.sb-compact .time-toggle .tt-summary { font-size: 0.7rem; }
+body.sb-compact #dateInput { font-size: 0.58rem; padding: 0.55rem 0; text-align: center; }
+body.sb-compact .btn-primary { font-size: 0; gap: 0; padding: 0.75rem 0; }
 .logo-icon {
     width: 32px; height: 32px;
     background: linear-gradient(135deg, var(--accent), #991b1b);
@@ -95,6 +130,79 @@ input:focus, textarea:focus {
 }
 
 textarea { resize: vertical; min-height: 60px; }
+
+/* СВОРАЧИВАЕМЫЙ БЛОК «ВРЕМЯ СТАРТА» */
+.time-group { gap: 0.4rem; }
+
+.time-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.time-toggle:hover {
+    border-color: var(--accent);
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.time-toggle .tt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.time-toggle .tt-label .ico { width: 15px; height: 15px; flex-shrink: 0; }
+
+.time-toggle .tt-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.time-toggle .tt-summary {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.time-toggle .chevron {
+    display: inline-flex;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.time-toggle .chevron .ico { width: 14px; height: 14px; }
+
+.time-toggle.open .chevron { transform: rotate(180deg); }
+
+.time-toggle.open {
+    color: var(--text-main);
+    border-color: var(--border);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.time-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.time-body[hidden] { display: none; }
 
 /* CUSTOM SELECTOR FIELD */
 .selector-field {

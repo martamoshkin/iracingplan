@@ -35,8 +35,86 @@
 }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
 .header-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-.schedule-refresh { font-family: inherit; cursor: pointer; }
-.schedule-refresh:disabled { opacity: 0.6; cursor: wait; }
+
+/* Виджет «Мой гараж» в шапке: одна строка, иконки, лицензии */
+.garage-widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 36px;
+    padding: 0 0.95rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.garage-widget:hover {
+    border-color: rgba(168, 85, 247, 0.5);
+    background: rgba(168, 85, 247, 0.08);
+}
+
+.gw-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #d8b4fe;
+}
+
+.gw-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.gw-stat b {
+    font-weight: 600;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+
+.gw-name .ico, .gw-stat .ico { width: 13px; height: 13px; }
+.gw-name .ico { color: #d8b4fe; }
+.gw-stat .ico { color: var(--text-muted); }
+
+.gw-sep { width: 1px; height: 14px; background: var(--border); }
+
+.gw-licenses {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.gw-lic {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.gw-lic::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lic, var(--text-muted));
+    box-shadow: 0 0 5px var(--lic, transparent);
+}
 
 /* STATS: компактная сворачиваемая панель */
 .stats-panel {

@@ -472,6 +472,12 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("[%s] %s\n" % (self.log_date_time_string(), fmt % args))
 
+    # Статика не должна кэшироваться браузером надолго: иначе после правок
+    # js/css браузер смешивает старые и новые модули и падает с ошибкой импорта.
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     # --- helpers ---
     def send_json(self, status, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")

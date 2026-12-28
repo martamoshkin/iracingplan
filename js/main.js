@@ -10,12 +10,12 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
-import { renderSessions } from './components/sessions.js';
+import { renderSessions, toggleSessionDetails } from './components/sessions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
-    toggleRecCategory, toggleRecLicense, setRecHidePast, clearRecDate, resetRecFilters,
+    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters, renderPicker
 } from './components/picker.js';
@@ -115,14 +115,14 @@ async function init() {
 Object.assign(window, {
     // picker
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
-    toggleRecCategory, toggleRecLicense, setRecHidePast, clearRecDate, resetRecFilters,
+    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
     toggleSidebarCompact,
     // sessions & calendar
-    addSession, removeSession, toggleCompleted,
+    addSession, removeSession, toggleCompleted, toggleSessionDetails,
     calSelectDay, calAddOnDay, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats
     toggleStatsPanel,

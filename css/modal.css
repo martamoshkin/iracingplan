@@ -107,8 +107,9 @@
 
 .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .filter-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; width: 100%; }
+.filter-row > * { align-self: center; }
 .filter-label {
-    font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.6px;
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px;
     color: var(--text-muted); font-weight: 600; min-width: 74px; flex-shrink: 0;
 }
 .filter-sep { width: 1px; height: 20px; background: var(--border); }
@@ -119,9 +120,21 @@
 }
 .chip.active .lic-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28); }
 .filter-actions { display: flex; justify-content: flex-end; width: 100%; }
-.filter-hint { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
-.chip.chip-date { display: inline-flex; align-items: center; gap: 0.4rem; }
-.chip-date .ico.chip-x { width: 13px; height: 13px; opacity: 0.85; }
+.filter-hint { font-size: 0.86rem; color: var(--text-muted); line-height: 1.4; flex: 1 1 200px; min-width: 0; align-self: center; display: inline-flex; align-items: center; gap: 0.5rem; }
+.hint-week-badge {
+    display: inline-flex; align-items: center;
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.4px;
+    color: var(--accent); background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 0.22rem 0.6rem; border-radius: 8px;
+    white-space: nowrap;
+}
+.chip.chip-date {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-size: 0.92rem; font-weight: 600; padding: 0.5rem 1rem;
+}
+.chip-date .ico { width: 16px; height: 16px; }
+.chip-date .ico.chip-x { width: 14px; height: 14px; opacity: 0.85; }
 .chip.chip-reset { border-style: dashed; color: var(--text-muted); }
 .chip.chip-reset:hover { color: var(--accent); border-color: var(--accent); }
 .chip.filter-reset { flex-shrink: 0; padding: 0.28rem 0.62rem; font-size: 0.75rem; }
@@ -130,10 +143,10 @@
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border);
     color: var(--text-muted);
-    padding: 0.35rem 0.8rem;
+    padding: 0.42rem 0.9rem;
     border-radius: 99px;
     font-family: inherit;
-    font-size: 0.76rem;
+    font-size: 0.82rem;
     cursor: pointer;
     transition: all 0.2s ease;
 }

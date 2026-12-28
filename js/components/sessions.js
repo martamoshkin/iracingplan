@@ -6,7 +6,94 @@ import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml } from '../domain/garage.js';
 import { getSessionVisuals } from '../domain/schedule.js';
+import { TRACK_TYPES, classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
+import { fitBadgesHtml } from './recommendations.js';
 import { renderCalendar } from './calendar.js';
+
+// Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
+let expandedSessionId = null;
+
+export function toggleSessionDetails(id) {
+    expandedSessionId = expandedSessionId === id ? null : id;
+    applySessionDetails();
+}
+
+// Переключает видимость блока подробностей без перерисовки списка
+// (чтобы не переигрывать анимации появления карточек).
+function applySessionDetails() {
+    document.querySelectorAll('.session-item').forEach(item => {
+        const id = Number(item.dataset.sessionId);
+        const det = item.querySelector('.session-details');
+        const btn = item.querySelector('.sess-expand-btn');
+        if (!det || !btn) return;
+        const open = expandedSessionId === id;
+        det.hidden = !open;
+        btn.classList.toggle('open', open);
+        const label = btn.querySelector('.seb-label');
+        if (label) label.textContent = open ? 'Свернуть' : 'Подробнее';
+    });
+}
+
+// Одиночный бейдж для машины сессии — когда серия однообразна и общих бейджей нет.
+function sessionCarBadgeHtml(carName, typeId) {
+    const fit = trackFitForCars([carName], typeId);
+    const badge = fit.loved.length
+        ? `<span class="rtt-badge fit">${icon('check')} раскрывает вашу ${esc(carName)}</span>`
+        : (fit.hard.length ? `<span class="rtt-badge hard">${icon('triangle-alert')} непрочно для вашей ${esc(carName)}</span>` : '');
+    return badge ? `<div class="rtt-badges">${badge}</div>` : '';
+}
+
+// Блок подробностей сессии: полная информация + особенности трассы с советом.
+function sessionDetailsHtml(session, isOpen) {
+    const typeId = classifyTrackType(session.track, session.category);
+    const type = TRACK_TYPES[typeId];
+    const visuals = getSessionVisuals(session);
+    const base = visuals.base;
+    const carOwned = store.ownedCars.has(session.car);
+    const trackOwned = store.ownedTracks.has(base);
+    const ownChip = (ok, okText, warnText) => ok
+        ? `<span class="sd-chip ok">${icon('check')} ${okText}</span>`
+        : `<span class="sd-chip warn">${icon('lock')} ${warnText}</span>`;
+    const rows = [
+        ['calendar', 'Дата', formatDate(session.date)],
+        ['clock', 'Время', session.time || 'не указано'],
+        [CATEGORY_META[session.category]?.icon || 'flag', 'Категория', session.category || '—'],
+        ['trophy', 'Неделя', session.week ? `неделя ${session.week}` : '—'],
+        ['trophy', 'Серия', session.series || '—'],
+        ['car', 'Машина', session.car || '—'],
+        ['route', 'Трасса', session.track || '—']
+    ].map(([ic, label, val]) => `
+        <div class="sd-row">
+            <span class="sd-label">${icon(ic)} ${esc(label)}</span>
+            <span class="sd-val">${esc(val)}</span>
+        </div>`).join('');
+    const chips = `
+        <div class="sd-chips">
+            ${ownChip(carOwned, 'Машина в гараже', 'Машина не куплена')}
+            ${ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена')}
+        </div>`;
+    const typeHtml = type ? `
+        <div class="rec-track-type">
+            <div class="rtt-name">${icon(type.icon)} ${esc(type.label)}</div>
+            <div class="rtt-advice">${esc(type.advice)}</div>
+            ${(() => {
+                // Полный набор бейджей по машинам серии (включая не из гаража),
+                // как в рекомендациях; если серия однообразна — бейдж только для
+                // машины этой сессии.
+                const cats = (store.scheduleData && store.scheduleData.categories) || {};
+                const seriesObj = (cats[session.category] || []).find(s => s.series === session.series);
+                return fitBadgesHtml(seriesObj ? seriesObj.cars : [{ name: session.car }], typeId)
+                    || sessionCarBadgeHtml(session.car, typeId);
+            })()}
+        </div>` : '';
+    return `
+        <div class="session-details"${isOpen ? '' : ' hidden'}>
+            <div class="sd-info">${rows}</div>
+            ${chips}
+            ${session.goal ? `<div class="sd-goal">${icon('target')} ${esc(session.goal)}</div>` : ''}
+            ${typeHtml}
+        </div>`;
+}
 
 export function renderSessions() {
     renderCalendar();
@@ -50,7 +137,9 @@ export function renderSessions() {
             : `<span class="sess-chip time">${icon('clock')} Время не указано</span>`;
         const doneChip = session.completed ? `<span class="sess-chip done">${icon('check')} Выполнено</span>` : '';
         const knowChip = knowledgeChipHtml(base);
+        const isOpen = expandedSessionId === session.id;
 
+        el.dataset.sessionId = session.id;
         el.innerHTML = `
             <div class="session-date" title="${esc(formatDate(session.date))}">
                 <span class="sd-day">${esc(dp.day)}</span>
@@ -83,6 +172,9 @@ export function renderSessions() {
                 ${(session.goal ? `<div class="sess-goal">${icon('target')} ${esc(session.goal)}</div>` : '')}
             </div>
             <div class="session-actions">
+                <button type="button" class="sess-expand-btn${isOpen ? ' open' : ''}" onclick="toggleSessionDetails(${session.id})" title="Подробности сессии">
+                    <span class="seb-label">${isOpen ? 'Свернуть' : 'Подробнее'}</span> ${icon('chevron-down')}
+                </button>
                 <button class="btn-icon ics" onclick="exportSessionIcs(${session.id})" title="Экспортировать сессию в календарь (.ics)">
                     ${icon('calendar-arrow-down')}
                 </button>
@@ -93,6 +185,7 @@ export function renderSessions() {
                     ${icon('trash-2')}
                 </button>
             </div>
+            ${sessionDetailsHtml(session, isOpen)}
         `;
         sessionList.appendChild(el);
     });

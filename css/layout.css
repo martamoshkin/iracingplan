@@ -36,9 +36,16 @@
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
 .header-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 
+/* Кнопка «Подобрать заезд» в шапке — рядом с «Мой гараж» */
+.recommend-header {
+    height: 36px;
+    padding: 0 0.95rem;
+    white-space: nowrap;
+}
+
+
 /* Виджет «Мой гараж» в шапке: одна строка, иконки, лицензии */
-.garage-widget {
-    display: inline-flex;
+.garage-widget {    display: inline-flex;
     align-items: center;
     gap: 0.6rem;
     height: 36px;

@@ -126,6 +126,7 @@
                 <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
             </div>
             <div class="header-right">
+                <button class="btn-chip recommend-header" id="recommendHeaderBtn" onclick="openPicker('recommend')" title="Подобрать заезд: серии и недели под ваш гараж и лицензии"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Подобрать заезд</button>
                 <button class="garage-widget" id="garageHeaderBtn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
                     <span class="gw-name"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>Мой гараж</span>
                     <span class="gw-sep"></span>
@@ -221,7 +222,6 @@
             <div class="sessions-header">
                 <h2>Ваш план заездов</h2>
                 <div class="sessions-actions">
-                    <button class="btn-chip" onclick="openPicker('recommend')" title="Подобрать серии на основе вашего гаража"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Что могу катать</button>
                     <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Экспорт данных</button>
                     <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Импорт данных</button>
                     <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)"><svg class="ico" aria-hidden="true"><use href="#i-calendar-arrow-down"></use></svg> Экспорт .ics</button>

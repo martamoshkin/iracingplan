@@ -5,6 +5,7 @@ import {
     CATEGORY_META,
     LICENSE_ORDER,
     LICENSE_LABELS,
+    KNOWLEDGE_LEVELS,
     PLACEHOLDER_CAR,
     PLACEHOLDER_TRACK
 } from '../core/config.js';
@@ -46,6 +47,7 @@ export function openPicker(type, opts) {
         const saved = loadRecFilters();
         state.recCategories = Array.isArray(saved.categories) ? saved.categories : [];
         state.recLicenses = Array.isArray(saved.licenses) ? saved.licenses : [];
+        state.recKnowledge = Array.isArray(saved.knowledge) ? saved.knowledge : [];
         state.filter = ['available', 'full', 'potential'].includes(saved.status) ? saved.status : 'available';
         state.recHidePast = typeof saved.hidePast === 'boolean' ? saved.hidePast : true;
         state.recDate = null;
@@ -53,6 +55,7 @@ export function openPicker(type, opts) {
         state.filter = 'all';
         state.recCategories = [];
         state.recLicenses = [];
+        state.recKnowledge = [];
         state.recDate = null;
         state.recHidePast = true;
     }
@@ -146,6 +149,19 @@ export function toggleRecLicense(id) {
     renderPicker(true);
 }
 
+// Мультивыбор уровней знания трассы в «Что могу катать»: пустой список — любой уровень.
+export function toggleRecKnowledge(id) {
+    const valid = KNOWLEDGE_LEVELS.map(l => String(l.level));
+    if (!id || id === 'all') {
+        state.recKnowledge = [];
+    } else if (valid.includes(id)) {
+        state.recKnowledge = toggledValue(state.recKnowledge, id);
+    }
+    state.recExpanded = null;
+    saveRecFilters();
+    renderPicker(true);
+}
+
 export function setRecHidePast(id) {
     state.recHidePast = id === 'hide';
     state.recExpanded = null;
@@ -156,6 +172,7 @@ export function setRecHidePast(id) {
 export function resetRecFilters() {
     state.recCategories = [];
     state.recLicenses = [];
+    state.recKnowledge = [];
     state.filter = 'available';
     if (!state.recDate) state.recHidePast = true;
     state.recExpanded = null;
@@ -386,6 +403,10 @@ function renderFilters() {
         const licChips = [{ id: 'all', label: 'Любая' }].concat(
             licIds.map(l => ({ id: l, label: LICENSE_LABELS[l] || l, dot: licenseColor(l) }))
         );
+        const selectedKnow = KNOWLEDGE_LEVELS.map(l => String(l.level)).filter(l => state.recKnowledge.includes(l));
+        const knowChips = [{ id: 'all', label: 'Любое' }].concat(
+            KNOWLEDGE_LEVELS.map(l => ({ id: String(l.level), label: l.chip, icon: l.icon }))
+        );
         const statusChips = [
             { id: 'available', label: 'Можно сейчас' },
             { id: 'full', label: 'Весь сезон' },
@@ -403,7 +424,7 @@ function renderFilters() {
                 <span class="filter-label">Дата</span>
                 <div class="filter-group">
                     <button type="button" class="chip active chip-date" onclick="clearRecDate()" title="Снять дату и показать все недели">${icon('calendar')} ${esc(dateLabel)} ${icon('x', 'chip-x')}</button>
-                    <span class="filter-hint">${dateWeek != null ? `Неделя ${esc(dateWeek)} • серии на выбранную дату` : 'В расписании нет недели на эту дату'} • нажмите, чтобы снять</span>
+                    <span class="filter-hint">${dateWeek != null ? `<span class="hint-week-badge">Неделя ${esc(dateWeek)}</span> нажмите, чтобы снять дату` : 'На эту дату нет недели сезона • нажмите, чтобы снять'}</span>
                 </div>
             </div>`;
         }
@@ -415,6 +436,9 @@ function renderFilters() {
             filterRowHtml('Лицензия', licChips, 'toggleRecLicense',
                 id => id === 'all' ? selectedLics.length === 0 : selectedLics.includes(id),
                 'Можно выбрать несколько лицензий') +
+            filterRowHtml('Знание трассы', knowChips, 'toggleRecKnowledge',
+                id => id === 'all' ? selectedKnow.length === 0 : selectedKnow.includes(id),
+                'Можно выбрать несколько уровней') +
             filterRowHtml('Показывать', statusChips, 'setFilter', state.filter) +
             (state.recDate ? '' : filterRowHtml('Недели', weekChips, 'setRecHidePast', state.recHidePast ? 'hide' : 'all', 'Скрыть недели, которые уже закончились'));
 
@@ -422,16 +446,19 @@ function renderFilters() {
         const summary = [];
         if (selectedCats.length) summary.push({ text: selectedCats.map(catLabel).join(', '), active: true });
         if (selectedLics.length) summary.push({ text: selectedLics.map(l => LICENSE_LABELS[l] || l).join(', '), active: true });
+        if (selectedKnow.length) {
+            summary.push({ text: selectedKnow.map(l => KNOWLEDGE_LEVELS[+l].chip).join(', '), active: true });
+        }
         summary.push({ text: statusLabels[state.filter] || statusLabels.available, active: state.filter !== 'available' });
         if (!state.recDate) {
             summary.push({ text: state.recHidePast ? 'Прошедшие скрыты' : 'Все недели', active: !state.recHidePast });
         }
 
-        const activeCount = selectedCats.length + selectedLics.length
+        const activeCount = selectedCats.length + selectedLics.length + selectedKnow.length
             + (state.filter !== 'available' ? 1 : 0)
             + (state.recDate ? 1 : 0)
             + (!state.recDate && !state.recHidePast ? 1 : 0);
-        const hasNonDefault = selectedCats.length > 0 || selectedLics.length > 0
+        const hasNonDefault = selectedCats.length > 0 || selectedLics.length > 0 || selectedKnow.length > 0
             || state.filter !== 'available' || (!state.recDate && !state.recHidePast);
         const resetHtml = hasNonDefault ? resetButtonHtml('resetRecFilters', 'Сбросить фильтры к значениям по умолчанию') : '';
         html = filterPanelHtml('recommend', bodyHtml, summary, activeCount, resetHtml, dateRow);

@@ -23,7 +23,7 @@ const PICKER_TITLES = {
     car: "Выберите машину",
     track: "Выберите трассу и неделю",
     garage: "Мой гараж",
-    recommend: "Что могу катать"
+    recommend: "Подобрать заезд"
 };
 
 // --- LICENSES ---

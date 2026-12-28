@@ -6,6 +6,7 @@ import { renderCalendar } from '../components/calendar.js';
 import { saveUiState } from '../services/storage.js';
 import { getCurrentSeries } from '../domain/schedule.js';
 import { recKey } from '../domain/recommendations.js';
+import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 
 export function toggleRecDetails(i) {
     const rec = store.recommendationView[i];
@@ -70,8 +71,20 @@ export function chooseRecommendation(i) {
 
     const series = getCurrentSeries();
     if (series) {
-        const ownedCarIdx = series.cars.findIndex(c => store.ownedCars.has(c.name));
-        if (ownedCarIdx >= 0) state.carIndex = ownedCarIdx;
+        // Машина — под характер трассы: из купленных берём ту, что раскрывается
+        // на этом типе трассы; иначе первую купленную.
+        const ownedCars = series.cars
+            .map((c, idx) => ({ c, idx }))
+            .filter(x => store.ownedCars.has(x.c.name));
+        if (ownedCars.length) {
+            const typeId = classifyTrackType(rec.track, rec.category);
+            const fit = trackFitForCars(ownedCars.map(x => x.c.name), typeId);
+            const best = ownedCars.find(x => fit.loved.includes(x.c.name))
+                || ownedCars.find(x => !fit.hard.includes(x.c.name));
+            state.carIndex = (best || ownedCars[0]).idx;
+        } else {
+            state.carIndex = 0;
+        }
         // В карточке рекомендации указана конкретная неделя — выбираем именно её.
         if (rec.trackIndex >= 0 && rec.trackIndex < series.tracks.length) {
             state.trackIndex = rec.trackIndex;

@@ -49,6 +49,7 @@ export const state = {
     garageKnowledge: "all",
     recCategories: [],        // пусто — все категории; можно выбрать несколько
     recLicenses: [],          // пусто — любые лицензии; можно выбрать несколько
+    recKnowledge: [],         // пусто — любой уровень знания трассы; уровни 0..4
     recDate: null,
     recHidePast: true,
     recExpanded: null,

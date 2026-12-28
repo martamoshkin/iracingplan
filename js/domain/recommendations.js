@@ -2,6 +2,7 @@
 import { store } from '../core/store.js';
 import { getNoun, isDateInTrackWeek, isTrackWeekPast } from '../core/utils.js';
 import { seriesAvailability, getTrackBase } from './garage.js';
+import { classifyTrackType, trackFitForCars } from './trackTypes.js';
 
 // Приводит фильтр к списку значений: пустой список — без ограничения.
 function filterList(values, single) {
@@ -93,12 +94,20 @@ export function collectRecommendations(opts = {}) {
                     const trackHay = ((t.track || '') + ' ' + base).toLowerCase();
                     if (!q || !trackHay.includes(q)) return;
                 }
+                // «Лучшая рекомендация»: купленная машина серии раскрывается
+                // на характере этой трассы.
+                const trackName = t.track || base;
+                const ownedCarNames = s.cars
+                    .filter(c => store.ownedCars.has(c.name))
+                    .map(c => c.name);
+                const fitTop = ownedCarNames.length > 0 &&
+                    trackFitForCars(ownedCarNames, classifyTrackType(trackName, category)).loved.length > 0;
                 all.push({
                     category, catIdx, seriesIndex, trackIndex,
                     week: Number(t.week) || 0, date: t.date || '',
-                    track: t.track || base, base, trackOwned,
+                    track: trackName, base, trackOwned,
                     trackImage: t.image || '', trackLength: t.length || '', trackFree: !!t.free,
-                    pairAvailable, pairPotential, s, a, reqLicense
+                    pairAvailable, pairPotential, fitTop, s, a, reqLicense
                 });
             });
         });
@@ -108,6 +117,8 @@ export function collectRecommendations(opts = {}) {
         const wx = Number.isFinite(x.week) ? x.week : 999;
         const wy = Number.isFinite(y.week) ? y.week : 999;
         if (wx !== wy) return wx - wy;
+        // внутри недели лучшие под гараж — первыми
+        if (x.fitTop !== y.fitTop) return x.fitTop ? -1 : 1;
         if (x.catIdx !== y.catIdx) return x.catIdx - y.catIdx;
         if (x.a.full !== y.a.full) return x.a.full ? -1 : 1;
         if (x.a.carOwned !== y.a.carOwned) return x.a.carOwned ? -1 : 1;

@@ -26,7 +26,7 @@
 }
 .rec-row-wrap { min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
 .rec-row {
-    display: flex; align-items: center; gap: 0.65rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--lic-soft, var(--border));
     border-left: 4px solid var(--lic-color, var(--border));
@@ -48,20 +48,29 @@
     transform: none;
 }
 .rec-expand-btn {
-    display: inline-flex; align-items: center; gap: 0.22rem;
-    flex-shrink: 0; font-family: inherit; font-size: 0.71rem; font-weight: 600;
-    padding: 0.35rem 0.5rem; border-radius: 7px; border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
-    cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    flex-shrink: 0; font-family: inherit; font-size: 0.76rem; font-weight: 600;
+    padding: 0.44rem 0.75rem; border-radius: 99px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.05); color: var(--text-muted);
+    cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
 }
-.rec-expand-btn .ico { width: 12px; height: 12px; }
-.rec-expand-btn:hover { border-color: var(--accent); color: var(--text-main); }
-.rec-row[aria-expanded="true"] .rec-expand-btn { border-color: var(--accent); color: var(--accent); }
+.rec-expand-btn .ico { width: 13px; height: 13px; transition: transform 0.18s ease; }
+.rec-expand-btn:hover {
+    border-color: var(--lic-soft, var(--border));
+    background: rgba(255, 255, 255, 0.08); color: var(--text-main);
+}
+.rec-expand-btn.open {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: transparent; color: var(--text-main);
+}
+.rec-expand-btn.open .ico { transform: rotate(180deg); color: var(--accent); }
+.rec-expand-btn.open:hover { background: rgba(239, 68, 68, 0.26); }
+.rec-row[aria-expanded="true"] .rec-expand-btn { border-color: transparent; color: var(--text-main); }
 .rec-details {
     border: 1px solid var(--lic-color, var(--accent)); border-top: 1px solid var(--lic-soft, var(--border));
     border-left: 4px solid var(--lic-color, var(--accent));
     border-radius: 0 0 10px 10px; background: rgba(255, 255, 255, 0.025);
-    padding: 0.8rem 0.85rem 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;
+    padding: 1rem 1.1rem 1.05rem; display: flex; flex-direction: column; gap: 1.05rem;
     animation: recDetailsIn 0.18s ease;
 }
 @keyframes recDetailsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -70,42 +79,135 @@
     width: 180px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
     flex-shrink: 0; background: #1c1c1f; display: block;
 }
-.rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.32rem; }
+.rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.38rem; }
 .rec-detail-kicker {
-    font-size: 0.71rem; color: var(--cyan); font-weight: 600;
+    display: inline-flex; align-items: center; gap: 0.35em;
+    font-size: 0.75rem; color: var(--cyan); font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.4px;
 }
+.rec-detail-kicker .ico { width: 13px; height: 13px; flex-shrink: 0; }
 .rec-detail-series {
-    display: flex; align-items: flex-start; gap: 0.35rem;
-    font-weight: 700; font-size: 0.92rem; line-height: 1.28;
+    display: flex; align-items: flex-start; gap: 0.4rem;
+    font-weight: 700; font-size: 1.02rem; line-height: 1.28;
 }
-.rec-detail-series .ico { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; margin-top: 0.12rem; }
-.rec-detail-track-name { display: flex; align-items: center; gap: 0.35rem; font-weight: 600; font-size: 0.8rem; line-height: 1.28; color: var(--text-main); }
-.rec-detail-track-name .ico { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
+.rec-detail-series .ico { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; margin-top: 0.1rem; }
+.rec-detail-track-name { display: flex; align-items: center; gap: 0.38rem; font-weight: 600; font-size: 0.9rem; line-height: 1.28; color: var(--text-main); }
+.rec-detail-track-name .ico { width: 15px; height: 15px; color: var(--text-muted); flex-shrink: 0; }
 .rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.73rem; }
-.rec-detail-line { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
-.rec-detail-line .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 2px; }
-.rec-detail-section { display: flex; flex-direction: column; gap: 0.35rem; }
-.rec-detail-label {
-    font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--text-muted); font-weight: 600;
+.rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.76rem; }
+.rec-detail-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.55rem 1rem; margin-top: 0.1rem;
 }
+.rec-detail-item { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+.rec-detail-item.wide { grid-column: 1 / -1; }
+.rdi-label {
+    display: inline-flex; align-items: center; gap: 0.35em;
+    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--text-muted);
+}
+.rdi-label .ico { width: 12px; height: 12px; color: var(--accent); flex-shrink: 0; }
+.rdi-val { font-size: 0.85rem; color: var(--text-main); line-height: 1.4; overflow-wrap: anywhere; }
+.rdi-val b { font-weight: 600; }
+.rdi-val b.ok, .rdi-val .ok { color: #4ade80; }
+.rdi-val b.warn, .rdi-val .warn { color: #fbbf24; }
+.rdi-val .ico { width: 13px; height: 13px; vertical-align: -0.14em; }
+.rdi-val .ok .ico { color: #4ade80; }
+.rdi-dim { color: var(--text-muted); font-weight: 400; }
+.rec-detail-line { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.rec-detail-line .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 2px; }
+.rec-detail-section { display: flex; flex-direction: column; gap: 0.6rem; }
+.rec-detail-label {
+    display: inline-flex; align-items: center; gap: 0.35em;
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted); font-weight: 700;
+}
+.rec-detail-label > .ico { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
 .rec-detail-hint { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 0.3rem; }
 .rec-detail-hint .ico { width: 11px; height: 11px; vertical-align: -0.1em; margin-right: 1px; }
-.rec-cars { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+/* Заголовок секции + легенда-чипы справа */
+.rec-detail-head {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 0.35rem 0.8rem;
+}
+.rec-legend { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.rec-legend-chip {
+    display: inline-flex; align-items: center; gap: 0.32em;
+    font-size: 0.74rem; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.16rem 0.55rem; background: rgba(255, 255, 255, 0.03);
+    white-space: nowrap;
+}
+.rec-legend-chip .ico { width: 11px; height: 11px; color: var(--text-muted); }
+.rec-legend-chip.current {
+    border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+    color: var(--text-main); font-weight: 600;
+}
+.rec-legend-chip.current .ico { color: var(--accent); }
+
+/* Особенности трассы: характер, совет, совместимость с гаражом */
+.rec-track-type {
+    display: flex; flex-direction: column; gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px; padding: 0.85rem 1rem; gap: 0.55rem;
+}
+.rtt-name {
+    display: inline-flex; align-items: center; gap: 0.4em;
+    font-size: 0.94rem; font-weight: 700; color: var(--text-main);
+}
+.rtt-name .ico { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; }
+.rtt-advice { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+.rtt-badges { display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; margin-top: 0.1rem; }
+.rtt-badge {
+    display: inline-flex; align-items: center; gap: 0.3em;
+    font-size: 0.82rem; font-weight: 600;
+    padding: 0.32rem 0.7rem; border-radius: 8px;
+}
+.rtt-badge .ico { width: 13px; height: 13px; flex-shrink: 0; }
+.rtt-badge.fit { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+.rtt-badge.hard { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+/* Не в гараже: тот же смысл, но пунктиром и приглушённо */
+.rtt-badge.fit.dim, .rtt-badge.hard.dim {
+    background: transparent; border: 1px dashed; opacity: 0.85;
+}
+.rtt-badge.fit.dim { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+.rtt-badge.hard.dim { border-color: rgba(245, 158, 11, 0.4); color: rgba(251, 191, 36, 0.85); }
+.rtt-badge.more { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); }
+/* Бейдж-группа: клик раскрывает список машин */
+details.rtt-badge { display: block; border-radius: 8px; }
+details.rtt-badge > summary {
+    list-style: none; display: inline-flex; align-items: center;
+    gap: 0.3em; cursor: pointer; user-select: none;
+}
+details.rtt-badge > summary::-webkit-details-marker { display: none; }
+details.rtt-badge[open] > summary { text-decoration: underline dotted rgba(255, 255, 255, 0.35); text-underline-offset: 3px; }
+.rtt-carlist {
+    margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-muted);
+    line-height: 1.6; font-weight: 400;
+    display: flex; flex-wrap: wrap; gap: 0.2rem 0.55rem;
+    padding-top: 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rtt-carlist b { color: #4ade80; font-weight: 600; }
+.rtt-carlist .ico { width: 10px; height: 10px; vertical-align: -0.08em; }
+.rec-cars { display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem; }
 .rec-car-tag {
-    display: inline-flex; align-items: center; gap: 0.22em;
-    font-size: 0.73rem; padding: 0.18rem 0.45rem; border-radius: 5px;
+    display: inline-flex; align-items: center; gap: 0.24em;
+    font-size: 0.84rem; padding: 0.3rem 0.6rem; border-radius: 6px;
     border: 1px solid var(--border); color: var(--text-muted); background: rgba(255, 255, 255, 0.03);
 }
-.rec-car-tag .ico { width: 10px; height: 10px; }
+.rec-car-tag .ico { width: 11px; height: 11px; }
 .rec-car-tag.owned {
     border-color: rgba(34, 197, 94, 0.45); color: #4ade80;
     background: rgba(34, 197, 94, 0.1); font-weight: 600;
 }
 .rec-car-tag em { font-style: normal; opacity: 0.75; font-size: 0.68rem; }
-.rec-week-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.rec-car-tag.fit { border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.08); }
+.rec-car-tag.fit.owned { border-color: rgba(251, 191, 36, 0.65); }
+.rec-car-tag.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.06); }
+.car-fit-mark { display: inline-flex; align-items: center; margin-left: 0.15em; }
+.car-fit-mark .ico { width: 11px; height: 11px; color: #fbbf24; }
+.rec-week-chips { display: flex; flex-wrap: wrap; gap: 0.4rem 0.4rem; }
 .rec-wk-chip {
     display: inline-flex; align-items: center; justify-content: center; gap: 2px;
     min-width: 26px; text-align: center; font-size: 0.73rem; padding: 0.2rem 0.38rem;
@@ -115,13 +217,17 @@
 .rec-wk-chip .ico { width: 9px; height: 9px; }
 .rec-wk-chip.owned { color: #4ade80; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
 .rec-wk-chip.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text-main); font-weight: 700; }
-.rec-detail-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+.rec-detail-actions {
+    display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center;
+    margin-top: 0.35rem; padding-top: 0.9rem; border-top: 1px solid var(--border);
+}
 .rec-choose-btn { padding: 0.42rem 0.75rem; font-size: 0.76rem; }
-.rec-detail-actions .btn-mini { padding: 0.42rem 0.7rem; font-size: 0.76rem; }
-.rec-row-media { display: flex; align-items: stretch; gap: 0.45rem; flex-shrink: 0; min-width: 0; }
+.rec-detail-actions .btn-mini { padding: 0.48rem 0.8rem; font-size: 0.78rem; }
+.rec-detail-actions .btn-mini:last-child { margin-left: auto; }
+.rec-row-media { display: flex; align-items: stretch; gap: 0.45rem; min-width: 0; flex: 1 1 auto; max-width: 470px; }
 /* Пара мини-карточек «серия + трасса»: фото 16:9, название под ним и метка статуса трассы */
 .rec-media-card {
-    position: relative; width: 152px; flex-shrink: 0;
+    position: relative; flex: 1 1 0; min-width: 110px;
     display: flex; flex-direction: column;
     border-radius: 8px; overflow: hidden;
     border: 1px solid var(--border);
@@ -151,7 +257,7 @@
 .rec-media-mark.ok { background: #16a34a; }
 .rec-media-mark.locked { background: #d97706; }
 /* Правая часть строки: характеристики списком и кнопка «Подробнее» */
-.rec-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.32rem; }
+.rec-row-info { flex: 0 1 auto; min-width: 150px; display: flex; flex-direction: column; justify-content: center; gap: 0.3rem; }
 .rec-info-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.65rem; }
 .rec-fact {
     display: inline-flex; align-items: center; gap: 0.25rem;
@@ -160,6 +266,7 @@
 }
 .rec-fact .ico { width: 13px; height: 13px; flex-shrink: 0; }
 .rec-fact.ok { color: #4ade80; }
+.rec-fact.fit { color: #fbbf24; font-weight: 600; }
 .rec-fact.warn { color: #fbbf24; }
 .rec-fact.free { color: #22d3ee; }
 .rec-fact.muted { color: var(--text-muted); font-weight: 500; }

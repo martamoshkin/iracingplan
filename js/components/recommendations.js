@@ -16,12 +16,67 @@ import {
     licenseRequiredText
 } from '../domain/garage.js';
 import { getSeriesImage } from '../domain/schedule.js';
-import {
+import { TRACK_TYPES, classifyTrackType, carAffinity } from '../domain/trackTypes.js';import {
     recKey,
     recWeekForDate,
     formatRaceLength,
     collectRecommendations
 } from '../domain/recommendations.js';
+
+// Секция «Особенности трассы»: характер трассы, совет и соответствие машинам.
+// Бейджи группируются по типам машин; клик по бейджу раскрывает список машин.
+// Бейджи соответствия машин серии типу трассы: группировка по классам, но
+// привязка — персональная у каждой машины. Внутри класса может быть неоднородно
+// (Porsche/AMG vs BMW/McLaren): тогда loved-машины и hard-машины одного класса
+// попадут в разные бейджи. Показываем все машины серии, включая не из гаража
+// (они затемнены). Моноклассы бейджей не получают — там выбора нет.
+export function fitBadgesHtml(cars, typeId) {
+    const list = cars || [];
+    const affs = list.map(c => carAffinity(c.name));
+    const uniform = affs.length > 0 && affs.every(a =>
+        a && affs[0] && a.loved.join() === affs[0].loved.join() && a.hard.join() === affs[0].hard.join());
+    if (uniform) return '';
+    const groups = new Map();
+    for (const c of list) {
+        const aff = carAffinity(c.name);
+        if (!aff?.arch) continue;
+        const kind = aff.loved.includes(typeId) ? 'fit' : (aff.hard.includes(typeId) ? 'hard' : null);
+        if (!kind) continue;
+        const key = aff.arch.id + ':' + kind;
+        if (!groups.has(key)) groups.set(key, { label: aff.arch.label, kind, names: [] });
+        groups.get(key).names.push(c.name);
+    }
+    return [...groups.values()].map(g => {
+        const owned = g.names.filter(n => store.ownedCars.has(n));
+        const cls = g.kind === 'fit' ? (owned.length ? 'fit' : 'fit dim') : (owned.length ? 'hard' : 'hard dim');
+        const ico = g.kind === 'fit' ? icon('check') : icon('triangle-alert');
+        const what = g.kind === 'fit' ? 'раскрывает' : 'непросто для';
+        const n = g.names.length;
+        const ownTxt = owned.length ? ` • ${owned.length} в гараже` : ' • не в гараже';
+        const carsList = g.names
+            .map(nm => `<span>${store.ownedCars.has(nm) ? `<b>${esc(nm)} ${icon('check')}</b>` : esc(nm)}</span>`)
+            .join('');
+        return `<details class="rtt-badge ${cls}">
+            <summary>${ico} ${esc(what)} ${esc(g.label)} — ${n} ${getNoun(n, 'машина', 'машины', 'машин')}${esc(ownTxt)}</summary>
+            <div class="rtt-carlist">${carsList}</div>
+        </details>`;
+    }).join('');
+}
+
+function trackTypeSectionHtml(rec) {
+    const typeId = classifyTrackType(rec.track, rec.category);
+    const type = TRACK_TYPES[typeId];
+    if (!type) return '';
+    const fitBadges = fitBadgesHtml(rec.s.cars, typeId);
+    return `<div class="rec-detail-section">
+        <div class="rec-detail-label">${icon(type.icon)} Особенности трассы</div>
+        <div class="rec-track-type">
+            <div class="rtt-name">${icon(type.icon)} ${esc(type.label)}</div>
+            <div class="rtt-advice">${esc(type.advice)}</div>
+            ${fitBadges ? `<div class="rtt-badges">${fitBadges}</div>` : ''}
+        </div>
+    </div>`;
+}
 
 export function renderRecommendationDetails(rec, i) {
     const { s, a, category, week, date, base } = rec;
@@ -35,16 +90,29 @@ export function renderRecommendationDetails(rec, i) {
         : null;
     const userLic = a.license && a.license.discipline ? a.license.user : null;
     const licenseLineHtml = disciplineInfo
-        ? `${icon('id-card')} Лицензия: требуется ${esc(licenseRequiredText(reqLic))}${disciplineInfo ? ` (${esc(disciplineInfo.name)})` : ''} • ваша: ${esc(licenseRequiredText(userLic))} ${icon('check')}`
-        : `${icon('id-card')} Лицензия не требуется`;
+        ? `требуется <b>${esc(licenseRequiredText(reqLic))}</b> <span class="rdi-dim">(${esc(disciplineInfo.name)})</span> • ваша: <b class="${(a.license && a.license.ok) ? 'ok' : 'warn'}">${esc(licenseRequiredText(userLic))}</b> ${(a.license && a.license.ok) ? icon('check') : icon('x')}`
+        : 'не требуется';
     const freq = s.frequency || (s.timeslots && s.timeslots.raw) || '';
     const flags = (s.flags || []).map(f => {
         const label = f === 'Team racing' ? `${icon('users')} Командные заезды` : (f === 'Heat racing' ? `${icon('flame')} Хит-заезды` : esc(f));
         return `<span class="card-badge badge-muted">${label}</span>`;
     }).join('');
+    const typeId = classifyTrackType(rec.track, rec.category);
+    const isFit = (name) => !!carAffinity(name)?.loved.includes(typeId);
+    const isHard = (name) => !!carAffinity(name)?.hard.includes(typeId);
+    // Пометки нужны только в смешанных сериях: если каждая машина серии
+    // одинаково подходит к трассе — помечать всех нет смысла.
+    const showFitMarks = !s.cars.every(c => isFit(c.name));
     const carsHtml = s.cars.map(c => {
         const own = store.ownedCars.has(c.name);
-        return `<span class="rec-car-tag${own ? ' owned' : ''}">${own ? icon('check') + ' ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}</span>`;
+        const fit = showFitMarks && isFit(c.name);
+        const hard = showFitMarks && !fit && isHard(c.name);
+        const mark = fit
+            ? ` <span class="car-fit-mark" title="Раскрывается на этой трассе">${icon('sparkles')}</span>`
+            : (hard ? ` <span class="car-fit-mark" title="Машине тяжело на этой трассе">${icon('triangle-alert')}</span>` : '');
+        const tip = fit ? ' title="Эта машина раскрывается на данной трассе"'
+            : (hard ? ' title="Эта машина слабее на данной трассе"' : '');
+        return `<span class="rec-car-tag${own ? ' owned' : ''}${fit ? ' fit' : ''}${hard ? ' warn' : ''}"${tip}>${own ? icon('check') + ' ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}${mark}</span>`;
     }).join('');
     const weekChips = s.tracks.map(t => {
         const tb = getTrackBase(t);
@@ -59,28 +127,50 @@ export function renderRecommendationDetails(rec, i) {
             <div class="rec-detail-track">
                 ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
                 <div class="rec-detail-track-info">
-                    <div class="rec-detail-kicker">Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
+                    <div class="rec-detail-kicker">${icon('calendar')} Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
                     <div class="rec-detail-series">${icon('trophy')} ${esc(s.series)}</div>
                     <div class="rec-detail-track-name">${icon('flag')} ${esc(rec.track)}</div>
                     <div class="rec-detail-badges">
                         <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>
-                        ${trackLen ? `<span class="card-badge badge-muted">${icon('flag')} Заезд: ${esc(trackLen)}</span>` : ''}
+                        ${trackLen ? `<span class="card-badge badge-muted">${icon('timer')} Заезд: ${esc(trackLen)}</span>` : ''}
                         ${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}
                         ${trackOwned ? `<span class="card-badge badge-owned">Трасса в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
                         ${a.carOwned ? `<span class="card-badge badge-owned">Машина в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Машина не куплена</span>'}
                     </div>
-                    <div class="rec-detail-line">${licenseLineHtml}</div>
-                    ${freq ? `<div class="rec-detail-line">${icon('clock')} ${esc(freq)}</div>` : ''}
+                    <div class="rec-detail-grid">
+                        <div class="rec-detail-item wide">
+                            <span class="rdi-label">${icon('id-card')} Лицензия</span>
+                            <span class="rdi-val">${licenseLineHtml}</span>
+                        </div>
+                        ${freq ? `<div class="rec-detail-item wide">
+                            <span class="rdi-label">${icon('clock')} Расписание</span>
+                            <span class="rdi-val">${esc(freq)}</span>
+                        </div>` : ''}
+                    </div>
                     ${flags ? `<div class="rec-detail-badges">${flags}</div>` : ''}
                 </div>
             </div>
             ${knowledgeControlHtml(base, 'rec', i)}
+            ${trackTypeSectionHtml(rec)}
             <div class="rec-detail-section">
-                <div class="rec-detail-label">Машины серии <span class="rec-detail-hint">${icon('check')} — есть в гараже${a.full ? ' • весь сезон доступен' : ` • доступно недель: ${a.ownedWeeks}/${a.total}`}</span></div>
+                <div class="rec-detail-head">
+                    <div class="rec-detail-label">${icon('car')} Машины серии</div>
+                    <div class="rec-legend">
+                        <span class="rec-legend-chip">${icon('check')} в гараже</span>
+                        ${showFitMarks ? `<span class="rec-legend-chip">${icon('sparkles')} раскрывается здесь</span>` : ''}
+                        <span class="rec-legend-chip">${icon('calendar')} ${a.full ? 'весь сезон' : `${a.ownedWeeks}/${a.total} нед.`}</span>
+                    </div>
+                </div>
                 <div class="rec-cars">${carsHtml}</div>
             </div>
             <div class="rec-detail-section">
-                <div class="rec-detail-label">Недели серии <span class="rec-detail-hint">${icon('check')} — трасса в гараже, рамка — эта неделя</span></div>
+                <div class="rec-detail-head">
+                    <div class="rec-detail-label">${icon('calendar')} Недели серии</div>
+                    <div class="rec-legend">
+                        <span class="rec-legend-chip">${icon('check')} трасса в гараже</span>
+                        <span class="rec-legend-chip current">${icon('target')} эта неделя</span>
+                    </div>
+                </div>
                 <div class="rec-week-chips">${weekChips}</div>
             </div>
             <div class="rec-detail-actions">
@@ -100,7 +190,7 @@ export function renderRecommendationsTab() {
     const hidePast = !recDate && !!state.recHidePast;
     const status = state.filter;
     const season = store.scheduleData.season || '';
-    const all = collectRecommendations({
+    const collected = collectRecommendations({
         categories: catFilter,
         licenses: licFilter,
         status,
@@ -108,6 +198,11 @@ export function renderRecommendationsTab() {
         recDate,
         hidePast
     });
+    // Фильтр по уровню знания трассы (мультивыбор, пусто — любой уровень).
+    const knowFilter = (state.recKnowledge || []).map(Number);
+    const all = knowFilter.length
+        ? collected.filter(r => knowFilter.includes(store.trackKnowledge.get(r.base) || 0))
+        : collected;
 
     store.recommendationView = all;
 
@@ -125,8 +220,8 @@ export function renderRecommendationsTab() {
             const when = recDateLabel || recDate;
             if (dateWeek == null) {
                 hint = `На ${when} в расписании нет недели сезона. Снимите дату, чтобы посмотреть все недели.`;
-            } else if (catFilter.length || licFilter.length || q) {
-                hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категорий, лицензий или поиска. Снимите дату или измените фильтры.`;
+            } else if (catFilter.length || licFilter.length || knowFilter.length || q) {
+                hint = `На ${when} (неделя ${dateWeek}) нет серий с текущими фильтрами категорий, лицензий, знания трасс или поиска. Снимите дату или измените фильтры.`;
             } else {
                 hint = `На ${when} (неделя ${dateWeek}) нет серий, доступных с вашей лицензией и гаражом. Снимите дату, чтобы посмотреть другие недели.`;
             }
@@ -226,6 +321,12 @@ export function renderRecommendationsTab() {
                     ? `<span class="rec-fact free">${icon('circle-check')} Весь сезон</span>`
                     : `<span class="rec-fact muted">${icon('calendar')} Недель: ${a.ownedWeeks}/${a.total}</span>`
             ].join('');
+            const rowLen = formatRaceLength(rec.trackLength);
+            const factsMid = [
+                rec.date ? `<span class="rec-fact muted">${icon('calendar')} ${esc(formatDate(rec.date))}</span>` : '',
+                rowLen ? `<span class="rec-fact muted">${icon('flag')} ${esc(rowLen)}</span>` : '',
+                rec.fitTop ? `<span class="rec-fact fit">${icon('sparkles')} Идеально для гаража</span>` : ''
+            ].filter(Boolean).join('');
             const key = recKey(rec);
             const expanded = state.recExpanded === key;
             const trackCardTip = `Трасса: ${trackLabel}${trackOwned ? ' • в гараже' : ' • не куплена'}`;
@@ -247,9 +348,10 @@ export function renderRecommendationsTab() {
                         </div>
                         <div class="rec-row-info">
                             <div class="rec-info-line">${factsTop}</div>
+                            ${factsMid ? `<div class="rec-info-line">${factsMid}</div>` : ''}
                             <div class="rec-info-line">${factsBottom}</div>
                         </div>
-                        <button type="button" class="rec-expand-btn" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть ' + icon('chevron-up') : 'Подробнее ' + icon('chevron-down')}</button>
+                        <button type="button" class="rec-expand-btn${expanded ? ' open' : ''}" title="${expanded ? 'Свернуть детали' : 'Подробнее о заезде'}" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть' : 'Подробнее'} ${icon('chevron-down')}</button>
                     </div>
                     ${expanded ? renderRecommendationDetails(rec, i) : ''}
                 </div>`;

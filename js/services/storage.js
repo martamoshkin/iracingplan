@@ -145,6 +145,7 @@ export function saveRecFilters() {
         localStorage.setItem(REC_FILTERS_KEY, JSON.stringify({
             categories: Array.isArray(state.recCategories) ? state.recCategories : [],
             licenses: Array.isArray(state.recLicenses) ? state.recLicenses : [],
+            knowledge: Array.isArray(state.recKnowledge) ? state.recKnowledge : [],
             status: state.filter || 'available',
             hidePast: !!state.recHidePast
         }));

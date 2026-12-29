@@ -269,7 +269,11 @@
     transition: all 0.15s ease;
 }
 
-.dp-legend-btn:hover {
+.dp-legend-btn:disabled {
+    opacity: 0.45; cursor: not-allowed;
+}
+
+.dp-legend-btn:hover:not(:disabled) {
     color: var(--accent);
     background: rgba(239, 68, 68, 0.08);
 }

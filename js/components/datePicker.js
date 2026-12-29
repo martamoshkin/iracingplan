@@ -1,9 +1,9 @@
 // Кастомный тёмный календарь для поля «Дата» в сайдбаре (вместо системного пикера).
 // Сам <input type="date"> остаётся источником значения: все изменения идут через
 // dateInput.value + событие change, поэтому остальной код приложения не меняется.
-import { store } from '../core/store.js';
+import { store, state } from '../core/store.js';
 import { MONTH_NOM, MONTH_GEN, WEEKDAY_SHORT } from '../core/config.js';
-import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, esc } from '../core/utils.js';
+import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange, esc } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
 import { getCurrentTrack } from '../domain/schedule.js';
@@ -60,6 +60,20 @@ function cursorFromDate() {
     return { year: n.getFullYear(), month: n.getMonth() };
 }
 
+// Почему день нельзя выбрать: прошло, вне недели этапа или неделя закрыта.
+// Пустая строка — день доступен.
+function dayBlocked(iso) {
+    if (isDayPast(iso)) return 'Дата уже прошла';
+    if (state.sessionKind !== 'series') return '';
+    const track = getCurrentTrack();
+    if (!track || !isIsoDate(track.date)) return '';
+    if (!isDateInTrackWeek(iso, track)) {
+        return `Этап «${track.track}» доступен только ${formatWeekRange(track.date)}`;
+    }
+    if (isTrackWeekClosed(iso)) return 'Эта неделя этапа уже прошла';
+    return '';
+}
+
 function renderDatePicker() {
     if (!cursor) return;
     const { year, month } = cursor;
@@ -84,7 +98,8 @@ function renderDatePicker() {
         const iso = isoLocal(d);
         const wd = d.getDay();
         const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
-        const locked = isDayPast(iso) || (inWeek && isTrackWeekClosed(iso));
+        const blockedReason = dayBlocked(iso);
+        const locked = !!blockedReason;
         const cls = ['dp-day',
             d.getMonth() !== month ? 'other' : '',
             (wd === 0 || wd === 6) ? 'weekend' : '',
@@ -93,7 +108,7 @@ function renderDatePicker() {
             (inWeek && !locked) ? 'can-add' : '',
             locked ? 'locked' : '',
             byDate.has(iso) ? 'has-session' : ''].filter(Boolean).join(' ');
-        days += `<button type="button" class="${cls}" data-iso="${iso}" ${locked ? 'disabled title="Дата уже прошла или неделя закрыта"' : `onclick="dpSelect('${iso}')"`}>${d.getDate()}</button>`;
+        days += `<button type="button" class="${cls}" data-iso="${iso}" ${locked ? `disabled title="${esc(blockedReason)}"` : `onclick="dpSelect('${iso}')"`}>${d.getDate()}</button>`;
     }
 
     picker.innerHTML = `
@@ -109,7 +124,7 @@ function renderDatePicker() {
         <div class="dp-grid">${days}</div>
         <div class="dp-foot">
             <span class="dp-legend"><i class="dp-dot"></i> есть заезд</span>
-            <button type="button" class="dp-legend-btn" onclick="dpSelect('${today}')">Сегодня</button>
+            <button type="button" class="dp-legend-btn" ${dayBlocked(today) ? `disabled title="${esc(dayBlocked(today))}"` : ''} onclick="dpSelect('${today}')">Сегодня</button>
         </div>`;
 }
 
@@ -117,6 +132,20 @@ export function openDatePicker() {
     if (!wrap || !picker) return;
     chipAnchor = null;
     cursor = cursorFromDate();
+    // Если выбранная дата не подходит к комбинации серия+трасса (вне недели этапа,
+    // прошлая или закрытая неделя) — пикер открывается на месяце недели этапа,
+    // а дата подменяется на старт недели.
+    if (state.sessionKind === 'series') {
+        const track = getCurrentTrack();
+        if (track && isIsoDate(track.date)) {
+            if (dayBlocked(dateInput.value)) {
+                dateInput.value = track.date;
+                dateInput.dispatchEvent(new Event('change'));
+            }
+            const p = track.date.split('-').map(Number);
+            cursor = { year: p[0], month: p[1] - 1 };
+        }
+    }
     renderDatePicker();
     // В компактном сайдбаре попап шире полоски: позиционируем фиксированно у поля.
     if (document.body.classList.contains('sb-compact')) {
@@ -181,6 +210,7 @@ window.dpTodayMonth = () => {
     renderDatePicker();
 };
 window.dpSelect = (iso) => {
+    if (dayBlocked(iso)) return; // страховка: прямой вызов с недоступной датой
     dateInput.value = iso;
     dateInput.dispatchEvent(new Event('change'));
     cursor = cursorFromDate();
@@ -195,7 +225,9 @@ dateInput.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); openDatePicker(); }
 });
 document.addEventListener('click', (e) => {
-    if (!picker.hidden && !wrap.contains(e.target) && !(chipAnchor && chipAnchor.contains(e.target))) closeDatePicker();
+    // e.target.isConnected: клик по кнопке пикера перерисовывает его содержимое,
+    // кнопка удаляется из DOM и без этой проверки клик считается «мимо».
+    if (!picker.hidden && e.target.isConnected && !wrap.contains(e.target) && !(chipAnchor && chipAnchor.contains(e.target))) closeDatePicker();
 });
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !picker.hidden) closeDatePicker();

@@ -1,0 +1,21 @@
+/* Кастомные тултипы вместо системных title */
+#tooltip {
+    position: fixed; z-index: 400;
+    max-width: 280px;
+    background: #18181d; color: #f4f4f5;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 0.38rem 0.6rem;
+    font-family: inherit; font-size: 0.74rem; font-weight: 500;
+    line-height: 1.45; white-space: pre-line;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    opacity: 0; transform: translateY(3px) scale(0.97);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+#tooltip.show { opacity: 1; transform: translateY(0) scale(1); }
+body.light #tooltip {
+    background: #1e293b; color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+}

@@ -5,10 +5,12 @@ import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange,
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml, getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
-import { getSessionVisuals, findSeriesForSession, getSeriesTimeslots, describeTimeslots } from '../domain/schedule.js';
+import { getSessionVisuals, findSeriesForSession, getSeriesTimeslots, describeTimeslots, generateSlotsForDate } from '../domain/schedule.js';
 import { TRACK_TYPES, classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { fitBadgesHtml } from './recommendations.js';
 import { renderCalendar } from './calendar.js';
+import { saveSessions } from '../services/storage.js';
+import { showToast } from './toast.js';
 
 // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
 let expandedSessionId = null;
@@ -81,6 +83,90 @@ function sessionCarBadgeHtml(carName, typeId) {
 }
 
 // Блок подробностей сессии: данные заезда + блок «Подготовка к заезду» + особенности трассы.
+// Перевыбор машины и таймслота прямо в карточке: sessionMenu — какое меню открыто.
+let sessionMenu = null; // { id, kind: 'car' | 'slot' }
+
+function sessionCarOptions(session) {
+    if (session.kind === 'training') return [...store.ownedCars];
+    const s = findSeriesForSession(session);
+    return s ? (s.cars || []).map(c => c.name) : [session.car];
+}
+
+function sessionMenuHtml(session) {
+    if (!sessionMenu || String(sessionMenu.id) !== String(session.id)) return '';
+    if (sessionMenu.kind === 'car') {
+        const cars = sessionCarOptions(session);
+        return `<div class="sd-menu" onclick="event.stopPropagation()">
+            <div class="sd-menu-title">${icon('car')} Машина для этого заезда</div>
+            <div class="sd-menu-chips">
+                ${cars.map((name, i) => `<button type="button" class="sd-menu-chip${name === session.car ? ' on' : ''}" onclick="applySessionCar(${session.id}, ${i})">${esc(name)}</button>`).join('')}
+            </div>
+        </div>`;
+    }
+    // таймслоты серии на дату заезда; занятые другими заездами — помечены
+    const s = session.kind === 'training' ? null : findSeriesForSession(session);
+    const slots = s ? generateSlotsForDate(s, session.date) : [];
+    const busyBy = (local) => store.sessions.find(x => x.id !== session.id && x.date === session.date && x.time === local);
+    const hasCurrent = session.time && !slots.some(sl => sl.local === session.time);
+    return `<div class="sd-menu" onclick="event.stopPropagation()">
+        <div class="sd-menu-title">${icon('clock')} Таймслоты на дату заезда</div>
+        ${slots.length ? `<div class="sd-menu-chips">
+            ${slots.map(sl => {
+                const busy = busyBy(sl.local);
+                const isCur = sl.local === session.time;
+                if (busy && !isCur) {
+                    return `<button type="button" class="sd-menu-chip busy" disabled title="Занято другим заездом (${esc(busy.time)})">${esc(sl.local)}<small>занято</small></button>`;
+                }
+                return `<button type="button" class="sd-menu-chip${isCur ? ' on' : ''}" onclick="applySessionSlot(${session.id}, '${sl.local}')">${esc(sl.local)}${isCur ? '<small>текущее</small>' : `<small>${esc(sl.utc)} UTC</small>`}</button>`;
+            }).join('')}
+            ${hasCurrent ? `<button type="button" class="sd-menu-chip on" disabled title="Нестандартное время этого заезда">${esc(session.time)}<small>текущее</small></button>` : ''}
+        </div>` : `<div class="sd-menu-empty">${s ? 'Для этой даты таймслотов серии нет.' : 'Для тренировки время задаётся при создании заезда.'}</div>`}
+    </div>`;
+}
+
+export function toggleSessionMenu(id, kind, ev) {
+    if (ev) ev.stopPropagation();
+    const same = sessionMenu && String(sessionMenu.id) === String(id) && sessionMenu.kind === kind;
+    sessionMenu = same ? null : { id, kind };
+    rerenderPreservingView();
+}
+
+export function applySessionCar(id, idx, ev) {
+    if (ev) ev.stopPropagation();
+    const sess = store.sessions.find(x => String(x.id) === String(id));
+    const name = sessionCarOptions(sess || {})[idx];
+    if (sess && name) sess.car = name;
+    sessionMenu = null;
+    saveSessions();
+    rerenderPreservingView();
+}
+
+export function applySessionSlot(id, time, ev) {
+    if (ev) ev.stopPropagation();
+    const sess = store.sessions.find(x => String(x.id) === String(id));
+    if (!sess) return;
+    const m = String(time || '').match(/(\d{1,2})[:.](\d{2})/);
+    if (!m) {
+        showToast('Не удалось определить время — выберите слот из списка');
+        return;
+    }
+    sess.time = `${String(m[1]).padStart(2, '0')}:${m[2]}`;
+    sessionMenu = null;
+    saveSessions();
+    rerenderPreservingView();
+}
+
+// Перерисовать список, сохранив прокрутку и открытые подробности.
+// Анимацию появления карточек на это обновление глушим (флаг снимет следующая
+// обычная перерисовка — снятие класса после рендера само перезапускает анимацию).
+function rerenderPreservingView() {
+    const main = document.querySelector('.main');
+    const y = main ? main.scrollTop : window.scrollY;
+    suppressAnim = true;
+    renderSessions();
+    if (main) main.scrollTop = y; else window.scrollTo(0, y);
+}
+
 function sessionDetailsHtml(session, isOpen) {
     const training = session.kind === 'training';
     const typeId = classifyTrackType(session.track, session.category);
@@ -107,6 +193,13 @@ function sessionDetailsHtml(session, isOpen) {
     facts.push(ownChip(carOwned, 'Машина в гараже', 'Машина не куплена'));
     facts.push(ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена'));
     const factsHtml = `<div class="sd-facts">${facts.join('')}</div>`;
+    // Перевыбор машины и таймслота прямо в карточке
+    const editRow = `
+        <div class="sd-edit" onclick="event.stopPropagation()">
+            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'car' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'car', event)" title="Выбрать другую машину из серии">${icon('car')} ${esc(session.car)} ${icon('pencil')}</button>
+            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'slot' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'slot', event)" title="Выбрать другое время старта">${icon('clock')} ${session.time ? esc(session.time) : 'время не указано'} ${icon('pencil')}</button>
+        </div>
+        ${sessionMenuHtml(session)}`;
     // Подготовка к заезду: тип, особенности серии, расписание, ссылка
     const prepItems = [];
     if (s) {
@@ -155,6 +248,7 @@ function sessionDetailsHtml(session, isOpen) {
     return `
         <div class="session-details"${isOpen ? '' : ' hidden'}>
             ${factsHtml}
+            ${editRow}
             ${prepHtml}
             ${goalHtml}
             ${typeHtml}
@@ -191,7 +285,12 @@ export function renderBulkBar(total) {
     `;
 }
 
+// Флаг: следующая перерисовка списка — без анимации появления карточек (анти-мерцание).
+let suppressAnim = false;
+
 export function renderSessions() {
+    sessionList.classList.toggle('no-anim', suppressAnim);
+    suppressAnim = false;
     renderCalendar();
     sessionList.innerHTML = '';    const sessions = store.sessions;
     if (sessions.length === 0) {

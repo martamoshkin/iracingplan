@@ -6,10 +6,14 @@ import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../co
 import { refreshTimeslots } from '../components/timeslots.js';
 import { renderCalendar, calGoToTrackWeek } from '../components/calendar.js';
 import { showToast } from '../components/toast.js';
-import { saveUiState } from '../services/storage.js';
-import { getCurrentSeries } from '../domain/schedule.js';
+import { saveUiState, saveSessions } from '../services/storage.js';
+import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate, trackWeekError } from '../domain/schedule.js';
+import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { recKey } from '../domain/recommendations.js';
 import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
+import { isIsoDate, todayIso } from '../core/utils.js';
+import { renderSessions, ensureSessionVisible } from '../components/sessions.js';
+import { updateStats } from '../components/stats.js';
 
 export function toggleRecDetails(i) {
     const rec = store.recommendationView[i];
@@ -137,10 +141,63 @@ export function chooseRecommendation(i) {
     }
 
     syncDateToTrack();
+
+    // Конкретная дата выбрана в фильтре подбора и подходит этой трассе —
+    // сразу добавляем заезд в план, не заставляя жать «Добавить» в форме.
+    const track = getCurrentTrack();
+    const recDate = state.recDate;
+    if (recDate && isIsoDate(recDate) && track && !trackWeekError(recDate, track)) {
+        quickAddFromRec(series, track, recDate);
+        dateInput.value = recDate;
+    }
+
     closePicker();
     refreshSelectors();
     // Календарь сам переезжает к выбранной неделе: месяц в месячном виде,
     // неделя в недельном, день в дневном.
     calGoToTrackWeek();
     saveUiState();
+}
+
+// Прямое добавление заезда из подбора по выбранной дате.
+function quickAddFromRec(series, track, iso) {
+    const car = getCurrentCar();
+    if (!car) return;
+    const licInfo = getLicenseInfo(series);
+    if (!licInfo.ok) {
+        const proceed = confirm(`Серия «${series.series}» требует лицензию ${licenseRequiredText(licInfo.required)}, а у вас ${licenseRequiredText(licInfo.user)}. Добавить заезд всё равно?`);
+        if (!proceed) return;
+    }
+    // Время: ближайший слот серии на эту дату (сейчас, если дата — сегодня).
+    const slots = generateSlotsForDate(series, iso);
+    let time = slots.length ? slots[0].local : '';
+    if (iso === todayIso() && slots.length) {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const next = slots.find(sl => {
+            const p = sl.local.split(':').map(Number);
+            return p[0] * 60 + p[1] >= nowMin;
+        });
+        time = (next || slots[slots.length - 1]).local;
+    }
+    const session = {
+        id: Date.now(),
+        date: iso,
+        category: state.category,
+        series: series.series,
+        car: car.name,
+        track: track.track,
+        week: track.week,
+        time,
+        goal: '',
+        goalType: '',
+        completed: false
+    };
+    store.sessions.push(session);
+    saveSessions();
+    ensureSessionVisible(session.id);
+    renderSessions();
+    updateStats();
+    const when = time ? `, ${time}` : '';
+    showToast('Заезд добавлен', `${series.series} · ${iso}${when}`);
 }

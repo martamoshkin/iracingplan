@@ -198,6 +198,9 @@ body.light .session-item.completed { background: rgba(34, 197, 94, 0.07); }
 
 /* Подсветка карточки, к которой прокрутили из календаря */
 .session-item.flash { animation: sessionFlash 1.8s ease; }
+/* Обновление списка из меню карточки — без анимаций появления.
+   Важно: база карточки opacity:0/transform — при отключённой анимации задаём видимость явно. */
+.session-list.no-anim .session-item { animation: none; opacity: 1; transform: none; }
 @keyframes sessionFlash {
     0%, 55% { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.55), 0 0 22px rgba(6, 182, 212, 0.3); }
     100% { border-color: var(--border); box-shadow: none; }
@@ -283,6 +286,56 @@ body.light .session-item.completed { background: rgba(34, 197, 94, 0.07); }
 .session-details[hidden] { display: none; }
 /* Чипы фактов в подробностях */
 .sd-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: center; }
+
+/* Перевыбор машины и таймслота в подробностях заезда */
+.sd-edit {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem;
+}
+.sd-edit-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: inherit; font-size: 0.8rem; font-weight: 600;
+    color: var(--text-muted); background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed var(--border); border-radius: 8px;
+    padding: 0.32rem 0.6rem; cursor: pointer; transition: all 0.15s ease;
+    max-width: 100%;
+}
+.sd-edit-btn .ico { width: 13px; height: 13px; flex-shrink: 0; }
+.sd-edit-btn .ico:last-child { width: 11px; height: 11px; opacity: 0.6; }
+.sd-edit-btn:hover { color: var(--text-main); border-color: var(--accent); border-style: solid; }
+.sd-edit-btn.open { color: var(--text-main); border-color: var(--accent); border-style: solid; background: rgba(239, 68, 68, 0.08); }
+
+.sd-menu {
+    margin-top: 0.45rem; padding: 0.55rem 0.65rem;
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px;
+}
+.sd-menu-title {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.45rem;
+}
+.sd-menu-title .ico { width: 12px; height: 12px; color: var(--cyan); }
+.sd-menu-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sd-menu-chip {
+    display: inline-flex; align-items: baseline; gap: 0.35rem;
+    font-family: inherit; font-size: 0.8rem; font-weight: 600;
+    color: var(--text-main); background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.3rem 0.55rem; cursor: pointer; transition: all 0.14s ease;
+}
+.sd-menu-chip small { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); }
+.sd-menu-chip:hover { border-color: var(--cyan); }
+.sd-menu-chip.on { border-color: rgba(34, 197, 94, 0.6); background: rgba(34, 197, 94, 0.1); }
+.sd-menu-chip.on small { color: var(--success); }
+.sd-menu-chip.busy {
+    opacity: 0.55; cursor: not-allowed;
+    border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.06);
+    text-decoration: line-through;
+}
+.sd-menu-chip.busy small { color: var(--accent); text-decoration: none; }
+.sd-menu-empty { font-size: 0.8rem; color: var(--text-muted); }
+body.light .sd-edit-btn { background: rgba(0, 0, 0, 0.02); }
+body.light .sd-menu { background: rgba(0, 0, 0, 0.02); }
+body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 .sd-fact {
     display: inline-flex; align-items: center; gap: 0.35em;
     font-size: 0.8rem; font-weight: 600;

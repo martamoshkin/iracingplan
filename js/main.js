@@ -10,7 +10,7 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails } from './components/sessions.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot } from './components/sessions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
@@ -36,6 +36,7 @@ import { exportPlanJson, triggerImportPlan, importPlanJson } from './features/ba
 import { exportIcs, exportSessionIcs } from './features/ics.js';
 import { openTodoistExport, closeTodoistModal, isTodoistOpen } from './features/todoist.js';
 import { startOnboarding, maybeStartOnboarding } from './components/onboarding.js';
+import './components/tooltip.js';
 import { esc } from './core/utils.js';
 
 async function init() {
@@ -153,6 +154,7 @@ Object.assign(window, {
     closePlanForm,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
+    toggleSessionMenu, applySessionCar, applySessionSlot,
     toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats

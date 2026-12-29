@@ -251,3 +251,20 @@
 .sess-chip.link { color: var(--text-muted); text-decoration: none; cursor: pointer; }
 a.sess-chip:hover { border-color: var(--accent); color: var(--text-main); background: rgba(239, 68, 68, 0.08); }
 .btn-icon.ics:hover { background: rgba(6, 182, 212, 0.18); color: var(--cyan); border-color: rgba(6, 182, 212, 0.5); }
+
+/* Пагинация плана: «Показать ещё» */
+.plan-more-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+    padding: 0.35rem 0 0.2rem;
+}
+.plan-more-info { font-size: 0.8rem; color: var(--text-muted); }
+.plan-more {
+    font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    padding: 0.42rem 1rem; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main); transition: all 0.15s ease;
+}
+.plan-more:hover { border-color: var(--accent); color: var(--accent); background: rgba(239, 68, 68, 0.07); }
+body.light .plan-more { background: #ffffff; border-color: rgba(0, 0, 0, 0.18); color: #27272a; }
+body.light .plan-more:hover { border-color: #dc2626; color: #b91c1c; background: rgba(220, 38, 38, 0.06); }
+body.light .plan-more-info { color: #4b5563; }

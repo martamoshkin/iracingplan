@@ -13,9 +13,36 @@ import { renderCalendar } from './calendar.js';
 // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
 let expandedSessionId = null;
 
+// Пагинация плана: карточки показываются порциями, дальше — кнопка «Показать ещё».
+const PLAN_PAGE_SIZE = 10;
+let planVisibleCount = PLAN_PAGE_SIZE;
+
+function sortPlanSessions() {
+    return [...store.sessions].sort((a, b) => {
+        const byDate = String(a.date || '').localeCompare(String(b.date || ''));
+        if (byDate !== 0) return byDate;
+        return String(a.time || '').localeCompare(String(b.time || ''));
+    });
+}
+
+// Гарантировать, что сессия попадает в отображаемую порцию (например, только что добавленная).
+export function ensureSessionVisible(id) {
+    const idx = sortPlanSessions().findIndex(s => Number(s.id) === Number(id));
+    if (idx >= 0 && idx >= planVisibleCount) {
+        planVisibleCount = (Math.floor(idx / PLAN_PAGE_SIZE) + 1) * PLAN_PAGE_SIZE;
+    }
+}
+
+// Кнопка «Показать ещё»: увеличить порцию и перерисовать план.
+export function planShowMore() {
+    planVisibleCount += PLAN_PAGE_SIZE;
+    renderSessions();
+}
+
 // Показать подробности сессии из календаря: раскрыть карточку в плане и прокрутить к ней.
 export function revealSessionDetails(id) {
     expandedSessionId = Number(id);
+    ensureSessionVisible(id);
     renderSessions();
     requestAnimationFrame(() => {
         const item = document.querySelector(`.session-item[data-session-id="${expandedSessionId}"]`);
@@ -164,15 +191,12 @@ export function renderSessions() {
         return;
     }
 
-    const sorted = [...sessions].sort((a, b) => {
-        const byDate = String(a.date || '').localeCompare(String(b.date || ''));
-        if (byDate !== 0) return byDate;
-        return String(a.time || '').localeCompare(String(b.time || ''));
-    });
+    const sorted = sortPlanSessions();
+    const visible = sorted.slice(0, planVisibleCount);
     document.getElementById('sessionCount').textContent =
         `${sorted.length} ${getNoun(sorted.length, 'сессия', 'сессии', 'сессий')}`;
 
-    sorted.forEach((session, index) => {
+    visible.forEach((session, index) => {
         const el = document.createElement('div');
         const training = session.kind === 'training';
         const meta = training
@@ -275,4 +299,17 @@ export function renderSessions() {
         `;
         sessionList.appendChild(el);
     });
+
+    // Подвал пагинации: «Показать ещё», если за пределами порции остались сессии.
+    if (sorted.length > visible.length) {
+        const rest = sorted.length - visible.length;
+        const foot = document.createElement('div');
+        foot.className = 'plan-more-wrap';
+        foot.innerHTML = `
+            <span class="plan-more-info">Показано ${visible.length} из ${sorted.length}</span>
+            <button type="button" class="plan-more" onclick="planShowMore()">
+                Показать ещё ${Math.min(PLAN_PAGE_SIZE, rest)} ${getNoun(Math.min(PLAN_PAGE_SIZE, rest), 'сессию', 'сессии', 'сессий')}
+            </button>`;
+        sessionList.appendChild(foot);
+    }
 }

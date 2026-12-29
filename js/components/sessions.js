@@ -1,6 +1,6 @@
 // Список карточек запланированных сессий.
 import { store } from '../core/store.js';
-import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessionGoalText } from '../core/config.js';
 import { esc, imgTag, getNoun, formatDate, getSessionDateParts } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
@@ -45,6 +45,7 @@ function sessionCarBadgeHtml(carName, typeId) {
 
 // Блок подробностей сессии: полная информация + особенности трассы с советом.
 function sessionDetailsHtml(session, isOpen) {
+    const training = session.kind === 'training';
     const typeId = classifyTrackType(session.track, session.category);
     const type = TRACK_TYPES[typeId];
     const visuals = getSessionVisuals(session);
@@ -54,15 +55,24 @@ function sessionDetailsHtml(session, isOpen) {
     const ownChip = (ok, okText, warnText) => ok
         ? `<span class="sd-chip ok">${icon('check')} ${okText}</span>`
         : `<span class="sd-chip warn">${icon('lock')} ${warnText}</span>`;
-    const rows = [
-        ['calendar', 'Дата', formatDate(session.date)],
-        ['clock', 'Время', session.time || 'не указано'],
-        [CATEGORY_META[session.category]?.icon || 'flag', 'Категория', session.category || '—'],
-        ['trophy', 'Неделя', session.week ? `неделя ${session.week}` : '—'],
-        ['trophy', 'Серия', session.series || '—'],
-        ['car', 'Машина', session.car || '—'],
-        ['route', 'Трасса', session.track || '—']
-    ].map(([ic, label, val]) => `
+    const rowDefs = training
+        ? [
+            ['calendar', 'Дата', formatDate(session.date)],
+            ['clock', 'Время', session.time || 'не указано'],
+            ['wrench', 'Тип', 'Тренировка трассы'],
+            ['car', 'Машина', session.car || '—'],
+            ['route', 'Трасса', session.track || '—']
+        ]
+        : [
+            ['calendar', 'Дата', formatDate(session.date)],
+            ['clock', 'Время', session.time || 'не указано'],
+            [CATEGORY_META[session.category]?.icon || 'flag', 'Категория', session.category || '—'],
+            ['trophy', 'Неделя', session.week ? `неделя ${session.week}` : '—'],
+            ['trophy', 'Серия', session.series || '—'],
+            ['car', 'Машина', session.car || '—'],
+            ['route', 'Трасса', session.track || '—']
+        ];
+    const rows = rowDefs.map(([ic, label, val]) => `
         <div class="sd-row">
             <span class="sd-label">${icon(ic)} ${esc(label)}</span>
             <span class="sd-val">${esc(val)}</span>
@@ -72,6 +82,11 @@ function sessionDetailsHtml(session, isOpen) {
             ${ownChip(carOwned, 'Машина в гараже', 'Машина не куплена')}
             ${ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена')}
         </div>`;
+    const goalMeta = goalTypeMeta(session.goalType);
+    const goalText = sessionGoalText(session);
+    const goalHtml = goalText
+        ? `<div class="sd-goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</div>`
+        : '';
     const typeHtml = type ? `
         <div class="rec-track-type">
             <div class="rtt-name">${icon(type.icon)} ${esc(type.label)}</div>
@@ -81,7 +96,7 @@ function sessionDetailsHtml(session, isOpen) {
                 // как в рекомендациях; если серия однообразна — бейдж только для
                 // машины этой сессии.
                 const cats = (store.scheduleData && store.scheduleData.categories) || {};
-                const seriesObj = (cats[session.category] || []).find(s => s.series === session.series);
+                const seriesObj = training ? null : (cats[session.category] || []).find(s => s.series === session.series);
                 return fitBadgesHtml(seriesObj ? seriesObj.cars : [{ name: session.car }], typeId)
                     || sessionCarBadgeHtml(session.car, typeId);
             })()}
@@ -90,7 +105,7 @@ function sessionDetailsHtml(session, isOpen) {
         <div class="session-details"${isOpen ? '' : ' hidden'}>
             <div class="sd-info">${rows}</div>
             ${chips}
-            ${session.goal ? `<div class="sd-goal">${icon('target')} ${esc(session.goal)}</div>` : ''}
+            ${goalHtml}
             ${typeHtml}
         </div>`;
 }
@@ -124,7 +139,10 @@ export function renderSessions() {
 
     sorted.forEach((session, index) => {
         const el = document.createElement('div');
-        const meta = CATEGORY_META[session.category] || { color: '#71717a', icon: 'flag' };
+        const training = session.kind === 'training';
+        const meta = training
+            ? { color: '#38bdf8', icon: 'wrench' }
+            : (CATEGORY_META[session.category] || { color: '#71717a', icon: 'flag' });
         el.className = 'session-item' + (session.completed ? ' completed' : '');
         el.style.animationDelay = `${index * 0.04}s`;
         el.style.borderLeft = `3px solid ${meta.color}`;
@@ -138,15 +156,22 @@ export function renderSessions() {
         const doneChip = session.completed ? `<span class="sess-chip done">${icon('check')} Выполнено</span>` : '';
         const knowChip = knowledgeChipHtml(base);
         const isOpen = expandedSessionId === session.id;
-
-        el.dataset.sessionId = session.id;
-        el.innerHTML = `
-            <div class="session-date" title="${esc(formatDate(session.date))}">
-                <span class="sd-day">${esc(dp.day)}</span>
-                <span class="sd-mon">${esc(dp.mon)}</span>
-                <span class="sd-wd">${esc(dp.wd)}</span>
-            </div>
-            <div class="session-thumbs">
+        const goalMeta = goalTypeMeta(session.goalType);
+        const goalText = sessionGoalText(session);
+        const goalHtml = goalText
+            ? `<div class="sess-goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</div>`
+            : '';
+        const thumbsHtml = training
+            ? `
+                <div class="sess-thumb" title="Трасса: ${esc(session.track)}">
+                    ${imgTag(visuals.trackImg, PLACEHOLDER_TRACK, '')}
+                    <span>Трасса</span>
+                </div>
+                <div class="sess-thumb" title="Машина: ${esc(session.car)}">
+                    ${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}
+                    <span>Машина</span>
+                </div>`
+            : `
                 <div class="sess-thumb" title="Серия: ${esc(session.series)}">
                     ${imgTag(visuals.seriesImg, PLACEHOLDER_CAR, '')}
                     <span>Серия</span>
@@ -158,18 +183,31 @@ export function renderSessions() {
                 <div class="sess-thumb" title="Машина: ${esc(session.car)}">
                     ${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}
                     <span>Машина</span>
-                </div>
+                </div>`;
+        const metaChip = training
+            ? `<span class="sess-chip">${icon('wrench')} Тренировка</span>`
+            : `<span class="sess-chip">${icon(meta.icon || 'flag')} ${esc(session.category || '—')}</span>`;
+
+        el.dataset.sessionId = session.id;
+        el.innerHTML = `
+            <div class="session-date" title="${esc(formatDate(session.date))}">
+                <span class="sd-day">${esc(dp.day)}</span>
+                <span class="sd-mon">${esc(dp.mon)}</span>
+                <span class="sd-wd">${esc(dp.wd)}</span>
+            </div>
+            <div class="session-thumbs${training ? ' two' : ''}">
+                ${thumbsHtml}
             </div>
             <div class="session-body">
                 <div class="session-meta">
-                    <span class="sess-chip">${icon(meta.icon || 'flag')} ${esc(session.category || '—')}</span>
+                    ${metaChip}
                     ${timeChip}
                     ${knowChip}
                     ${doneChip}
                 </div>
                 <div class="session-title">${esc(session.series)}</div>
                 <div class="sess-line"><b>${esc(session.car)}</b> <span>•</span> ${esc(session.track)}${session.week ? ` <span>•</span> неделя ${esc(session.week)}` : ''}</div>
-                ${(session.goal ? `<div class="sess-goal">${icon('target')} ${esc(session.goal)}</div>` : '')}
+                ${goalHtml}
             </div>
             <div class="session-actions">
                 <button type="button" class="sess-expand-btn${isOpen ? ' open' : ''}" onclick="toggleSessionDetails(${session.id})" title="Подробности сессии">

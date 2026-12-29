@@ -1,5 +1,6 @@
 // Экспорт плана и отдельных сессий в календарь (.ics, RFC 5545).
 import { store } from '../core/store.js';
+import { sessionGoalText } from '../core/config.js';
 import { parseIsoLocal, isoLocal, pad2 } from '../core/utils.js';
 
 export function buildIcsEventLines(x, stamp) {
@@ -21,7 +22,8 @@ export function buildIcsEventLines(x, stamp) {
     const day = String(x.date || '').replace(/-/g, '');
     const t = /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '';
     const dur = 60; // длительность события в календаре фиксированная — 1 час
-    const goalLines = x.goal ? `\nЦель: ${x.goal}` : '';
+    const goalText = sessionGoalText(x);
+    const goalLines = goalText ? `\nЦель: ${goalText}` : '';
     const lines = [
         'BEGIN:VEVENT',
         `UID:${x.id}@iracing-planner`,

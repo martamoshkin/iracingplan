@@ -14,7 +14,10 @@
     .rec-detail-track { flex-direction: column; }
     .rec-detail-track-img { width: 100%; max-width: 260px; }
     .modal-overlay { padding: 0.75rem; }
-    .modal-search { margin-left: 0; width: 100%; }
+    .modal-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem 0.75rem; }
+    .modal-header > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+    .modal-header > .modal-close { grid-column: 2; grid-row: 1; justify-self: end; }
+    .modal-search { grid-column: 1 / -1; grid-row: 2; margin-left: 0; width: 100%; }
     .modal-search input { width: 100%; }
 }
 

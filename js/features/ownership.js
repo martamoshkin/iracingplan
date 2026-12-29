@@ -1,11 +1,14 @@
 // Изменение гаража и уровня знания трасс (машины, трассы, ступени 1–4).
 import { store, state } from '../core/store.js';
+import { getNoun } from '../core/utils.js';
 import { getTrackBase, getTrackLevel } from '../domain/garage.js';
 import { getCurrentSeries } from '../domain/schedule.js';
+import { learnedTracksView } from '../domain/learned.js';
 import { saveUserData } from '../services/storage.js';
 import { refreshSelectors, refreshGarageButton } from '../components/sidebar.js';
 import { renderSessions } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
+import { showToast } from '../components/toast.js';
 import { renderPicker } from '../components/picker.js';
 
 export function toggleOwnedCarByName(name) {
@@ -74,6 +77,48 @@ export function setTrackLevelByRecommendation(idx, level) {
     if (!rec) return;
     const cur = getTrackLevel(rec.base);
     setTrackLevel(rec.base, cur === level ? 0 : level);
+}
+
+// Быстрое управление изученностью из модалки «Мои трассы и изученность».
+export function upgradeTrackLevelByGlobalIndex(idx) {
+    const t = store.allTracksList[idx];
+    if (!t) return;
+    const cur = getTrackLevel(t.base);
+    if (cur >= 4) return;
+    setTrackLevel(t.base, cur + 1);
+}
+
+export function resetTrackLevelByGlobalIndex(idx) {
+    const t = store.allTracksList[idx];
+    if (!t) return;
+    setTrackLevel(t.base, 0);
+}
+
+// Массовые действия по показанным (отфильтрованным) трассам.
+export function bulkLearnedAction(action) {
+    const rows = learnedTracksView();
+    if (!rows.length) return;
+    if (action === 'raise') {
+        const targets = rows.filter(r => r.lvl < 3);
+        if (!targets.length) {
+            showToast('Уже уверенно', 'Среди показанных нет трасс ниже уровня «Уверенно»');
+            return;
+        }
+        if (!confirm(`Поднять до «Уверенно» ${targets.length} ${getNoun(targets.length, 'трассу', 'трассы', 'трасс')}?`)) return;
+        targets.forEach(r => store.trackKnowledge.set(r.t.base, 3));
+        afterUserDataChange();
+        showToast('Изученность обновлена', `Поднято до «Уверенно»: ${targets.length}`);
+    } else if (action === 'reset') {
+        const targets = rows.filter(r => r.lvl > 0);
+        if (!targets.length) {
+            showToast('Нечего сбрасывать', 'Среди показанных нет изученных трасс');
+            return;
+        }
+        if (!confirm(`Сбросить изученность у ${targets.length} ${getNoun(targets.length, 'трассы', 'трасс', 'трасс')}?`)) return;
+        targets.forEach(r => store.trackKnowledge.delete(r.t.base));
+        afterUserDataChange();
+        showToast('Изученность сброшена', `Сброшено трасс: ${targets.length}`);
+    }
 }
 
 export function afterUserDataChange() {

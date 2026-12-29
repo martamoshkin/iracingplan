@@ -37,22 +37,29 @@
         <div>
             <div class="section-title">Планирование заезда</div>
 
-            <div class="form-group">
-                <label>Категория</label>
-                <button class="selector-field" onclick="openPicker('category')">
-                    <span class="field-icon" id="categoryIcon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></span>
-                    <span class="field-text" id="categoryLabel">Загрузка...</span>
-                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
-                </button>
+            <div class="kind-switch" role="group" aria-label="Тип заезда">
+                <button type="button" class="kind-btn active" id="kindSeriesBtn" onclick="setSessionKind('series')" aria-pressed="true" title="Заезд серии по расписанию сезона"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg> Серия</button>
+                <button type="button" class="kind-btn" id="kindTrainingBtn" onclick="setSessionKind('training')" aria-pressed="false" title="Свободная тренировка на трассе из гаража"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg> Тренировка</button>
             </div>
 
-            <div class="form-group">
-                <label>Серия</label>
-                <button class="selector-field" onclick="openPicker('series')">
-                    <span class="field-icon" id="seriesPreview"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
-                    <span class="field-text" id="seriesLabel">—</span>
-                    <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
-                </button>
+            <div id="seriesFields">
+                <div class="form-group">
+                    <label>Категория</label>
+                    <button class="selector-field" onclick="openPicker('category')">
+                        <span class="field-icon" id="categoryIcon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></span>
+                        <span class="field-text" id="categoryLabel">Загрузка...</span>
+                        <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>Серия</label>
+                    <button class="selector-field" onclick="openPicker('series')">
+                        <span class="field-icon" id="seriesPreview"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
+                        <span class="field-text" id="seriesLabel">—</span>
+                        <span class="chevron"><svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+                    </button>
+                </div>
             </div>
 
             <div class="form-group">
@@ -65,7 +72,7 @@
             </div>
 
             <div class="form-group">
-                <label>Трасса (неделя сезона)</label>
+                <label id="trackGroupLabel">Трасса (неделя сезона)</label>
                 <button class="selector-field" onclick="openPicker('track')">
                     <span class="field-icon" id="trackPreview"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg></span>
                     <span class="field-text" id="trackLabel">—</span>
@@ -107,7 +114,7 @@
                     </span>
                 </button>
                 <div class="time-body" id="goalBody">
-                    <textarea id="goalInput" placeholder="Например: отработать квалификационный темп..." oninput="onGoalInput(this.value)"></textarea>
+                    <div class="goal-chips" id="goalChips"></div>
                 </div>
             </div>
 
@@ -168,12 +175,12 @@
                         <div class="stat-value" id="statTracks">0</div>
                         <div class="stat-sub">для подготовки</div>
                     </div>
-                    <div class="stat-card cyan">
+                    <div class="stat-card cyan clickable" id="statOwnedTracksCard" onclick="openPicker('learned')" title="Открыть мои трассы и их изученность">
                         <div class="stat-label">Трассы в гараже</div>
                         <div class="stat-value" id="statOwnedTracks">0</div>
                         <div class="stat-sub" id="statOwnedTracksSub">гараж пуст</div>
                     </div>
-                    <div class="stat-card purple" id="statLearnedCard">
+                    <div class="stat-card purple clickable" id="statLearnedCard" onclick="openPicker('learned')" title="Открыть мои трассы и их изученность">
                         <div class="stat-label">Изучено трасс</div>
                         <div class="stat-value" id="statLearned">0 / 0</div>
                         <div class="stat-sub" id="statLearnedSub">трасс в гараже пока нет</div>

@@ -6,7 +6,7 @@ import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
-import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, toggleGoalBlock, onGoalInput, applyGoalBlock } from './components/sidebar.js';
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
@@ -17,16 +17,19 @@ import {
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
     toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
-    resetGarageFilters, renderPicker
+    resetGarageFilters, renderPicker,
+    setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
+    toggleLearnedDetails
 } from './components/picker.js';
 
-import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails } from './features/selections.js';
+import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
 import { addSession, removeSession, toggleCompleted } from './features/sessions.js';
 import { calSelectDay, calAddOnDay } from './features/calendarActions.js';
 import {
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
-    setTrackLevel, setTrackLevelByIndex, setTrackLevelByGlobalIndex, setTrackLevelByRecommendation
+    setTrackLevel, setTrackLevelByIndex, setTrackLevelByGlobalIndex, setTrackLevelByRecommendation,
+    upgradeTrackLevelByGlobalIndex, resetTrackLevelByGlobalIndex, bulkLearnedAction
 } from './features/ownership.js';
 import { setLicense } from './features/licenses.js';
 import { exportPlanJson, triggerImportPlan, importPlanJson } from './features/backup.js';
@@ -78,6 +81,10 @@ async function init() {
         }
         if (saved && typeof saved.time === 'string') state.time = saved.time;
         if (saved && typeof saved.lastTime === 'string') state.lastTime = saved.lastTime;
+        if (saved && saved.sessionKind === 'training') state.sessionKind = 'training';
+        if (saved && typeof saved.trainingCar === 'string' && store.ownedCars.has(saved.trainingCar)) state.trainingCar = saved.trainingCar;
+        if (saved && typeof saved.trainingTrack === 'string' && store.ownedTracks.has(saved.trainingTrack)) state.trainingTrack = saved.trainingTrack;
+        if (state.sessionKind === 'training') ensureTrainingDefaults();
         if (saved && saved.date) dateInput.value = saved.date;
         if (!dateInput.value) {
             const tr = getCurrentTrack();
@@ -118,8 +125,11 @@ Object.assign(window, {
     toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
+    setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
+    toggleLearnedDetails,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
+    selectTrainingCar, selectTrainingTrack, startTrainingFromTrack,
     toggleSidebarCompact,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails,
@@ -128,12 +138,13 @@ Object.assign(window, {
     toggleStatsPanel,
     // timeslots
     selectTimeSlot, onTimeInputChange, toggleTimeBlock,
-    // goal block
-    toggleGoalBlock, onGoalInput,
+    // goal block & session kind
+    toggleGoalBlock, setGoalType, setSessionKind,
     // ownership & knowledge
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
     setTrackLevel, setTrackLevelByIndex, setTrackLevelByGlobalIndex, setTrackLevelByRecommendation,
+    upgradeTrackLevelByGlobalIndex, resetTrackLevelByGlobalIndex, bulkLearnedAction,
     // licenses
     setLicense,
     // backup & export

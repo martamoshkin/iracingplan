@@ -1,6 +1,6 @@
 // Экспорт и импорт полного состояния (JSON): план, гараж, лицензии, знание трасс, UI.
 import { store, state } from '../core/store.js';
-import { LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { LICENSE_DISCIPLINES, LICENSE_ORDER, GOAL_TYPES } from '../core/config.js';
 import { todayIso, getNoun, parseIsoLocal } from '../core/utils.js';
 import {
     getUiStateSnapshot, saveUiState, saveSessions, saveUserData, saveLicenses, applyImportedUiState
@@ -86,8 +86,11 @@ export async function importPlanJson(event) {
             }
             usedIds.add(id);
             const weekNum = Number(x.week);
+            const goalType = GOAL_TYPES.some(g => g.id === x.goalType) ? x.goalType : '';
+            const kind = x.kind === 'training' ? 'training' : '';
             imported.push({
                 id,
+                ...(kind ? { kind } : {}),
                 date,
                 category: String(x.category || ''),
                 series,
@@ -95,7 +98,8 @@ export async function importPlanJson(event) {
                 track,
                 week: Number.isFinite(weekNum) && weekNum > 0 ? weekNum : null,
                 time: /^\d{2}:\d{2}$/.test(String(x.time || '')) ? String(x.time) : '',
-                goal: String(x.goal || 'Свободная практика'),
+                goal: String(x.goal || '').trim(),
+                goalType,
                 completed: !!x.completed
             });
         });

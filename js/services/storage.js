@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -102,7 +102,10 @@ export function getUiStateSnapshot() {
         trackWeek: track ? track.week : null,
         date: dateInput.value || null,
         time: state.time || '',
-        lastTime: state.lastTime || ''
+        lastTime: state.lastTime || '',
+        sessionKind: state.sessionKind === 'training' ? 'training' : 'series',
+        trainingCar: state.trainingCar || '',
+        trainingTrack: state.trainingTrack || ''
     };
 }
 
@@ -149,6 +152,53 @@ export function saveRecFilters() {
             status: state.filter || 'available',
             hidePast: !!state.recHidePast
         }));
+    } catch (e) { /* ignore */ }
+}
+
+// Фильтры модалки «Мои трассы и изученность».
+export function loadLearnedFilters() {
+    const defaults = { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] };
+    try {
+        const raw = localStorage.getItem(LEARNED_FILTERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaults;
+        const knowledge = ['all', 'focus', 'unlearned', '1', '2', '3', '4'].includes(String(parsed.knowledge))
+            ? String(parsed.knowledge) : 'all';
+        const scope = parsed.scope === 'all' ? 'all' : 'owned';
+        const sort = ['priority', 'weak', 'strong', 'name'].includes(parsed.sort) ? parsed.sort : 'priority';
+        const categories = Array.isArray(parsed.categories)
+            ? parsed.categories.filter(v => typeof v === 'string')
+            : [];
+        return { knowledge, scope, sort, categories };
+    } catch (e) { return defaults; }
+}
+
+export function saveLearnedFilters() {
+    try {
+        const f = state.learnedFilters || {};
+        localStorage.setItem(LEARNED_FILTERS_KEY, JSON.stringify({
+            knowledge: f.knowledge || 'all',
+            scope: f.scope === 'all' ? 'all' : 'owned',
+            sort: f.sort || 'priority',
+            categories: Array.isArray(f.categories) ? f.categories : []
+        }));
+    } catch (e) { /* ignore */ }
+}
+
+// Развёрнутость панели «Что стоит прокачать» в модалке «Мои трассы и изученность».
+// По умолчанию панель свёрнута.
+export function loadLearnedFocusOpen() {
+    try {
+        const raw = localStorage.getItem(LEARNED_FOCUS_KEY);
+        if (raw == null) return false;
+        const parsed = JSON.parse(raw);
+        return typeof parsed === 'boolean' ? parsed : false;
+    } catch (e) { return false; }
+}
+
+export function saveLearnedFocusOpen() {
+    try {
+        localStorage.setItem(LEARNED_FOCUS_KEY, JSON.stringify(!!state.learnedFocusOpen));
     } catch (e) { /* ignore */ }
 }
 
@@ -277,6 +327,9 @@ export function applyImportedUiState(ui) {
         state.trackIndex = ti;
     }
     state.time = /^\d{2}:\d{2}$/.test(String(ui.time || '')) ? String(ui.time) : '';
+    state.sessionKind = ui.sessionKind === 'training' ? 'training' : 'series';
+    state.trainingCar = (typeof ui.trainingCar === 'string' && store.ownedCars.has(ui.trainingCar)) ? ui.trainingCar : '';
+    state.trainingTrack = (typeof ui.trainingTrack === 'string' && store.ownedTracks.has(ui.trainingTrack)) ? ui.trainingTrack : '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || ''))) {
         dateInput.value = String(ui.date);
         store.calendarSelected = dateInput.value;

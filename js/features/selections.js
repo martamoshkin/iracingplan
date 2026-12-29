@@ -1,8 +1,11 @@
 // Выбор категории, серии, машины, трассы и применение рекомендации.
 import { store, state } from '../core/store.js';
+import { dateInput } from '../core/dom.js';
 import { closePicker, renderPicker } from '../components/picker.js';
-import { refreshSelectors, syncDateToTrack } from '../components/sidebar.js';
+import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../components/sidebar.js';
+import { refreshTimeslots } from '../components/timeslots.js';
 import { renderCalendar } from '../components/calendar.js';
+import { showToast } from '../components/toast.js';
 import { saveUiState } from '../services/storage.js';
 import { getCurrentSeries } from '../domain/schedule.js';
 import { recKey } from '../domain/recommendations.js';
@@ -58,6 +61,48 @@ export function selectTrack(idx) {
     refreshSelectors();
     renderCalendar();
     saveUiState();
+}
+
+// Тренировка трассы: выбор машины из гаража.
+export function selectTrainingCar(idx) {
+    const c = store.allCarsList[idx];
+    if (!c || !store.ownedCars.has(c.name)) return;
+    state.trainingCar = c.name;
+    closePicker();
+    refreshSelectors({ autoPick: false });
+    saveUiState();
+}
+
+// Тренировка трассы: выбор трассы из гаража.
+export function selectTrainingTrack(idx) {
+    const t = store.allTracksList[idx];
+    if (!t || !store.ownedTracks.has(t.base)) return;
+    state.trainingTrack = t.base;
+    state.time = '';
+    closePicker();
+    refreshSelectors({ autoPick: false });
+    refreshTimeslots({ autoPick: false });
+    saveUiState();
+}
+
+// Быстрый старт тренировки из модалки «Мои трассы и изученность».
+export function startTrainingFromTrack(idx) {
+    const t = store.allTracksList[idx];
+    if (!t || !store.ownedTracks.has(t.base)) return;
+    state.trainingTrack = t.base;
+    state.sessionKind = 'training';
+    ensureTrainingDefaults();
+    if (dateInput && !dateInput.value) {
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        dateInput.value = `${now.getFullYear()}-${mm}-${dd}`;
+    }
+    closePicker();
+    refreshSelectors({ autoPick: false });
+    refreshTimeslots({ autoPick: false });
+    saveUiState();
+    showToast('Тренировка трассы', 'Выберите машину и дату — затем «Добавить в план»');
 }
 
 export function chooseRecommendation(i) {

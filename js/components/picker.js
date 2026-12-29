@@ -22,11 +22,25 @@ import {
     licenseBadgeHtml,
     licenseMarkStyle,
     knowledgeControlHtml,
+    categoryBadgesHtml,
     seriesAvailability
 } from '../domain/garage.js';
+import {
+    learnedTracksView,
+    learnedCounts,
+    learnedFocusList,
+    learnedDistribution,
+    trackUsageText,
+    trackSeriesDetails,
+    focusReasonText,
+    nextStepText
+} from '../domain/learned.js';
 import { getCurrentSeries, getSeriesImage } from '../domain/schedule.js';
 import { recWeekForDate } from '../domain/recommendations.js';
-import { saveFilterPanels, loadRecFilters, saveRecFilters } from '../services/storage.js';
+import {
+    saveFilterPanels, loadRecFilters, saveRecFilters, loadLearnedFilters, saveLearnedFilters,
+    loadLearnedFocusOpen, saveLearnedFocusOpen
+} from '../services/storage.js';
 import { renderGarageTab } from './garage.js';
 import { renderRecommendationsTab } from './recommendations.js';
 
@@ -51,6 +65,16 @@ export function openPicker(type, opts) {
         state.filter = ['available', 'full', 'potential'].includes(saved.status) ? saved.status : 'available';
         state.recHidePast = typeof saved.hidePast === 'boolean' ? saved.hidePast : true;
         state.recDate = null;
+    } else if (type === 'learned') {
+        state.learnedFilters = loadLearnedFilters();
+        state.learnedFocusOpen = loadLearnedFocusOpen();
+        state.learnedExpanded = null;
+        state.filter = 'all';
+        state.recCategories = [];
+        state.recLicenses = [];
+        state.recKnowledge = [];
+        state.recDate = null;
+        state.recHidePast = true;
     } else {
         state.filter = 'all';
         state.recCategories = [];
@@ -229,12 +253,91 @@ export function resetGarageFilters(resetSearch) {
     renderPicker(true);
 }
 
+// Фильтры модалки «Мои трассы и изученность».
+export function setLearnedKnowledge(id) {
+    const valid = ['all', 'focus', 'unlearned', '1', '2', '3', '4'];
+    state.learnedFilters.knowledge = valid.includes(String(id)) ? String(id) : 'all';
+    saveLearnedFilters();
+    renderPicker(true);
+}
+
+export function setLearnedScope(id) {
+    state.learnedFilters.scope = id === 'all' ? 'all' : 'owned';
+    saveLearnedFilters();
+    renderPicker(true);
+}
+
+export function setLearnedSort(id) {
+    state.learnedFilters.sort = ['priority', 'weak', 'strong', 'name'].includes(id) ? id : 'priority';
+    saveLearnedFilters();
+    renderPicker(true);
+}
+
+export function toggleLearnedCategory(id) {
+    if (!id || id === 'all') {
+        state.learnedFilters.categories = [];
+    } else if (scheduleCategoryKeys().includes(id)) {
+        state.learnedFilters.categories = toggledValue(state.learnedFilters.categories, id);
+    }
+    saveLearnedFilters();
+    renderPicker(true);
+}
+
+export function resetLearnedFilters() {
+    state.learnedFilters = { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] };
+    saveLearnedFilters();
+    renderPicker(true);
+}
+
+// Свернуть/развернуть панель «Что стоит прокачать».
+export function toggleLearnedFocus() {
+    state.learnedFocusOpen = !state.learnedFocusOpen;
+    saveLearnedFocusOpen();
+    renderPicker(true);
+}
+
+// Раскрыть/свернуть «Подробности» в карточке трассы: серии сезона, где она встречается.
+export function toggleLearnedDetails(idx) {
+    const t = store.allTracksList[idx];
+    if (!t) return;
+    state.learnedExpanded = state.learnedExpanded === t.base ? null : t.base;
+    renderPicker(true);
+    if (state.learnedExpanded) {
+        setTimeout(() => {
+            const panel = modalGrid.querySelector('.learned-details-panel');
+            if (!panel) return;
+            const gr = modalGrid.getBoundingClientRect();
+            const pr = panel.getBoundingClientRect();
+            // Панель открылась ниже видимой области — подкручиваем к её началу
+            if (pr.top > gr.bottom - 80) {
+                modalGrid.scrollTo({ top: modalGrid.scrollTop + (pr.top - gr.top) - 12, behavior: 'smooth' });
+            }
+        }, 0);
+    }
+}
+
 // --- MODAL HEADER / FILTERS ---
 function buildPickerSubtitle(type) {
     if (type === 'series') return esc(state.category || '');
     if (type === 'car' || type === 'track') {
+        if (state.sessionKind === 'training') {
+            return type === 'car'
+                ? 'Тренировка трассы • выберите машину из гаража'
+                : 'Тренировка трассы • выберите трассу из гаража';
+        }
         const s = getCurrentSeries();
         return esc(s ? s.series : '');
+    }
+    if (type === 'learned') {
+        const owned = store.ownedTracks.size;
+        let learned = 0, confident = 0, master = 0;
+        store.ownedTracks.forEach(base => {
+            const lvl = store.trackKnowledge.get(base) || 0;
+            if (lvl > 0) learned++;
+            if (lvl >= 3) confident++;
+            if (lvl >= 4) master++;
+        });
+        return `${owned} ${getNoun(owned, 'трасса', 'трассы', 'трасс')} в гараже • изучено ${learned} • уверенно ${confident} • мастер ${master}`;
     }
     if (type === 'garage') {
         const cars = store.ownedCars.size;
@@ -294,6 +397,72 @@ function renderFilters() {
     const type = state.picker;
     let html = '';
     let chips = [];
+
+    // Выбор из гаража для тренировки — без фильтров, только поиск.
+    if ((type === 'car' || type === 'track') && state.sessionKind === 'training') {
+        modalFilters.innerHTML = '';
+        modalFilters.style.display = 'none';
+        return;
+    }
+
+    if (type === 'learned') {
+        const f = state.learnedFilters || { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] };
+        const counts = learnedCounts();
+        const catLabel = (c) => (CATEGORY_META[c] && CATEGORY_META[c].label) || c;
+        const knowChips = [
+            { id: 'all', label: `Все (${counts.all})` },
+            { id: 'focus', label: `Стоит прокачать (${counts.focus})`, icon: 'flame' },
+            { id: 'unlearned', label: `Не изучены (${counts.unlearned})`, icon: 'circle-dashed' }
+        ].concat(KNOWLEDGE_LEVELS.slice(1).map(l => ({
+            id: String(l.level),
+            label: `${l.chip} (${counts[l.level] || 0})`,
+            icon: l.icon
+        })));
+        const scopeChips = [
+            { id: 'owned', label: `В гараже (${store.ownedTracks.size})` },
+            { id: 'all', label: `Все трассы (${store.allTracksList.length})` }
+        ];
+        const sortChips = [
+            { id: 'priority', label: 'По приоритету' },
+            { id: 'weak', label: 'Слабые сначала' },
+            { id: 'strong', label: 'Сильные сначала' },
+            { id: 'name', label: 'По алфавиту' }
+        ];
+        const cats = scheduleCategoryKeys();
+        const selectedCats = cats.filter(c => f.categories.includes(c));
+        const catChips = [{ id: 'all', label: 'Все' }].concat(cats.map(c => {
+            const meta = CATEGORY_META[c] || { icon: 'flag', label: c };
+            return { id: c, label: meta.label || c, icon: meta.icon || 'flag' };
+        }));
+
+        const bodyHtml =
+            filterRowHtml('Знание', knowChips, 'setLearnedKnowledge',
+                id => f.knowledge === id, 'Фильтр по уровню знания трассы') +
+            filterRowHtml('Показывать', scopeChips, 'setLearnedScope',
+                id => f.scope === id, 'Только трассы из гаража или все трассы сезона') +
+            filterRowHtml('Категория', catChips, 'toggleLearnedCategory',
+                id => id === 'all' ? selectedCats.length === 0 : selectedCats.includes(id),
+                'Можно выбрать несколько категорий') +
+            filterRowHtml('Сортировка', sortChips, 'setLearnedSort',
+                id => f.sort === id, 'Порядок карточек');
+
+        const summary = [];
+        const knowChip = knowChips.find(c => c.id === f.knowledge);
+        if (f.knowledge !== 'all') summary.push({ text: knowChip ? knowChip.label.replace(/\s*\(\d+\)$/, '') : f.knowledge, active: true });
+        if (f.scope === 'all') summary.push({ text: 'Все трассы', active: true });
+        if (selectedCats.length) summary.push({ text: selectedCats.map(catLabel).join(', '), active: true });
+        if (f.sort !== 'priority') {
+            const sortChip = sortChips.find(c => c.id === f.sort);
+            summary.push({ text: sortChip ? sortChip.label : f.sort, active: true });
+        }
+        const activeCount = (f.knowledge !== 'all' ? 1 : 0) + (f.scope === 'all' ? 1 : 0)
+            + selectedCats.length + (f.sort !== 'priority' ? 1 : 0);
+        const resetHtml = activeCount > 0 ? resetButtonHtml('resetLearnedFilters', 'Сбросить фильтры') : '';
+        html = filterPanelHtml('learned', bodyHtml, summary, activeCount, resetHtml);
+        modalFilters.innerHTML = html;
+        modalFilters.style.display = 'flex';
+        return;
+    }
 
     if (type === 'garage') {
         const tabs = [
@@ -486,8 +655,13 @@ export function renderPicker(preserveScroll) {
     if (!type) return;
 
     const scrollTop = preserveScroll ? modalGrid.scrollTop : 0;
+    modalGrid.classList.toggle('learned-grid', type === 'learned');
 
-    modalTitle.textContent = PICKER_TITLES[type] || 'Выбор';
+    modalTitle.textContent = state.sessionKind === 'training' && type === 'car'
+        ? 'Выберите машину из гаража'
+        : (state.sessionKind === 'training' && type === 'track'
+            ? 'Выберите трассу из гаража'
+            : (PICKER_TITLES[type] || 'Выбор'));
     modalSubtitle.innerHTML = buildPickerSubtitle(type);
     searchInput.parentElement.style.display = (type === 'garage' && state.garageTab === 'licenses') ? 'none' : '';
     document.querySelector('.modal-close').style.marginLeft = (type === 'garage' && state.garageTab === 'licenses') ? 'auto' : '';
@@ -495,6 +669,204 @@ export function renderPicker(preserveScroll) {
 
     const q = state.search;
     let html = '';
+
+    // Тренировка трассы: выбор машины из гаража.
+    if (type === 'car' && state.sessionKind === 'training') {
+        const filtered = store.allCarsList
+            .map((c, idx) => ({ c, idx }))
+            .filter(({ c }) => store.ownedCars.has(c.name) && (!q || c.name.toLowerCase().includes(q)));
+        filtered.forEach(({ c, idx }) => {
+            const selected = c.name === state.trainingCar ? ' selected' : '';
+            html += `
+                <div class="card static-card${selected}" role="button" tabindex="0"
+                     onclick="selectTrainingCar(${idx})"
+                     onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrainingCar(${idx});}">
+                    ${imgTag(c.image, PLACEHOLDER_CAR, 'card-img')}
+                    <div class="card-body">
+                        <div class="card-badges">
+                            ${c.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : '<span class="card-badge badge-owned">В гараже</span>'}
+                            ${categoryBadgesHtml(c.cats)}
+                        </div>
+                        <div class="card-title">${esc(c.name)}</div>
+                    </div>
+                </div>`;
+        });
+        modalGrid.innerHTML = html || '<div class="modal-empty">В гараже нет машин — добавьте их в «Моём гараже»</div>';
+        modalGrid.scrollTop = scrollTop;
+        return;
+    }
+
+    // Тренировка трассы: выбор трассы из гаража.
+    if (type === 'track' && state.sessionKind === 'training') {
+        const filtered = store.allTracksList
+            .map((t, idx) => ({ t, idx }))
+            .filter(({ t }) => store.ownedTracks.has(t.base) && (!q || t.base.toLowerCase().includes(q)));
+        filtered.forEach(({ t, idx }) => {
+            const learned = learnedTracks.has(t.base);
+            const selected = t.base === state.trainingTrack ? ' selected' : '';
+            html += `
+                <div class="card static-card${selected}" role="button" tabindex="0"
+                     onclick="selectTrainingTrack(${idx})"
+                     onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrainingTrack(${idx});}">
+                    ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
+                    <div class="card-body">
+                        <div class="card-badges">
+                            ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : '<span class="card-badge badge-owned">Куплена</span>'}
+                            ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} Изучена</span>` : ''}
+                            ${categoryBadgesHtml(t.cats)}
+                        </div>
+                        <div class="card-title">${esc(t.base)}</div>
+                        <div class="card-toggles">${knowledgeControlHtml(t.base, 'global', idx)}</div>
+                    </div>
+                </div>`;
+        });
+        modalGrid.innerHTML = html || '<div class="modal-empty">В гараже нет трасс — добавьте их в «Моём гараже»</div>';
+        modalGrid.scrollTop = scrollTop;
+        return;
+    }
+
+    // «Мои трассы и изученность»: приоритет прокачки, фильтры, массовые действия и быстрый старт тренировки.
+    if (type === 'learned') {
+        const f = state.learnedFilters || { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] };
+        const rows = learnedTracksView();
+        const counts = learnedCounts();
+        const focus = learnedFocusList(3);
+        const dist = learnedDistribution();
+        let topHtml = '';
+
+        // Панель «Что стоит прокачать» и распределение по уровням — для трасс гаража.
+        if (f.scope !== 'all' && dist.total > 0) {
+            const distHtml = `
+                <div class="learned-dist-wrap">
+                    <div class="learned-dist" title="Распределение трасс гаража по уровням знания">
+                        ${dist.counts.map((n, lvl) => n
+                            ? `<span class="ld-seg ld-${lvl}" style="width:${(n / dist.total * 100).toFixed(1)}%" title="${esc(KNOWLEDGE_LEVELS[lvl].name)}: ${n}"></span>`
+                            : '').join('')}
+                    </div>
+                    <div class="learned-dist-legend">
+                        ${dist.counts.map((n, lvl) => `<span class="ld-item ld-${lvl}"><i></i>${esc(KNOWLEDGE_LEVELS[lvl].chip)} <b>${n}</b></span>`).join('')}
+                    </div>
+                </div>`;
+            const itemsHtml = focus.items.map(({ t, idx, lvl, pr }) => {
+                const cur = KNOWLEDGE_LEVELS[lvl];
+                return `<div class="lfp-item">
+                    <div class="lfp-info">
+                        <div class="lfp-name">${esc(t.base)}</div>
+                        <div class="lfp-reason">${icon('flame')} ${esc(focusReasonText(pr))}</div>
+                    </div>
+                    <div class="lfp-actions">
+                        <span class="lfp-lvl k${lvl}" title="Текущий уровень: ${esc(cur.name)}">${icon(cur.icon)} ${esc(cur.chip)}</span>
+                        <button type="button" class="btn-mini primary" onclick="upgradeTrackLevelByGlobalIndex(${idx})" title="${esc(nextStepText(lvl))}">${icon('plus')} +1</button>
+                    </div>
+                </div>`;
+            }).join('');
+            const focusOpen = !!state.learnedFocusOpen;
+            topHtml = `<div class="learned-focus-panel${focusOpen ? '' : ' collapsed'}">
+                <button type="button" class="lfp-head" onclick="toggleLearnedFocus()" aria-expanded="${focusOpen}" title="${focusOpen ? 'Свернуть блок' : 'Развернуть блок'}">
+                    <span class="lfp-title">${icon('target')} Что стоит прокачать</span>
+                    <span class="lfp-head-right">
+                        <span class="lfp-sub">${focus.total
+                            ? `${focus.total} ${getNoun(focus.total, 'трасса', 'трассы', 'трасс')} в гараже ниже «Мастера»`
+                            : 'Все трассы гаража на максимуме'}</span>
+                        <span class="lfp-chevron">${icon('chevron-down')}</span>
+                    </span>
+                </button>
+                ${focusOpen ? `${itemsHtml ? `<div class="lfp-list">${itemsHtml}</div>` : ''}${distHtml}` : ''}
+            </div>`;
+        }
+
+        const toolbarHtml = `<div class="learned-toolbar">
+            <span class="lt-count">Показано: <b>${rows.length}</b>${rows.length !== counts.all ? ` из ${counts.all}` : ''}</span>
+            <div class="lt-actions">
+                <button type="button" class="btn-mini" onclick="bulkLearnedAction('raise')" title="Поднять до уровня «Уверенно» все показанные трассы ниже этого уровня">${icon('chevron-up')} До «Уверенно»</button>
+                <button type="button" class="btn-mini danger" onclick="bulkLearnedAction('reset')" title="Сбросить изученность у всех показанных трасс">${icon('refresh-cw')} Сбросить</button>
+            </div>
+        </div>`;
+
+        rows.forEach(({ t, idx, lvl, owned, pr }) => {
+            const learned = lvl > 0;
+            const cur = KNOWLEDGE_LEVELS[lvl];
+            const detailsOpen = state.learnedExpanded === t.base;
+            let detailsHtml = '';
+            if (detailsOpen) {
+                const uses = trackSeriesDetails(t.base);
+                const seriesItems = uses.map(u => {
+                    const meta = CATEGORY_META[u.category] || { icon: 'flag', label: u.category, color: '#71717a' };
+                    const tags = [];
+                    if (u.thisWeek) tags.push(`<span class="ld-tag week">${icon('target')} эта неделя</span>`);
+                    if (u.past) tags.push('<span class="ld-tag muted">прошла</span>');
+                    else if (u.available) tags.push(`<span class="ld-tag ok">${icon('check')} доступна</span>`);
+                    else if (!u.licenseOk) tags.push('<span class="ld-tag warn">нужна лицензия</span>');
+                    else if (!u.carOwned) tags.push('<span class="ld-tag muted">нет машины в гараже</span>');
+                    return `<div class="ld-series-item" style="--cat-color:${esc(meta.color || '#71717a')}">
+                        <div class="ld-series-top">
+                            <div class="ld-series-name">${icon(meta.icon || 'flag')} <span>${esc(u.series)}</span></div>
+                            ${tags.length ? `<div class="ld-series-tags">${tags.join('')}</div>` : ''}
+                        </div>
+                        <div class="ld-series-meta">
+                            <span class="ld-meta-chip cat">${icon(meta.icon || 'flag')} ${esc(meta.label || u.category)}</span>
+                            <span class="ld-meta-chip">${icon('flag')} Неделя ${esc(String(u.week))}</span>
+                            <span class="ld-meta-chip">${icon('calendar')} ${esc(formatDate(u.date))}</span>
+                        </div>
+                    </div>`;
+                }).join('');
+                detailsHtml = `<div class="learned-details-panel">
+                    <div class="ldp-head">
+                        <div class="ldp-title">${icon('list-todo')} <span>Серии сезона${uses.length ? ` <b>${uses.length}</b>` : ''} · <span class="ldp-track">${esc(t.base)}</span></span></div>
+                        <button type="button" class="btn-mini" onclick="toggleLearnedDetails(${idx})" title="Скрыть серии сезона">${icon('x')} Скрыть</button>
+                    </div>
+                    ${uses.length
+                        ? `<div class="ld-series-list">${seriesItems}</div>`
+                        : '<div class="ld-series-empty">В расписании сезона эта трасса не встречается</div>'}
+                </div>`;
+            }
+            const focusLine = pr.focus
+                ? `<div class="learned-focus-line">${icon('flame')} <span><b>Стоит прокачать:</b> ${esc(focusReasonText(pr))}</span></div>`
+                : '';
+            const actions = [];
+            if (lvl < 4) {
+                actions.push(`<button type="button" class="btn-mini primary" onclick="upgradeTrackLevelByGlobalIndex(${idx})" title="${esc(nextStepText(lvl))}">${icon('plus')} Прокачать</button>`);
+            }
+            if (owned) {
+                actions.push(`<button type="button" class="btn-mini" onclick="startTrainingFromTrack(${idx})">${icon('wrench')} Тренировка</button>`);
+            }
+            if (lvl > 0) {
+                actions.push(`<button type="button" class="btn-mini" onclick="resetTrackLevelByGlobalIndex(${idx})" title="Сбросить изученность трассы">${icon('x')} Сбросить</button>`);
+            }
+            html += `
+                <div class="card static-card learned-card${pr.focus ? ' focus' : ''}${detailsOpen ? ' details-open' : ''}">
+                    <div class="learned-card-top">
+                        ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
+                        <div class="learned-card-head">
+                            <div class="card-badges">
+                                ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
+                                ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} ${esc(cur.chip)}</span>` : '<span class="card-badge badge-muted">Не изучена</span>'}
+                                ${pr.focus ? `<span class="card-badge badge-focus">${icon('flame')} Стоит прокачать</span>` : ''}
+                                ${categoryBadgesHtml(t.cats)}
+                            </div>
+                            <div class="card-title">${esc(t.base)}</div>
+                            <div class="learned-usage-row">
+                                <div class="learned-usage">${icon('calendar')} ${esc(trackUsageText(pr.usage))}</div>
+                                <button type="button" class="learned-more-btn${detailsOpen ? ' open' : ''}" onclick="toggleLearnedDetails(${idx})" aria-expanded="${detailsOpen}" title="${detailsOpen ? 'Скрыть серии сезона' : 'Показать серии сезона, где встречается трасса'}">${detailsOpen ? 'Скрыть' : 'Подробности'} ${icon('chevron-down')}</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        ${focusLine}
+                        <div class="learned-step">${icon('target')} ${esc(nextStepText(lvl))}</div>
+                        <div class="card-toggles">
+                            ${f.scope === 'all' && !t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedTrackByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? icon('check') + ' В гараже' : icon('plus') + ' В гараж'}</button>` : ''}
+                            ${knowledgeControlHtml(t.base, 'global', idx)}
+                        </div>
+                        <div class="learned-actions">${actions.join('')}</div>
+                    </div>
+                </div>${detailsHtml}`;
+        });
+        modalGrid.innerHTML = topHtml + toolbarHtml
+            + (html || '<div class="modal-empty">Ничего не найдено — измените фильтры или поиск</div>');
+        modalGrid.scrollTop = scrollTop;
+        return;
+    }
 
     if (type === 'category') {
         const entries = Object.entries(store.scheduleData.categories);

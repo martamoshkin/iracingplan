@@ -53,6 +53,7 @@ body.sb-compact .selector-field .chevron,
 body.sb-compact .date-wrap::after,
 body.sb-compact .time-toggle .label-hint,
 body.sb-compact .time-toggle .chevron { display: none; }
+body.sb-compact .kind-switch { display: none; }
 body.sb-compact .form-group { margin-bottom: 0.3rem; gap: 0.3rem; }
 body.sb-compact .selector-field { justify-content: center; padding: 0.45rem 0.4rem; gap: 0; }
 body.sb-compact .time-toggle { justify-content: center; padding: 0.4rem 0.2rem; }
@@ -130,6 +131,70 @@ input:focus, textarea:focus {
 }
 
 textarea { resize: vertical; min-height: 60px; }
+
+/* ПЕРЕКЛЮЧАТЕЛЬ «СЕРИЯ / ТРЕНИРОВКА» */
+.kind-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.kind-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+.kind-btn .ico { width: 15px; height: 15px; }
+.kind-btn:hover { color: var(--text-main); }
+.kind-btn.active {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: var(--text-main);
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.15);
+}
+#seriesFields[hidden] { display: none; }
+
+/* ЧИПЫ ЦЕЛИ ТРЕНИРОВКИ */
+.goal-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.goal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.goal-chip .ico { width: 14px; height: 14px; }
+.goal-chip:hover { border-color: var(--accent); color: var(--text-main); }
+.goal-chip.active {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: var(--text-main);
+    font-weight: 600;
+}
 
 /* СВОРАЧИВАЕМЫЙ БЛОК «ВРЕМЯ СТАРТА» */
 .time-group { gap: 0.4rem; }

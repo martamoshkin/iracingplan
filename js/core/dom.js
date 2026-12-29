@@ -1,7 +1,6 @@
 // Ссылки на статические элементы оболочки index.html.
 export const dateInput = document.getElementById('dateInput');
 export const timeInput = document.getElementById('timeInput');
-export const goalInput = document.getElementById('goalInput');
 export const sessionList = document.getElementById('sessionList');
 export const toast = document.getElementById('toast');
 export const overlay = document.getElementById('modalOverlay');

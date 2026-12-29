@@ -104,6 +104,15 @@ export function getCurrentTrack() {
     return s && s.tracks[state.trackIndex] ? s.tracks[state.trackIndex] : null;
 }
 
+// Машина и трасса для режима «Тренировка трассы» (выбор из гаража).
+export function getTrainingCar() {
+    return store.allCarsList.find(c => c.name === state.trainingCar) || null;
+}
+
+export function getTrainingTrack() {
+    return store.allTracksList.find(t => t.base === state.trainingTrack) || null;
+}
+
 // Проверка, что дату можно добавить для выбранного этапа (недели сезона).
 // Возвращает текст ошибки или пустую строку, если дата допустима.
 export function trackWeekError(iso, track) {

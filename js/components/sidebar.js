@@ -1,10 +1,10 @@
 // Боковая панель: подписи выбранных категории/серии/машины/трассы, итоги гаража и лицензий.
 import { store, state } from '../core/store.js';
-import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, GOAL_TYPES, goalTypeMeta } from '../core/config.js';
 import { esc, formatDate, imgTag, getNoun } from '../core/utils.js';
 import { icon } from '../core/icons.js';
-import { dateInput, goalInput } from '../core/dom.js';
-import { saveSidebarCompact, saveGoalOpen } from '../services/storage.js';
+import { dateInput } from '../core/dom.js';
+import { saveSidebarCompact, saveGoalOpen, saveUiState } from '../services/storage.js';
 import {
     getTrackBase,
     learnedTracks,
@@ -12,43 +12,65 @@ import {
     licenseBadgesHtml,
     licenseRequiredText
 } from '../domain/garage.js';
-import { getCurrentSeries, getCurrentCar, getCurrentTrack, getSeriesImage } from '../domain/schedule.js';
+import {
+    getCurrentSeries, getCurrentCar, getCurrentTrack, getSeriesImage,
+    getTrainingCar, getTrainingTrack
+} from '../domain/schedule.js';
 import { refreshTimeslots } from './timeslots.js';
 
 export function refreshSelectors(opts) {
     if (!store.scheduleData) return;
     const autoPick = !(opts && opts.autoPick === false);
+    const training = state.sessionKind === 'training';
+
+    // Переключатель «Серия / Тренировка» и видимость полей серии.
+    const seriesFields = document.getElementById('seriesFields');
+    if (seriesFields) seriesFields.hidden = training;
+    const kindSeries = document.getElementById('kindSeriesBtn');
+    const kindTraining = document.getElementById('kindTrainingBtn');
+    if (kindSeries) {
+        kindSeries.classList.toggle('active', !training);
+        kindSeries.setAttribute('aria-pressed', String(!training));
+    }
+    if (kindTraining) {
+        kindTraining.classList.toggle('active', training);
+        kindTraining.setAttribute('aria-pressed', String(training));
+    }
+    const trackGroupLabel = document.getElementById('trackGroupLabel');
+    if (trackGroupLabel) trackGroupLabel.textContent = training ? 'Трасса (из гаража)' : 'Трасса (неделя сезона)';
 
     const cat = state.category;
     const series = getCurrentSeries();
-    const car = getCurrentCar();
-    const track = getCurrentTrack();
+    const car = training ? getTrainingCar() : getCurrentCar();
+    const track = training ? getTrainingTrack() : getCurrentTrack();
 
-    document.getElementById('categoryLabel').textContent = cat || '—';
-    document.getElementById('categoryIcon').innerHTML = icon((CATEGORY_META[cat] && CATEGORY_META[cat].icon) || 'flag');
+    if (!training) {
+        document.getElementById('categoryLabel').textContent = cat || '—';
+        document.getElementById('categoryIcon').innerHTML = icon((CATEGORY_META[cat] && CATEGORY_META[cat].icon) || 'flag');
 
-    const seriesEl = document.getElementById('seriesLabel');
-    const seriesPreview = document.getElementById('seriesPreview');
-    if (series) {
-        const li = getLicenseInfo(series);
-        let subHtml, subColor = '';
-        if (!li.discipline) {
-            subHtml = 'Без требования лицензии';
-        } else if (li.ok) {
-            subHtml = li.required === 'Rookie' ? 'Лицензия: Rookie' : `${esc(licenseRequiredText(li.required))} ${icon('check')}`;
+        const seriesEl = document.getElementById('seriesLabel');
+        const seriesPreview = document.getElementById('seriesPreview');
+        if (series) {
+            const li = getLicenseInfo(series);
+            let subHtml, subColor = '';
+            if (!li.discipline) {
+                subHtml = 'Без требования лицензии';
+            } else if (li.ok) {
+                subHtml = li.required === 'Rookie' ? 'Лицензия: Rookie' : `${esc(licenseRequiredText(li.required))} ${icon('check')}`;
+            } else {
+                subHtml = `${icon('triangle-alert')} Нужна лицензия ${esc(licenseRequiredText(li.required))}`;
+                subColor = ' style="color:#fbbf24"';
+            }
+            seriesEl.innerHTML = `<span class="field-sub"${subColor}>${subHtml}</span>${esc(series.series)}`;
+            if (seriesPreview) {
+                const sImg = getSeriesImage(series);
+                if (sImg) seriesPreview.innerHTML = imgTag(sImg, PLACEHOLDER_CAR, '');
+                else seriesPreview.innerHTML = icon('trophy');
+            }
         } else {
-            subHtml = `${icon('triangle-alert')} Нужна лицензия ${esc(licenseRequiredText(li.required))}`;
-            subColor = ' style="color:#fbbf24"';
+            seriesEl.textContent = '—';
+            if (seriesPreview) seriesPreview.innerHTML = icon('trophy');
         }
-        seriesEl.innerHTML = `<span class="field-sub"${subColor}>${subHtml}</span>${esc(series.series)}`;
-        if (seriesPreview) {
-            const sImg = getSeriesImage(series);
-            if (sImg) seriesPreview.innerHTML = imgTag(sImg, PLACEHOLDER_CAR, '');
-            else seriesPreview.innerHTML = icon('trophy');
-        }
-    } else {
-        seriesEl.textContent = '—';
-        if (seriesPreview) seriesPreview.innerHTML = icon('trophy');
     }
 
     const carPreview = document.getElementById('carPreview');
@@ -59,26 +81,60 @@ export function refreshSelectors(opts) {
             `<span class="field-sub">Машина${ownedMark}</span>${esc(car.name)}`;
     } else {
         carPreview.innerHTML = icon('car');
-        document.getElementById('carLabel').textContent = '—';
+        document.getElementById('carLabel').textContent = training ? 'Выберите машину из гаража' : '—';
     }
 
     const trackPreview = document.getElementById('trackPreview');
     if (track) {
         trackPreview.innerHTML = imgTag(track.image, PLACEHOLDER_TRACK, '');
-        const base = getTrackBase(track);
-        const learned = learnedTracks.has(base);
-        document.getElementById('trackLabel').innerHTML =
-            `<span class="field-sub">Неделя ${track.week} • ${esc(formatDate(track.date))}${learned ? ' • ' + icon('graduation-cap') + ' изучена' : ''}</span>${esc(track.track)}`;
+        if (training) {
+            const learned = learnedTracks.has(track.base);
+            document.getElementById('trackLabel').innerHTML =
+                `<span class="field-sub">Трасса из гаража${learned ? ' • ' + icon('graduation-cap') + ' изучена' : ''}</span>${esc(track.base)}`;
+        } else {
+            const base = getTrackBase(track);
+            const learned = learnedTracks.has(base);
+            document.getElementById('trackLabel').innerHTML =
+                `<span class="field-sub">Неделя ${track.week} • ${esc(formatDate(track.date))}${learned ? ' • ' + icon('graduation-cap') + ' изучена' : ''}</span>${esc(track.track)}`;
+        }
     } else {
         trackPreview.innerHTML = icon('route');
-        document.getElementById('trackLabel').textContent = '—';
+        document.getElementById('trackLabel').textContent = training ? 'Выберите трассу из гаража' : '—';
     }
 
-    if (track && track.date && !dateInput.value) {
+    if (!training && track && track.date && !dateInput.value) {
         dateInput.value = track.date;
     }
     if (series && dateInput.value) {
         refreshTimeslots({ autoPick });
+    }
+}
+
+// Режим заезда: серия по расписанию или свободная тренировка на трассе из гаража.
+export function setSessionKind(kind) {
+    const next = kind === 'training' ? 'training' : 'series';
+    if (state.sessionKind === next) return;
+    state.sessionKind = next;
+    if (next === 'training') ensureTrainingDefaults();
+    refreshSelectors({ autoPick: false });
+    refreshTimeslots({ autoPick: false });
+    saveUiState();
+}
+
+// Подставляет машину и трассу для тренировки по умолчанию (из гаража).
+export function ensureTrainingDefaults() {
+    if (!state.trainingCar || !store.ownedCars.has(state.trainingCar)) {
+        const cur = getCurrentCar();
+        state.trainingCar = (cur && store.ownedCars.has(cur.name))
+            ? cur.name
+            : (store.ownedCars.values().next().value || '');
+    }
+    if (!state.trainingTrack || !store.ownedTracks.has(state.trainingTrack)) {
+        const tr = getCurrentTrack();
+        const curBase = tr ? getTrackBase(tr) : '';
+        state.trainingTrack = (curBase && store.ownedTracks.has(curBase))
+            ? curBase
+            : (store.ownedTracks.values().next().value || '');
     }
 }
 
@@ -125,7 +181,7 @@ export function toggleSidebarCompact() {
     saveSidebarCompact();
 }
 
-// Сворачиваемый блок «Цель тренировки»: кнопка-шапка + тело с textarea.
+// Сворачиваемый блок «Цель тренировки»: кнопка-шапка + тело с выбором типа цели.
 export function applyGoalBlock() {
     const body = document.getElementById('goalBody');
     const btn = document.getElementById('goalToggle');
@@ -133,16 +189,31 @@ export function applyGoalBlock() {
     body.hidden = !store.goalOpen;
     btn.setAttribute('aria-expanded', store.goalOpen ? 'true' : 'false');
     btn.classList.toggle('open', store.goalOpen);
+    renderGoalChips();
+    updateGoalSummary();
+}
+
+// Чипы выбора цели: гонка / тренировка / квалификация / изучение трассы / настройка.
+export function renderGoalChips() {
+    const el = document.getElementById('goalChips');
+    if (!el) return;
+    el.innerHTML = GOAL_TYPES.map(g => {
+        const active = state.goalType === g.id;
+        return `<button type="button" class="goal-chip${active ? ' active' : ''}" aria-pressed="${active}" onclick="setGoalType('${g.id}')" title="${esc(g.label)}">${icon(g.icon)} ${esc(g.label)}</button>`;
+    }).join('');
+}
+
+export function setGoalType(id) {
+    state.goalType = state.goalType === id ? '' : id;
+    renderGoalChips();
     updateGoalSummary();
 }
 
 export function updateGoalSummary() {
     const summary = document.getElementById('goalSummary');
-    if (summary && goalInput) summary.textContent = goalInput.value.trim() || '';
-}
-
-export function onGoalInput(value) {
-    updateGoalSummary();
+    if (!summary) return;
+    const meta = goalTypeMeta(state.goalType);
+    summary.textContent = meta ? meta.label : '';
 }
 
 export function toggleGoalBlock() {

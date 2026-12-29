@@ -12,13 +12,25 @@ import { saveUiState, saveTimeOpen } from '../services/storage.js';
 
 export function refreshTimeslots(opts) {
     const autoPick = !!(opts && opts.autoPick);
-    const series = getCurrentSeries();
     const iso = dateInput.value;
-    const slots = series && iso ? generateSlotsForDate(series, iso) : [];
     const local = iso ? parseIsoLocal(iso) : new Date();
     const tz = localUtcOffsetLabel(isNaN(local.getTime()) ? new Date() : local);
     const hint = document.getElementById('timeHint');
     if (hint) hint.textContent = tz;
+
+    // Тренировка трассы: таймслотов серии нет — только своё время старта.
+    if (state.sessionKind === 'training') {
+        const chipsEl = document.getElementById('slotChips');
+        if (chipsEl) chipsEl.innerHTML = '<div class="slot-empty">Тренировка трассы — укажите время старта вручную.</div>';
+        if (timeInput) timeInput.value = state.time || '';
+        const ruleEl = document.getElementById('slotRule');
+        if (ruleEl) ruleEl.innerHTML = '';
+        applyTimeBlock();
+        return;
+    }
+
+    const series = getCurrentSeries();
+    const slots = series && iso ? generateSlotsForDate(series, iso) : [];
 
     const has = t => slots.some(sl => sl.local === t);
     if (autoPick && (!state.time || !has(state.time))) {

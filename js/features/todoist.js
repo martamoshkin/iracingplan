@@ -1,6 +1,7 @@
 // Экспорт плана тренировок в Todoist через официальный REST API v1.
 // Приложение статическое, поэтому запросы идут напрямую из браузера с личным API-токеном.
 import { store } from '../core/store.js';
+import { sessionGoalText } from '../core/config.js';
 import { icon } from '../core/icons.js';
 import {
     esc, getNoun, parseIsoLocal, isIsoDate, isTimeHHMM, formatWeekRange
@@ -312,7 +313,8 @@ function buildTaskPayload(session, projectId, sectionId) {
     if (session.category) lines.push(`Категория: ${session.category}`);
     const week = sessionWeek(session);
     if (week != null) lines.push(`Неделя сезона: ${week}`);
-    if (session.goal) lines.push(`Цель: ${session.goal}`);
+    const goalText = sessionGoalText(session);
+    if (goalText) lines.push(`Цель: ${goalText}`);
     if (session.completed) lines.push('Статус в планере: выполнено');
 
     const body = { content, description: lines.join('\n'), project_id: projectId };

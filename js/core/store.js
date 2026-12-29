@@ -21,7 +21,7 @@ export const store = {
     recommendationView: [],
     licenses: { sports_car: 'Rookie', formula_car: 'Rookie', oval: 'Rookie', dirt_oval: 'Rookie', dirt_road: 'Rookie' },
     // Свёрнутость блоков фильтров (true — развёрнут). Сохраняется в localStorage.
-    filterPanels: { recommend: false, garage: false, series: false, car: false, track: false },
+    filterPanels: { recommend: false, garage: false, series: false, car: false, track: false, learned: false },
     // Развёрнут ли блок статистики в основной области. Сохраняется в localStorage.
     statsOpen: false,
     timeOpen: false,
@@ -53,6 +53,14 @@ export const state = {
     recDate: null,
     recHidePast: true,
     recExpanded: null,
+    // Фильтры модалки «Мои трассы и изученность». Сохраняются в localStorage.
+    learnedFilters: { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] },
+    learnedFocusOpen: false,  // развёрнута ли панель «Что стоит прокачать» (по умолчанию свёрнута)
+    learnedExpanded: null,    // base трассы, у которой раскрыты «Подробности» (серии сезона)
     time: "",
-    lastTime: ""
+    lastTime: "",
+    sessionKind: "series",    // 'series' — заезд серии, 'training' — тренировка трассы из гаража
+    trainingCar: "",          // имя машины для тренировки
+    trainingTrack: "",        // base трассы для тренировки
+    goalType: ""              // выбранный тип цели (id из GOAL_TYPES)
 };

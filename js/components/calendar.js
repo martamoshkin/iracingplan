@@ -1,10 +1,11 @@
 // Календарь плана: отображение месяца/недели, выбор даты и синхронизация с полем даты.
 import { store } from '../core/store.js';
-import { CATEGORY_META, MONTH_NOM, MONTH_GEN, WEEKDAY_FULL, WEEKDAY_SHORT } from '../core/config.js';
-import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTrackWeek, formatWeekRange } from '../core/utils.js';
+import { CATEGORY_META, MONTH_NOM, MONTH_GEN, WEEKDAY_FULL, WEEKDAY_SHORT, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTrackWeek, formatWeekRange, imgTag } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
-import { findSeriesForSession, getCurrentTrack } from '../domain/schedule.js';
+import { findSeriesForSession, getCurrentTrack, getCurrentSeries, getCurrentCar, getSeriesImage } from '../domain/schedule.js';
+import { getTrackBase } from '../domain/garage.js';
 import { saveUiState, saveCalendarOpen, saveCalendarView } from '../services/storage.js';
 import { refreshTimeslots } from './timeslots.js';
 
@@ -164,11 +165,23 @@ export function renderCalendar() {
     if (availEl) {
         if (availTrack) {
             availEl.hidden = false;
-            availEl.innerHTML = `<span class="cal-avail-main"><span class="cal-avail-ico">${icon('flag')}</span><span class="cal-avail-text">` +
-                `<span class="cal-avail-label">Можно добавить</span>` +
-                `<span class="cal-avail-track">${esc(availTrack.track)}</span>` +
-                `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span>` +
-                `</span></span>` +
+            const series = getCurrentSeries();
+            const car = getCurrentCar();
+            const seriesImg = (series && getSeriesImage(series)) || null;
+            const trackImg = store.trackImageMap.get(getTrackBase(availTrack)) || availTrack.image || null;
+            const carImg = car ? (store.carImageMap.get(car.name) || car.image || null) : null;
+            availEl.innerHTML =
+                `<div class="session-thumbs cal-avail-thumbs">` +
+                    `<div class="sess-thumb" title="Серия: ${esc(series ? series.series : '')}">${imgTag(seriesImg, PLACEHOLDER_CAR, '')}<span>Серия</span></div>` +
+                    `<div class="sess-thumb" title="Трасса: ${esc(availTrack.track)}">${imgTag(trackImg, PLACEHOLDER_TRACK, '')}<span>Трасса</span></div>` +
+                    (car ? `<div class="sess-thumb" title="Машина: ${esc(car.name)}">${imgTag(carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>` : '') +
+                `</div>` +
+                `<div class="cal-avail-main"><span class="cal-avail-text">` +
+                    `<span class="cal-avail-label">Можно добавить</span>` +
+                    (series ? `<span class="cal-avail-series">${esc(series.series)}</span>` : '') +
+                    `<span class="cal-avail-track">${car ? `<b>${esc(car.name)}</b> • ` : ''}${esc(availTrack.track)}</span>` +
+                    `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span>` +
+                `</span></div>` +
                 `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>`;
         } else {
             availEl.hidden = true;
@@ -210,9 +223,9 @@ export function renderCalendar() {
                 iso === calendarSelected ? 'selected' : '',
                 canAdd ? 'can-add' : ''].filter(Boolean).join(' ');
             const events = list.map(x => {
-                const meta = CATEGORY_META[x.category] || { color: '#71717a' };
+                const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
                 const s = findSeriesForSession(x);
-                const img = s ? (s.image || '') : '';
+                const img = s ? (s.image || '') : (x.kind === 'training' ? (store.trackImageMap.get(String(x.track || '').split(' - ')[0].trim()) || '') : '');
                 return `<div class="ca-event${x.completed ? ' done' : ''}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${x.completed ? ' • выполнено' : ''}" onclick="calPickDay('${iso}')">` +
                     (img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '') +
                     (x.time ? `<span class="ca-time">${esc(x.time)}</span>` : '') +
@@ -245,9 +258,9 @@ export function renderCalendar() {
             canAdd ? 'can-add' : '',
             list.length ? 'has-events' : ''].filter(Boolean).join(' ');
         const events = list.slice(0, maxEvents).map(x => {
-            const meta = CATEGORY_META[x.category] || { color: '#71717a' };
+            const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
             const s = findSeriesForSession(x);
-            const img = s ? (s.image || '') : '';
+            const img = s ? (s.image || '') : (x.kind === 'training' ? (store.trackImageMap.get(String(x.track || '').split(' - ')[0].trim()) || '') : '');
             return `<div class="cal-event${x.completed ? ' done' : ''}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}">` +
                 (img ? `<img class="cal-ev-thumb" src="${esc(img)}" alt="" loading="lazy">` : '') +
                 (x.time ? `<span class="cal-ev-time">${esc(x.time)}</span>` : '') +

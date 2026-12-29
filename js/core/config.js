@@ -23,8 +23,30 @@ const PICKER_TITLES = {
     car: "Выберите машину",
     track: "Выберите трассу и неделю",
     garage: "Мой гараж",
-    recommend: "Подобрать заезд"
+    recommend: "Подобрать заезд",
+    learned: "Мои трассы и изученность"
 };
+
+// Типы цели заезда (выбор вместо текстового поля «Цель тренировки»).
+const GOAL_TYPES = [
+    { id: 'race', label: 'Гонка', icon: 'flag' },
+    { id: 'practice', label: 'Тренировка', icon: 'wrench' },
+    { id: 'qualify', label: 'Квалификация', icon: 'timer' },
+    { id: 'learn', label: 'Изучение трассы', icon: 'graduation-cap' },
+    { id: 'setup', label: 'Настройка машины', icon: 'sliders-horizontal' }
+];
+
+function goalTypeMeta(id) {
+    return GOAL_TYPES.find(g => g.id === id) || null;
+}
+
+// Текст цели сессии: тип из списка или устаревший свободный текст.
+function sessionGoalText(session) {
+    if (!session) return '';
+    const meta = goalTypeMeta(session.goalType);
+    if (meta) return meta.label;
+    return String(session.goal || '').trim();
+}
 
 // --- LICENSES ---
 const LICENSE_RANKS = { 'Rookie': 0, 'D': 1, 'C': 2, 'B': 3, 'A': 4, 'Pro': 5 };
@@ -72,6 +94,8 @@ const CAL_VIEW_KEY = 'iracing_cal_view_v1';
 const SB_COMPACT_KEY = 'iracing_sidebar_compact_v1';
 const GOAL_OPEN_KEY = 'iracing_goal_open_v1';
 const REC_FILTERS_KEY = 'iracing_rec_filters_v1';
+const LEARNED_FILTERS_KEY = 'iracing_learned_filters_v1';
+const LEARNED_FOCUS_KEY = 'iracing_learned_focus_open_v2';
 
 const MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -86,6 +110,9 @@ export {
     PLACEHOLDER_TRACK,
     CATEGORY_META,
     PICKER_TITLES,
+    GOAL_TYPES,
+    goalTypeMeta,
+    sessionGoalText,
     LICENSE_RANKS,
     LICENSE_ORDER,
     LICENSE_LABELS,
@@ -104,6 +131,8 @@ export {
     SB_COMPACT_KEY,
     GOAL_OPEN_KEY,
     REC_FILTERS_KEY,
+    LEARNED_FILTERS_KEY,
+    LEARNED_FOCUS_KEY,
     MONTH_NOM,
     MONTH_SHORT,
     MONTH_GEN,

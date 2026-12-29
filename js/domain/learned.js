@@ -5,6 +5,7 @@ import { KNOWLEDGE_LEVELS } from '../core/config.js';
 import { todayIso, isTrackWeekPast, isDateInTrackWeek, formatDate, getNoun } from '../core/utils.js';
 import { getTrackBase, getLicenseInfo } from './garage.js';
 import { classifyTrackType } from './trackTypes.js';
+import { getSeriesImage } from './schedule.js';
 
 // Типы трасс, где ошибка стоит дороже всего и новичку сложнее всего.
 const HARD_TYPES = new Set(['street', 'tech_road', 'rallycross', 'dirt_oval']);
@@ -37,6 +38,7 @@ export function trackUsageIndex() {
                 const use = {
                     category,
                     series: s.series,
+                    image: getSeriesImage(s),
                     week: t.week,
                     date: t.date,
                     licenseOk: li.ok,

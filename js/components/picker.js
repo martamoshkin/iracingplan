@@ -310,10 +310,17 @@ export function toggleLearnedDetails(idx) {
             const pr = panel.getBoundingClientRect();
             // Панель открылась ниже видимой области — подкручиваем к её началу
             if (pr.top > gr.bottom - 80) {
-                modalGrid.scrollTo({ top: modalGrid.scrollTop + (pr.top - gr.top) - 12, behavior: 'smooth' });
+                modalGrid.scrollTo({ top: modalGrid.scrollTop + (pr.top - gr.top) - 12 });
             }
         }, 0);
     }
+}
+
+// Клик по карточке изученной трассы открывает «Подробности»,
+// но не мешает кнопкам и контролам внутри карточки.
+export function learnedCardClick(event, idx) {
+    if (event.target.closest('button, .pill-toggle, .know-control, .know-scale, input, select, a')) return;
+    toggleLearnedDetails(idx);
 }
 
 // --- MODAL HEADER / FILTERS ---
@@ -799,15 +806,13 @@ export function renderPicker(preserveScroll) {
                     else if (!u.licenseOk) tags.push('<span class="ld-tag warn">нужна лицензия</span>');
                     else if (!u.carOwned) tags.push('<span class="ld-tag muted">нет машины в гараже</span>');
                     return `<div class="ld-series-item" style="--cat-color:${esc(meta.color || '#71717a')}">
-                        <div class="ld-series-top">
-                            <div class="ld-series-name">${icon(meta.icon || 'flag')} <span>${esc(u.series)}</span></div>
-                            ${tags.length ? `<div class="ld-series-tags">${tags.join('')}</div>` : ''}
+                        <div class="ld-series-thumb">
+                            ${imgTag(u.image, PLACEHOLDER_CAR, 'ld-series-img')}
+                            ${tags.length ? `<div class="ld-thumb-tags">${tags.join('')}</div>` : ''}
+                            <div class="ld-thumb-week">${icon('flag')} Неделя ${esc(String(u.week))} · ${esc(formatDate(u.date))}</div>
                         </div>
-                        <div class="ld-series-meta">
-                            <span class="ld-meta-chip cat">${icon(meta.icon || 'flag')} ${esc(meta.label || u.category)}</span>
-                            <span class="ld-meta-chip">${icon('flag')} Неделя ${esc(String(u.week))}</span>
-                            <span class="ld-meta-chip">${icon('calendar')} ${esc(formatDate(u.date))}</span>
-                        </div>
+                        <div class="ld-series-name">${icon(meta.icon || 'flag')} <span>${esc(u.series)}</span></div>
+                        <div class="ld-series-meta"><span class="ld-meta-chip cat">${icon(meta.icon || 'flag')} ${esc(meta.label || u.category)}</span></div>
                     </div>`;
                 }).join('');
                 detailsHtml = `<div class="learned-details-panel">
@@ -834,7 +839,7 @@ export function renderPicker(preserveScroll) {
                 actions.push(`<button type="button" class="btn-mini" onclick="resetTrackLevelByGlobalIndex(${idx})" title="Сбросить изученность трассы">${icon('x')} Сбросить</button>`);
             }
             html += `
-                <div class="card static-card learned-card${pr.focus ? ' focus' : ''}${detailsOpen ? ' details-open' : ''}">
+                <div class="card static-card learned-card${pr.focus ? ' focus' : ''}${detailsOpen ? ' details-open' : ''}" onclick="learnedCardClick(event, ${idx})" title="Нажмите, чтобы открыть серии сезона">
                     <div class="learned-card-top">
                         ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
                         <div class="learned-card-head">

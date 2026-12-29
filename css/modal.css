@@ -461,6 +461,10 @@
 
 /* Карточки трасс: шире, крупнее шрифт, кнопки в ряд */
 .learned-card { border-radius: 14px; }
+.learned-card.static-card { cursor: pointer; }
+.learned-card.static-card:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.045); }
+.learned-card.details-open.static-card:hover { border-color: rgba(239, 68, 68, 0.45); }
+.learned-card button, .learned-card .pill-toggle, .learned-card .know-control { cursor: pointer; }
 .learned-card.focus { border-color: rgba(239, 68, 68, 0.35); }
 .learned-card-top { display: flex; flex-direction: column; min-width: 0; }
 .learned-card-head { display: flex; flex-direction: column; padding: 1rem 1.1rem 0; min-width: 0; }
@@ -497,16 +501,17 @@
 .learned-focus-line .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.18rem; color: #fb923c; }
 .learned-focus-line b { color: #fecaca; }
 
-/* Строка использования + кнопка «Подробности» (серии сезона) */
+/* Строка использования + кнопка «Подробности» (серии сезона).
+   Кнопка всегда в правом верхнем углу строки, позиция не «прыгает»:
+   длинный текст использования переносится внутри своего блока. */
 .learned-usage-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.6rem;
     margin-top: 0.5rem;
 }
-.learned-usage-row .learned-usage { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+.learned-usage-row .learned-usage { margin-top: 0; flex: 1 1 0; min-width: 0; }
+.learned-usage-row .learned-more-btn { flex-shrink: 0; }
 .learned-more-btn {
     display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0;
     font-family: inherit; font-size: 0.78rem; font-weight: 600;
@@ -557,50 +562,87 @@
 .ldp-head .btn-mini { padding: 0.45rem 0.75rem; font-size: 0.82rem; flex-shrink: 0; }
 .ld-series-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 0.55rem;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.7rem;
 }
 .ld-series-item {
-    display: flex; flex-direction: column; gap: 0.45rem;
-    padding: 0.6rem 0.7rem;
-    border-radius: 9px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem;
+    padding: 0.55rem 0.6rem 0.6rem;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-left: 3px solid var(--cat-color, var(--border));
 }
-.ld-series-top { display: flex; flex-direction: column; gap: 0.35rem; }
-.ld-series-name {
-    display: flex; align-items: flex-start; gap: 0.4rem;
-    font-size: 0.88rem; font-weight: 600; color: var(--text-main);
-    line-height: 1.35; overflow-wrap: anywhere;
+.ld-series-thumb { position: relative; width: 100%; }
+.ld-series-img {
+    display: block;
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #1c1c1f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
-.ld-series-name .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.16rem; color: var(--cat-color, var(--text-muted)); }
-.ld-series-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.ld-thumb-tags {
+    position: absolute;
+    top: 6px; left: 6px; right: 6px;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px;
+}
+.ld-thumb-week {
+    position: absolute;
+    left: 6px; bottom: 6px;
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-size: 0.7rem; font-weight: 600; line-height: 1.25;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.66);
+    backdrop-filter: blur(3px);
+    padding: 0.16rem 0.42rem;
+    border-radius: 5px;
+    width: fit-content;
+    max-width: calc(100% - 12px);
+}
+.ld-thumb-week .ico { width: 11px; height: 11px; flex-shrink: 0; }
+.ld-series-info { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.ld-series-name {
+    display: flex; align-items: flex-start; gap: 0.35rem;
+    font-size: 0.84rem; font-weight: 600; color: var(--text-main);
+    line-height: 1.3; overflow-wrap: anywhere;
+}
+.ld-series-name .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.13rem; color: var(--cat-color, var(--text-muted)); }
+.ld-series-meta { display: flex; flex-wrap: wrap; gap: 0.28rem; align-items: center; }
 .ld-meta-chip {
-    display: inline-flex; align-items: center; gap: 0.28rem;
-    font-size: 0.78rem; font-weight: 500; line-height: 1.2;
-    padding: 0.24rem 0.5rem; border-radius: 6px;
-    background: rgba(255, 255, 255, 0.05); color: var(--text-muted);
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+    padding: 0.17rem 0.45rem; border-radius: 6px;
+    background: color-mix(in srgb, var(--cat-color, #71717a) 14%, transparent);
+    color: var(--cat-color, var(--text-muted));
     white-space: nowrap;
 }
-.ld-meta-chip .ico { width: 12px; height: 12px; }
-.ld-meta-chip.cat {
-    color: var(--cat-color, var(--text-muted));
-    background: rgba(255, 255, 255, 0.05);
-    background: color-mix(in srgb, var(--cat-color, #71717a) 14%, transparent);
-    font-weight: 600;
-}
-.ld-series-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.ld-meta-chip .ico { width: 11px; height: 11px; }
 .ld-tag {
-    display: inline-flex; align-items: center; gap: 0.25rem;
-    font-size: 0.76rem; font-weight: 600;
-    padding: 0.2rem 0.5rem; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 0.22rem;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.15rem 0.42rem; border-radius: 6px;
 }
-.ld-tag .ico { width: 12px; height: 12px; }
+.ld-tag .ico { width: 11px; height: 11px; }
 .ld-tag.week { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
 .ld-tag.ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
 .ld-tag.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
 .ld-tag.muted { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
+/* Теги на превью: единая тёмная подложка, цвет — только текст */
+.ld-thumb-tags .ld-tag {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.42rem;
+    background: rgba(0, 0, 0, 0.66);
+    border-color: transparent;
+    color: #e4e4e7;
+    backdrop-filter: blur(3px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.ld-thumb-tags .ld-tag.ok { color: #4ade80; }
+.ld-thumb-tags .ld-tag.warn { color: #fbbf24; }
+.ld-thumb-tags .ld-tag.week { color: #fca5a5; }
+.ld-thumb-tags .ld-tag.muted { color: #d4d4d8; }
 .ld-series-empty { font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 0.5rem; }
 .learned-card .card-toggles {
     margin-top: auto;

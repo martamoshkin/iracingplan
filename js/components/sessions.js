@@ -1,11 +1,11 @@
 // Список карточек запланированных сессий.
 import { store } from '../core/store.js';
 import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessionGoalText } from '../core/config.js';
-import { esc, imgTag, getNoun, formatDate, getSessionDateParts } from '../core/utils.js';
+import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
-import { knowledgeChipHtml } from '../domain/garage.js';
-import { getSessionVisuals, findSeriesForSession } from '../domain/schedule.js';
+import { knowledgeChipHtml, getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
+import { getSessionVisuals, findSeriesForSession, getSeriesTimeslots, describeTimeslots } from '../domain/schedule.js';
 import { TRACK_TYPES, classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { fitBadgesHtml } from './recommendations.js';
 import { renderCalendar } from './calendar.js';
@@ -58,7 +58,7 @@ function sessionCarBadgeHtml(carName, typeId) {
     return badge ? `<div class="rtt-badges">${badge}</div>` : '';
 }
 
-// Блок подробностей сессии: полная информация + особенности трассы с советом.
+// Блок подробностей сессии: данные заезда + блок «Подготовка к заезду» + особенности трассы.
 function sessionDetailsHtml(session, isOpen) {
     const training = session.kind === 'training';
     const typeId = classifyTrackType(session.track, session.category);
@@ -70,32 +70,52 @@ function sessionDetailsHtml(session, isOpen) {
     const ownChip = (ok, okText, warnText) => ok
         ? `<span class="sd-chip ok">${icon('check')} ${okText}</span>`
         : `<span class="sd-chip warn">${icon('lock')} ${warnText}</span>`;
-    const rowDefs = training
-        ? [
-            ['calendar', 'Дата', formatDate(session.date)],
-            ['clock', 'Время', session.time || 'не указано'],
-            ['wrench', 'Тип', 'Тренировка трассы'],
-            ['car', 'Машина', session.car || '—'],
-            ['route', 'Трасса', session.track || '—']
-        ]
-        : [
-            ['calendar', 'Дата', formatDate(session.date)],
-            ['clock', 'Время', session.time || 'не указано'],
-            [CATEGORY_META[session.category]?.icon || 'flag', 'Категория', session.category || '—'],
-            ['trophy', 'Неделя', session.week ? `неделя ${session.week}` : '—'],
-            ['trophy', 'Серия', session.series || '—'],
-            ['car', 'Машина', session.car || '—'],
-            ['route', 'Трасса', session.track || '—']
-        ];
-    const rows = rowDefs.map(([ic, label, val]) => `
-        <div class="sd-row">
-            <span class="sd-label">${icon(ic)} ${esc(label)}</span>
-            <span class="sd-val">${esc(val)}</span>
-        </div>`).join('');
-    const chips = `
-        <div class="sd-chips">
-            ${ownChip(carOwned, 'Машина в гараже', 'Машина не куплена')}
-            ${ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена')}
+    const s = training ? null : findSeriesForSession(session);
+    const li = training ? null : getLicenseInfo(s);
+    const tsDesc = s ? describeTimeslots(getSeriesTimeslots(s)) : '';
+    const trackInfo = s && session.week ? (s.tracks || []).find(t => t.week === session.week) : null;
+    const weekRange = trackInfo && trackInfo.date ? formatWeekRange(trackInfo.date) : '';
+    // Компактные чипы фактов (превью уже в шапке карточки)
+    const catMeta = CATEGORY_META[session.category] || { icon: 'flag', color: '#71717a' };
+    const factChip = (ic, text, color) => `<span class="sd-fact"${color ? ` style="color:${color}"` : ''}>${icon(ic)} ${text}</span>`;
+    const facts = [];
+    facts.push(factChip('clock', `${esc(formatDate(session.date))} · ${esc(session.time || 'время не указано')}`, '#fbbf24'));
+    if (!training) {
+        facts.push(factChip(catMeta.icon || 'flag', esc(session.category || '—'), catMeta.color));
+        facts.push(factChip('trophy', esc(`Неделя ${session.week || '—'}${weekRange ? ` · ${weekRange}` : ''}`), 'var(--cyan)'));
+        if (s) facts.push(factChip('wrench', esc(s.fixed ? 'Fixed · общий тюнинг' : 'Open · свободный тюнинг'), s.fixed ? '#22d3ee' : '#4ade80'));
+        if (li) facts.push(factChip('id-card', esc(`${licenseRequiredText(li.required)}${li.ok ? '' : ' — не хватает'}`), li.ok ? '#4ade80' : '#fbbf24'));
+    } else {
+        facts.push(factChip('wrench', 'Тренировка трассы', '#38bdf8'));
+    }
+    facts.push(ownChip(carOwned, 'Машина в гараже', 'Машина не куплена'));
+    facts.push(ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена'));
+    const factsHtml = `<div class="sd-facts">${facts.join('')}</div>`;
+    // Подготовка к заезду: тип, особенности серии, расписание, ссылка
+    const prepItems = [];
+    if (s) {
+        prepItems.push(s.fixed
+            ? ['wrench', 'Fixed-заезд', esc('У всех одна машина и общий тюнинг — конкуренция на равных настройках')]
+            : ['gauge', 'Open-заезд', esc('Свободный выбор машины и тюнинга — заранее подготовьте свой сетап')]);
+        if ((s.cars || []).length > 1) prepItems.push(['users', 'Мультикласс', esc(`В пелотоне несколько типов машин — учитывайте разницу в скорости и уважайте флаги`)]);
+        if ((s.flags || []).includes('Heat racing')) prepItems.push(['flame', 'Хэт-рейсинг', esc('Гонка сразу с квалификации и обязательный пит-стоп')]);
+        if ((s.flags || []).includes('Team racing')) prepItems.push(['users', 'Только команды', esc('Выступать можно только в составе команды')]);
+        if (li && li.ok && li.user) prepItems.push(['id-card', 'Ваша лицензия', esc(`Открыты серии до ${licenseRequiredText(li.user)} включительно`)]);
+        if (tsDesc) prepItems.push(['clock', 'Расписание стартов', esc(tsDesc)]);
+        if (s.url) prepItems.push(['external-link', 'Официальная страница', `<a class="sd-link" href="${esc(s.url)}" target="_blank" rel="noopener">iRacing.com — время стартов и регистрация</a>`]);
+    } else if (training) {
+        prepItems.push(['wrench', 'Тренировка', esc('Свободный заезд для изучения трассы — ориентируйтесь на быстрых пилотов в сессии')]);
+    }
+    const prepHtml = `
+        <div class="sd-prep">
+            <div class="sd-prep-title">${icon('circle-check')} Подготовка к заезду</div>
+            <div class="sd-prep-grid">
+                ${prepItems.map(([ic, t, d]) => `
+                    <div class="sd-prep-item">
+                        <span class="sd-prep-ico">${icon(ic)}</span>
+                        <span class="sd-prep-text"><b>${esc(t)}</b><span>${d}</span></span>
+                    </div>`).join('')}
+            </div>
         </div>`;
     const goalMeta = goalTypeMeta(session.goalType);
     const goalText = sessionGoalText(session);
@@ -118,8 +138,8 @@ function sessionDetailsHtml(session, isOpen) {
         </div>` : '';
     return `
         <div class="session-details"${isOpen ? '' : ' hidden'}>
-            <div class="sd-info">${rows}</div>
-            ${chips}
+            ${factsHtml}
+            ${prepHtml}
             ${goalHtml}
             ${typeHtml}
         </div>`;
@@ -215,6 +235,7 @@ export function renderSessions() {
         ].filter(Boolean).join('') : '';
 
         el.dataset.sessionId = session.id;
+        el.setAttribute('onclick', `sessionCardClick(${session.id}, event)`);
         el.innerHTML = `
             <div class="session-date" title="${esc(formatDate(session.date))}">
                 <span class="sd-day">${esc(dp.day)}</span>

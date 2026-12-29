@@ -71,7 +71,7 @@
     box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.35);
 }
 @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
-.session-item:hover { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); }
+.session-item:hover { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); cursor: pointer; }
 
 /* Подсветка карточки, к которой прокрутили из календаря */
 .session-item.flash { animation: sessionFlash 1.8s ease; }
@@ -169,20 +169,20 @@
     padding-top: 1rem; border-top: 1px solid var(--border);
 }
 .session-details[hidden] { display: none; }
-.sd-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.7rem 1.6rem; }
-.sd-row { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
-.sd-label {
-    display: inline-flex; align-items: center; gap: 0.4em;
-    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
-    color: var(--text-muted); font-weight: 700; flex-shrink: 0; min-width: 100px;
+/* Чипы фактов в подробностях */
+.sd-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: center; }
+.sd-fact {
+    display: inline-flex; align-items: center; gap: 0.35em;
+    font-size: 0.8rem; font-weight: 600;
+    padding: 0.3rem 0.7rem; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    white-space: nowrap;
 }
-.sd-label .ico { width: 14px; height: 14px; flex-shrink: 0; }
-.sd-val { font-size: 0.92rem; color: var(--text-main); line-height: 1.45; overflow-wrap: anywhere; }
-.sd-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sd-fact .ico { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.9; }
 .sd-chip {
     display: inline-flex; align-items: center; gap: 0.3em;
     font-size: 0.8rem; font-weight: 600;
-    padding: 0.28rem 0.65rem; border-radius: 99px;
+    padding: 0.3rem 0.7rem; border-radius: 99px;
 }
 .sd-chip .ico { width: 12px; height: 12px; }
 .sd-chip.ok { background: rgba(34, 197, 94, 0.12); color: #4ade80; }
@@ -193,6 +193,29 @@
     background: rgba(255, 255, 255, 0.03); border-radius: 0 8px 8px 0;
 }
 .sd-goal .ico { width: 13px; height: 13px; vertical-align: -0.12em; margin-right: 4px; }
+/* Блок «Подготовка к заезду» */
+.sd-prep {
+    border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    padding: 0.75rem 0.95rem 0.85rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
+}
+.sd-prep-title {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-muted);
+}
+.sd-prep-title .ico { width: 14px; height: 14px; color: var(--cyan); flex-shrink: 0; }
+.sd-prep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.55rem 1.4rem; }
+.sd-prep-item { display: flex; align-items: flex-start; gap: 0.55rem; min-width: 0; }
+.sd-prep-ico { display: inline-flex; color: var(--cyan); flex-shrink: 0; margin-top: 2px; }
+.sd-prep-ico .ico { width: 14px; height: 14px; }
+.sd-prep-item.warn .sd-prep-ico { color: #fbbf24; }
+.sd-prep-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sd-prep-text b { font-size: 0.82rem; font-weight: 600; color: var(--text-main); }
+.sd-prep-text span { font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; overflow-wrap: anywhere; }
+.sd-link { color: var(--cyan); text-decoration: none; border-bottom: 1px dashed rgba(34, 211, 238, 0.4); }
+.sd-link:hover { color: #67e8f9; border-bottom-color: #67e8f9; }
 .session-details .rec-track-type { padding: 0.85rem 1rem; gap: 0.55rem; }
 .btn-icon {
     background: rgba(255, 255, 255, 0.05);

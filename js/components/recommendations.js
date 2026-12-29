@@ -310,7 +310,7 @@ export function renderRecommendationsTab() {
             if (lic.discipline) {
                 if (!lic.ok) {
                     licenseFact = `<span class="rec-fact warn">${icon('lock')} Нужна ${esc(licenseRequiredText(lic.required))}</span>`;
-                } else if (lic.required !== 'Rookie') {
+                } else {
                     licenseFact = `<span class="rec-fact" style="color:${licenseColor(lic.required)}">${icon('id-card')} ${esc(licenseRequiredText(lic.required))}</span>`;
                 }
             }
@@ -360,7 +360,6 @@ export function renderRecommendationsTab() {
                             ${factsMid ? `<div class="rec-info-line">${factsMid}</div>` : ''}
                             <div class="rec-info-line">${factsBottom}</div>
                         </div>
-                        <button type="button" class="rec-expand-btn${expanded ? ' open' : ''}" title="${expanded ? 'Свернуть детали' : 'Подробнее о заезде'}" onclick="event.stopPropagation(); toggleRecDetails(${i})" aria-expanded="${expanded}">${expanded ? 'Свернуть' : 'Подробнее'} ${icon('chevron-down')}</button>
                     </div>
                     ${expanded ? renderRecommendationDetails(rec, i) : ''}
                 </div>`;

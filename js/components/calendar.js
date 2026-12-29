@@ -159,14 +159,14 @@ export function renderCalendar() {
         const mon = mondayOf(weekAnchorIso()) || new Date(year, month, 1);
         const wn = recWeekForDate(weekAnchorIso());
         calMonthLabel.innerHTML =
-            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}${esc(formatWeekLabel(mon))}`;
+            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}<span class="cal-week-dates">${esc(formatWeekLabel(mon))}</span>`;
     } else if (view === 'day') {
         const iso = dayAnchorIso();
         const d = parseIsoLocal(iso);
         const wn = recWeekForDate(iso);
         calMonthLabel.innerHTML = `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}` +
-            (isNaN(d.getTime()) ? esc(iso)
-                : esc(`${d.getDate()} ${MONTH_GEN[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_FULL[d.getDay()]}`));
+            (isNaN(d.getTime()) ? `<span class="cal-week-dates">${esc(iso)}</span>`
+                : `<span class="cal-week-dates">${esc(`${d.getDate()} ${MONTH_GEN[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_FULL[d.getDay()]}`)}</span>`);
     } else {
         calMonthLabel.textContent = `${MONTH_NOM[month]} ${year}`;
     }
@@ -178,10 +178,10 @@ export function renderCalendar() {
         const d = parseIsoLocal(calendarSelected);
         const n = sessions.filter(x => x.date === calendarSelected).length;
         info.innerHTML = isNaN(d.getTime()) ? '' :
-            `<span class="cal-sel-chip">${icon('calendar')}<b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_FULL[d.getDay()]}</b></span>` +
-            (n ? `<span class="cal-sel-chip cal-sel-sessions">${icon('trophy')}${n} ${getNoun(n, 'заезд', 'заезда', 'заездов')}</span>` : '');
+            `<span class="cal-sel-chip" title="Выбранная дата">${icon('calendar')}<b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_SHORT[d.getDay()]}</b>` +
+            (n ? `<span class="cal-sel-n">${n} ${getNoun(n, 'заезд', 'заезда', 'заездов')}</span>` : '') + `</span>`;
     } else {
-        info.textContent = 'Нажмите на день, чтобы выбрать дату';
+        info.innerHTML = '';
     }
 
     const byDate = new Map();

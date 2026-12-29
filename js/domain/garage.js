@@ -132,11 +132,8 @@ export function getLicenseInfo(s) {
 export function licenseBadgeHtml(li) {
     if (!li.discipline) return '';
     if (!li.ok) return `<span class="card-badge badge-warn">${icon('lock')} Нужна ${esc(licenseRequiredText(li.required))}</span>`;
-    if (li.required !== 'Rookie') {
-        const c = licenseColor(li.required);
-        return `<span class="card-badge badge-lic" style="background:${c}22;color:${c}">${icon('id-card')} ${esc(licenseRequiredText(li.required))} ${icon('check')}</span>`;
-    }
-    return '';
+    const c = licenseColor(li.required);
+    return `<span class="card-badge badge-lic" style="background:${c}22;color:${c}">${icon('id-card')} ${esc(licenseRequiredText(li.required))} ${icon('check')}</span>`;
 }
 
 export function seriesAvailability(s) {

@@ -128,12 +128,11 @@
     <!-- MAIN CONTENT -->
     <main class="main">
         <div class="header">
-            <div>
-                <h1>Планировщик сезона</h1>
-                <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
-            </div>
-            <div class="header-right">
-                <button class="btn-chip recommend-header" id="recommendHeaderBtn" onclick="openPicker('recommend')" title="Подобрать заезд: серии и недели под ваш гараж и лицензии"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Подобрать заезд</button>
+            <div class="header-row top">
+                <div class="header-title">
+                    <h1>Планировщик сезона</h1>
+                    <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
+                </div>
                 <button class="garage-widget" id="garageHeaderBtn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
                     <span class="gw-name"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>Мой гараж</span>
                     <span class="gw-sep"></span>
@@ -142,21 +141,24 @@
                     <span class="gw-sep"></span>
                     <span class="gw-licenses" id="licenseSummary"></span>
                 </button>
-                <div class="season-badge">
-                    <div class="dot"></div>
-                    <span id="currentSeasonBadge">Загрузка...</span>
-                </div>
+            </div>
+            <div class="header-row sub">
+                <button class="btn-chip recommend-header" id="recommendHeaderBtn" onclick="openPicker('recommend')" title="Подобрать заезд: серии и недели под ваш гараж и лицензии"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Подобрать заезд</button>
             </div>
         </div>
 
         <section class="stats-panel" id="statsPanel">
-            <div class="stats-bar">
-                <button type="button" class="stats-toggle" id="statsToggle" onclick="toggleStatsPanel()" aria-expanded="false" aria-controls="statsBody">
+            <div class="stats-bar" onclick="toggleStatsPanel()" title="Показать/скрыть подробную статистику">
+                <span class="stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsBody">
                     <svg class="ico" aria-hidden="true"><use href="#i-chart-column"></use></svg>
                     <span>Статистика</span>
                     <svg class="ico stats-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
-                </button>
+                </span>
                 <div class="stats-brief" id="statsBrief"></div>
+                <div class="season-badge stats-season">
+                    <div class="dot"></div>
+                    <span id="currentSeasonBadge">Загрузка...</span>
+                </div>
             </div>
             <div class="stats-body" id="statsBody" hidden>
                 <div class="stats-grid">
@@ -201,11 +203,9 @@
 
         <section class="calendar-card" id="calendarCard">
             <div class="calendar-top">
-                <div>
-                    <div class="calendar-month" id="calMonthLabel">—</div>
-                    <div class="calendar-sub" id="calSelectedInfo">Нажмите на день, чтобы выбрать дату</div>
-                </div>
+                <div class="calendar-month" id="calMonthLabel">—</div>
                 <div class="calendar-tools">
+                    <div class="calendar-sub" id="calSelectedInfo"></div>
                     <div class="cal-view-switch">
                         <button type="button" class="cal-view-btn" id="calViewMonthBtn" onclick="calSetView('month')">Месяц</button>
                         <button type="button" class="cal-view-btn" id="calViewWeekBtn" onclick="calSetView('week')">Неделя</button>

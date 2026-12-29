@@ -388,7 +388,7 @@ function filterChipGroupHtml(chips) {
 
 // Компактная панель фильтров: строка с кнопкой-переключателем и сводкой выбранных фильтров,
 // под ней — раскрываемый блок с самими фильтрами.
-function filterPanelHtml(panel, bodyHtml, summary, activeCount, resetHtml, afterBarHtml) {
+function filterPanelHtml(panel, bodyHtml, summary, activeCount, resetHtml, afterBarHtml, barPrefix) {
     const open = !!store.filterPanels[panel];
     const items = summary.length ? summary : [{ text: 'Без фильтров', active: false }];
     const summaryHtml = items.map(item =>
@@ -396,6 +396,7 @@ function filterPanelHtml(panel, bodyHtml, summary, activeCount, resetHtml, after
     ).join('<span class="filter-summary-sep">•</span>');
     const summaryTitle = items.map(item => item.text).join(' • ');
     return `<div class="filter-bar">
+        ${barPrefix || ''}
         <button type="button" class="filter-toggle${open ? ' open' : ''}" id="filterToggleBtn" aria-expanded="${open}" aria-controls="filterPanelBody" onclick="toggleFilterPanel('${panel}')" title="${open ? 'Свернуть фильтры' : 'Развернуть фильтры'}">
             ${icon('sliders-horizontal')}<span>Фильтры</span>${activeCount > 0 ? `<span class="filter-count">${activeCount}</span>` : ''}${icon('chevron-down', 'filter-chevron')}
         </button>
@@ -487,10 +488,9 @@ function renderFilters() {
             { id: 'tracks', label: `${icon('flag')} Трассы (${store.ownedTracks.size}/${store.allTracksList.length})` },
             { id: 'licenses', label: `${icon('id-card')} Лицензии` }
         ];
-        html += '<div class="filter-tabs">' + tabs.map(t =>
+        const tabsHtml = '<div class="filter-tabs">' + tabs.map(t =>
             `<button type="button" class="chip ${state.garageTab === t.id ? 'active' : ''}" aria-pressed="${state.garageTab === t.id}" onclick="setGarageTab('${t.id}')">${t.label}</button>`
         ).join('') + '</div>';
-
         if (state.garageTab === 'cars' || state.garageTab === 'tracks') {
             const cats = scheduleCategoryKeys();
             const selectedCats = cats.filter(c => state.garageCategories.includes(c));
@@ -550,7 +550,10 @@ function renderFilters() {
                 + (state.garageTab === 'tracks' && state.garageKnowledge !== 'all' ? 1 : 0)
                 + (state.garageAccess !== 'all' ? 1 : 0);
             const resetHtml = activeCount > 0 ? resetButtonHtml('resetGarageFilters', 'Сбросить фильтры гаража') : '';
-            html += filterPanelHtml('garage', bodyHtml, summary, activeCount, resetHtml);
+            html += filterPanelHtml('garage', bodyHtml, summary, activeCount, resetHtml, '', tabsHtml);
+        } else {
+            // Вкладка «Лицензии»: панель фильтров не нужна, показываем только переключатель разделов
+            html += tabsHtml;
         }
         modalFilters.innerHTML = html;
         modalFilters.style.display = 'flex';

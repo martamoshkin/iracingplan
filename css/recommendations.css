@@ -71,16 +71,16 @@
     border: 1px solid var(--lic-color, var(--accent)); border-top: 1px solid var(--lic-soft, var(--border));
     border-left: 4px solid var(--lic-color, var(--accent));
     border-radius: 0 0 10px 10px; background: rgba(255, 255, 255, 0.025);
-    padding: 1rem 1.1rem 1.05rem; display: flex; flex-direction: column; gap: 1.05rem;
+    padding: 1.2rem 1.35rem 1.25rem; display: flex; flex-direction: column; gap: 1.2rem;
     animation: recDetailsIn 0.18s ease;
 }
 @keyframes recDetailsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.rec-detail-track { display: flex; gap: 0.75rem; align-items: flex-start; }
+.rec-detail-track { display: flex; gap: 1.1rem; align-items: flex-start; }
 .rec-detail-track-img {
     width: 180px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;
     flex-shrink: 0; background: #1c1c1f; display: block;
 }
-.rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.38rem; }
+.rec-detail-track-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.6rem; }
 .rec-detail-kicker {
     display: inline-flex; align-items: center; gap: 0.35em;
     font-size: 0.8rem; color: var(--cyan); font-weight: 600;
@@ -94,13 +94,15 @@
 .rec-detail-series .ico { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; margin-top: 0.1rem; }
 .rec-detail-track-name { display: flex; align-items: center; gap: 0.38rem; font-weight: 600; font-size: 0.9rem; line-height: 1.28; color: var(--text-main); }
 .rec-detail-track-name .ico { width: 15px; height: 15px; color: var(--text-muted); flex-shrink: 0; }
-.rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.rec-detail-badges { display: flex; flex-wrap: wrap; gap: 0.45rem 0.4rem; }
 .rec-detail-badges .card-badge { margin-bottom: 0; font-size: 0.82rem; }
 .rec-detail-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 0.55rem 1rem; margin-top: 0.1rem;
+    gap: 0.85rem 1.4rem; margin-top: 0.2rem;
 }
-.rec-detail-item { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+.rec-detail-item { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.rec-detail-item.wide { grid-column: 1 / -1; }
+.rec-detail-grid + .rec-detail-badges { margin-top: 0.2rem; }
 .rec-detail-item.wide { grid-column: 1 / -1; }
 .rdi-label {
     display: inline-flex; align-items: center; gap: 0.35em;
@@ -117,7 +119,7 @@
 .rdi-dim { color: var(--text-muted); font-weight: 400; }
 .rec-detail-line { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
 .rec-detail-line .ico { width: 12px; height: 12px; vertical-align: -0.14em; margin-right: 2px; }
-.rec-detail-section { display: flex; flex-direction: column; gap: 0.6rem; }
+.rec-detail-section { display: flex; flex-direction: column; gap: 0.8rem; }
 .rec-detail-label {
     display: inline-flex; align-items: center; gap: 0.35em;
     font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;

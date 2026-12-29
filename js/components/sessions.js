@@ -1,7 +1,7 @@
 // Список карточек запланированных сессий.
-import { store } from '../core/store.js';
+import { store, state } from '../core/store.js';
 import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessionGoalText } from '../core/config.js';
-import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange } from '../core/utils.js';
+import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange, isDayPast } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml, getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
@@ -102,18 +102,12 @@ function sessionDetailsHtml(session, isOpen) {
     const tsDesc = s ? describeTimeslots(getSeriesTimeslots(s)) : '';
     const trackInfo = s && session.week ? (s.tracks || []).find(t => t.week === session.week) : null;
     const weekRange = trackInfo && trackInfo.date ? formatWeekRange(trackInfo.date) : '';
-    // Компактные чипы фактов (превью уже в шапке карточки)
-    const catMeta = CATEGORY_META[session.category] || { icon: 'flag', color: '#71717a' };
+    // Компактные чипы фактов — только то, чего нет в шапке карточки:
+    // неделя с диапазоном дат и владение машиной/трассой.
     const factChip = (ic, text, color) => `<span class="sd-fact"${color ? ` style="color:${color}"` : ''}>${icon(ic)} ${text}</span>`;
     const facts = [];
-    facts.push(factChip('clock', `${esc(formatDate(session.date))} · ${esc(session.time || 'время не указано')}`, '#fbbf24'));
     if (!training) {
-        facts.push(factChip(catMeta.icon || 'flag', esc(session.category || '—'), catMeta.color));
         facts.push(factChip('trophy', esc(`Неделя ${session.week || '—'}${weekRange ? ` · ${weekRange}` : ''}`), 'var(--cyan)'));
-        if (s) facts.push(factChip('wrench', esc(s.fixed ? 'Fixed · общий тюнинг' : 'Open · свободный тюнинг'), s.fixed ? '#22d3ee' : '#4ade80'));
-        if (li) facts.push(factChip('id-card', esc(`${licenseRequiredText(li.required)}${li.ok ? '' : ' — не хватает'}`), li.ok ? '#4ade80' : '#fbbf24'));
-    } else {
-        facts.push(factChip('wrench', 'Тренировка трассы', '#38bdf8'));
     }
     facts.push(ownChip(carOwned, 'Машина в гараже', 'Машина не куплена'));
     facts.push(ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена'));
@@ -123,11 +117,11 @@ function sessionDetailsHtml(session, isOpen) {
     if (s) {
         prepItems.push(s.fixed
             ? ['wrench', 'Fixed-заезд', esc('У всех одна машина и общий тюнинг — конкуренция на равных настройках')]
-            : ['gauge', 'Open-заезд', esc('Свободный выбор машины и тюнинга — заранее подготовьте свой сетап')]);
+            : ['wrench', 'Open-заезд', esc('Свободный выбор машины и тюнинга — заранее подготовьте свой сетап')]);
         if ((s.cars || []).length > 1) prepItems.push(['users', 'Мультикласс', esc(`В пелотоне несколько типов машин — учитывайте разницу в скорости и уважайте флаги`)]);
         if ((s.flags || []).includes('Heat racing')) prepItems.push(['flame', 'Хэт-рейсинг', esc('Гонка сразу с квалификации и обязательный пит-стоп')]);
         if ((s.flags || []).includes('Team racing')) prepItems.push(['users', 'Только команды', esc('Выступать можно только в составе команды')]);
-        if (li && li.ok && li.user) prepItems.push(['id-card', 'Ваша лицензия', esc(`Открыты серии до ${licenseRequiredText(li.user)} включительно`)]);
+        if (li) prepItems.push(['id-card', 'Ваша лицензия', esc(li.ok ? `Открыты серии до ${licenseRequiredText(li.user)} включительно` : `Требуется класс ${licenseRequiredText(li.required)} — вашего класса не хватает`), !li.ok]);
         if (tsDesc) prepItems.push(['clock', 'Расписание стартов', esc(tsDesc)]);
         if (s.url) prepItems.push(['external-link', 'Официальная страница', `<a class="sd-link" href="${esc(s.url)}" target="_blank" rel="noopener">iRacing.com — время стартов и регистрация</a>`]);
     } else if (training) {
@@ -137,8 +131,8 @@ function sessionDetailsHtml(session, isOpen) {
         <div class="sd-prep">
             <div class="sd-prep-title">${icon('circle-check')} Подготовка к заезду</div>
             <div class="sd-prep-grid">
-                ${prepItems.map(([ic, t, d]) => `
-                    <div class="sd-prep-item">
+                ${prepItems.map(([ic, t, d, warn]) => `
+                    <div class="sd-prep-item${warn ? ' warn' : ''}">
                         <span class="sd-prep-ico">${icon(ic)}</span>
                         <span class="sd-prep-text"><b>${esc(t)}</b><span>${d}</span></span>
                     </div>`).join('')}
@@ -172,11 +166,39 @@ function sessionDetailsHtml(session, isOpen) {
         </div>`;
 }
 
+// Массовые операции: компактный чекбокс «Выбрать все» в шапке плана.
+// При выборе появляются счётчик и действия — в той же строке, без отдельной полоски.
+export function renderBulkBar(total) {
+    const ctl = document.getElementById('bulkCtl');
+    if (!ctl) return;
+    if (total === 0) {
+        ctl.hidden = true;
+        ctl.innerHTML = '';
+        return;
+    }
+    const n = state.bulkSelected.size;
+    const allSelected = n === total;
+    ctl.hidden = false;
+    ctl.innerHTML = `
+        <button type="button" class="bulk-master${allSelected ? ' on' : ''}" onclick="${allSelected ? 'bulkClearSelection()' : 'bulkSelectAll()'}" title="${allSelected ? 'Снять выбор со всех' : 'Выбрать все заезды в плане'}" aria-pressed="${allSelected}">
+            ${icon(allSelected ? 'check-square' : 'square')}<span>${allSelected ? 'Снять все' : 'Выбрать все'}</span>
+        </button>
+        ${n > 0 ? `
+            <span class="bulk-info">Выбрано: <b>${n}</b> из ${total}</span>
+            <div class="bulk-actions">
+                <button type="button" class="bulk-mini complete" onclick="bulkComplete()" title="Отметить выбранные как выполненные">
+                    ${icon('circle-check')} Выполнено
+                </button>
+                <button type="button" class="bulk-mini delete" onclick="bulkDelete()" title="Удалить выбранные заезды">
+                    ${icon('trash-2')} Удалить
+                </button>
+            </div>` : ''}
+    `;
+}
+
 export function renderSessions() {
     renderCalendar();
-    sessionList.innerHTML = '';
-
-    const sessions = store.sessions;
+    sessionList.innerHTML = '';    const sessions = store.sessions;
     if (sessions.length === 0) {
         sessionList.innerHTML = `
             <div class="empty-state">
@@ -188,6 +210,7 @@ export function renderSessions() {
             </div>
         `;
         document.getElementById('sessionCount').textContent = '0 сессий';
+        renderBulkBar(0);
         return;
     }
 
@@ -196,13 +219,16 @@ export function renderSessions() {
     document.getElementById('sessionCount').textContent =
         `${sorted.length} ${getNoun(sorted.length, 'сессия', 'сессии', 'сессий')}`;
 
+    renderBulkBar(sorted.length);
+
     visible.forEach((session, index) => {
         const el = document.createElement('div');
         const training = session.kind === 'training';
         const meta = training
             ? { color: '#38bdf8', icon: 'wrench' }
             : (CATEGORY_META[session.category] || { color: '#71717a', icon: 'flag' });
-        el.className = 'session-item' + (session.completed ? ' completed' : '');
+        el.className = 'session-item' + (session.completed ? ' completed' : '')
+            + (!session.completed && isDayPast(session.date) ? ' expired' : '');
         el.style.animationDelay = `${index * 0.04}s`;
         el.style.borderLeft = `3px solid ${meta.color}`;
 
@@ -251,7 +277,7 @@ export function renderSessions() {
         const seriesChips = seriesInfo ? [
             seriesInfo.fixed
                 ? `<span class="sess-chip fixed" title="Фиксированные заезды: у всех одна машина и общий тюнинг">${icon('wrench')} Fixed</span>`
-                : `<span class="sess-chip open" title="Открытые заезды: машина и тюнинг на ваш выбор">${icon('gauge')} Open</span>`,
+                : `<span class="sess-chip open" title="Открытые заезды: машина и тюнинг на ваш выбор">${icon('wrench')} Open</span>`,
             seriesInfo.cars.length > 1 ? `<span class="sess-chip" title="В серии несколько машин — мультикласс">${icon('users')} Мультикласс</span>` : '',
             (seriesInfo.flags || []).includes('Heat racing') ? `<span class="sess-chip warn" title="Хэт-рейсинг: гонка с квалификации и обязательным пит-стопом">${icon('flame')} Хэт-рейсинг</span>` : '',
             (seriesInfo.flags || []).includes('Team racing') ? `<span class="sess-chip warn" title="Заезды только для команд, в одиночку не выступить">${icon('users')} Только команды</span>` : '',
@@ -260,7 +286,11 @@ export function renderSessions() {
 
         el.dataset.sessionId = session.id;
         el.setAttribute('onclick', `sessionCardClick(${session.id}, event)`);
+        const selected = state.bulkSelected.has(session.id);
+        if (selected) el.classList.add('bulk-selected');
+        const bulkCheck = `<button type="button" class="sess-check${selected ? ' on' : ''}" onclick="bulkToggleSelect(${session.id}, event)" title="${selected ? 'Снять выбор' : 'Выбрать'}" aria-pressed="${selected}">${icon(selected ? 'check-square' : 'square')}</button>`;
         el.innerHTML = `
+            ${bulkCheck}
             <div class="session-date" title="${esc(formatDate(session.date))}">
                 <span class="sd-day">${esc(dp.day)}</span>
                 <span class="sd-mon">${esc(dp.mon)}</span>
@@ -278,7 +308,7 @@ export function renderSessions() {
                     ${seriesChips}
                 </div>
                 <div class="session-title">${esc(session.series)}</div>
-                <div class="sess-line"><b>${esc(session.car)}</b> <span>•</span> ${esc(session.track)}${session.week ? ` <span>•</span> неделя ${esc(session.week)}` : ''}</div>
+                <div class="sess-line"><b>${esc(session.car)}</b><span class="sl-dot"></span><span class="sl-track">${esc(session.track)}</span></div>
                 ${goalHtml}
             </div>
             <div class="session-actions">

@@ -23,7 +23,7 @@ import {
 } from './components/picker.js';
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
-import { addSession, removeSession, toggleCompleted, sessionCardClick, planShowMore } from './features/sessions.js';
+import { addSession, removeSession, toggleCompleted, sessionCardClick, planShowMore, toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete } from './features/sessions.js';
 import { calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails } from './features/calendarActions.js';
 import {
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
@@ -149,6 +149,7 @@ Object.assign(window, {
     closePlanForm,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
+    toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats
     toggleStatsPanel,

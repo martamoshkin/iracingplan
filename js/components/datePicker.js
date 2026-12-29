@@ -115,6 +115,7 @@ function renderDatePicker() {
 
 export function openDatePicker() {
     if (!wrap || !picker) return;
+    chipAnchor = null;
     cursor = cursorFromDate();
     renderDatePicker();
     // В компактном сайдбаре попап шире полоски: позиционируем фиксированно у поля.
@@ -132,6 +133,30 @@ export function openDatePicker() {
     picker.hidden = false;
     wrap.classList.add('open');
 }
+
+let chipAnchor = null;
+
+// Открыть пикер у чипа выбранной даты в шапке календаря.
+export function openDatePickerForChip(chipEl) {
+    if (!wrap || !picker || !chipEl) return;
+    chipAnchor = chipEl;
+    const sel = store.calendarSelected;
+    if (sel && isIsoDate(sel)) {
+        const p = sel.split('-').map(Number);
+        cursor = { year: p[0], month: p[1] - 1 };
+    } else {
+        cursor = cursorFromDate();
+    }
+    renderDatePicker();
+    picker.classList.add('fixed');
+    const r = chipEl.getBoundingClientRect();
+    const w = 290;
+    picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+    picker.style.top = (r.bottom + 8) + 'px';
+    picker.hidden = false;
+    wrap.classList.add('open');
+}
+window.dpOpenForChip = openDatePickerForChip;
 
 export function closeDatePicker() {
     if (!wrap || !picker) return;
@@ -170,7 +195,7 @@ dateInput.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); openDatePicker(); }
 });
 document.addEventListener('click', (e) => {
-    if (!picker.hidden && !wrap.contains(e.target)) closeDatePicker();
+    if (!picker.hidden && !wrap.contains(e.target) && !(chipAnchor && chipAnchor.contains(e.target))) closeDatePicker();
 });
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !picker.hidden) closeDatePicker();

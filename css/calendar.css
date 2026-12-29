@@ -22,12 +22,14 @@
 .calendar-sub { font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; }
 .cal-sel-chip {
     display: inline-flex; align-items: center; gap: 0.4em;
-    padding: 0.24rem 0.65rem; border-radius: 999px;
+    padding: 0.42rem 0.65rem; border-radius: 8px;
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-    font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;
+    font-size: 0.82rem; color: var(--text-muted); white-space: nowrap;
 }
 .cal-sel-chip .ico { width: 12px; height: 12px; color: var(--cyan); flex-shrink: 0; }
 .cal-sel-chip b { color: var(--text-main); font-weight: 600; }
+.cal-sel-chip-btn { cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.cal-sel-chip-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
 .cal-sel-n { color: var(--text-muted); font-weight: 500; border-left: 1px solid var(--border); padding-left: 0.55em; margin-left: 0.15em; }
 .calendar-avail {
     display: flex; align-items: center; gap: 0.6rem 0.85rem; flex-wrap: wrap;
@@ -281,6 +283,8 @@
 }
 
 /* Сворачивание календаря */
+.cal-collapse-btn { background: transparent; border-color: transparent; color: var(--text-muted); }
 .cal-collapse-btn .ico { transition: transform 0.2s ease; }
+.cal-collapse-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.06); border-color: transparent; }
 .calendar-card.closed .cal-collapse-btn .ico { transform: rotate(-90deg); }
 .cal-body[hidden] { display: none; }

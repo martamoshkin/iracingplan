@@ -5,6 +5,7 @@
     padding: 2.5rem 3rem;
     overflow-y: auto;
     overflow-x: hidden;
+    overflow-anchor: none; /* без этого браузер «дёргает» скролл при раскрытии подробностей карточки */
     display: flex;
     flex-direction: column;
     gap: 2rem;

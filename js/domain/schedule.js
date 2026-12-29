@@ -64,8 +64,37 @@ export function generateSlotsForDate(series, iso) {
     return result;
 }
 
-export function describeTimeslots(ts) {
-    if (!ts || !ts.kind || ts.kind === 'unknown') return '';
+// Английские строки частоты из данных iRacing → человекочитаемый русский.
+// Нераспознанные строки возвращаются как есть.
+export function humanFreq(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    let m;
+    if ((m = s.match(/^Races? hourly at :(\d{1,2})$/i)))
+        return `Заезды каждый час в :${m[1]} UTC`;
+    if ((m = s.match(/^Races? every hour at :(\d{1,2})(?: past)?$/i)))
+        return `Заезды каждый час в :${m[1]} UTC`;
+    if (/^Races? every hour on the hour$/i.test(s) || /^Race every hour at the top of the hour$/i.test(s))
+        return 'Заезды каждый час ровно в :00 UTC';
+    if ((m = s.match(/^Races? every (\d+) minutes at (.+)$/i))) {
+        const mins = m[2].replace(/\s*past\s*$/i, '')
+            .split(/\s*(?:&|and)\s*/i)
+            .map(t => t.startsWith(':') ? t : ':' + t.replace(/:/g, ''))
+            .join(' и ');
+        return `Заезды каждые ${m[1]} ${getNoun(+m[1], 'минуту', 'минуты', 'минут')} в ${mins} UTC`;
+    }
+    if ((m = s.match(/^Races? every (\d+) hours at :(\d{1,2})(?: past)?$/i)))
+        return `Заезды каждые ${m[1]} ${getNoun(+m[1], 'час', 'часа', 'часов')} в :${m[2]} UTC`;
+    if ((m = s.match(/^Races? every (\d+) hours on the hour$/i)))
+        return `Заезды каждые ${m[1]} ${getNoun(+m[1], 'час', 'часа', 'часов')} ровно в :00 UTC`;
+    if ((m = s.match(/^Every hour on the :(\d{1,2})$/i)))
+        return `Каждый час в :${m[1]} UTC`;
+    if ((m = s.match(/^Open Qualifier every hour at :(\d{1,2}) after - Race every hour at :(\d{1,2}) after$/i)))
+        return `Квалификация каждый час в :${m[1]}, заезд каждый час в :${m[2]} UTC`;
+    return s;
+}
+
+export function describeTimeslots(ts) {    if (!ts || !ts.kind || ts.kind === 'unknown') return '';
     if (ts.kind === 'interval') {
         const period = ts.period_min || 60;
         const mins = (ts.minutes || [0]).map(v => ':' + pad2(v)).join(' и ');

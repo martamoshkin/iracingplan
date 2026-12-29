@@ -7,7 +7,8 @@ import {
 } from '../domain/schedule.js';
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { saveSessions, saveGoalOpen } from '../services/storage.js';
-import { renderSessions, revealSessionDetails, toggleSessionDetails, ensureSessionVisible, planShowMore } from '../components/sessions.js';
+import { icon } from '../core/icons.js';
+import { renderSessions, renderBulkBar, revealSessionDetails, toggleSessionDetails, ensureSessionVisible, planShowMore } from '../components/sessions.js';
 import { applyGoalBlock, renderGoalChips, updateGoalSummary, closePlanForm } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
@@ -104,11 +105,22 @@ export function addSession() {
     }
 }
 
+// Полная перерисовка списка с сохранением позиции скролла:
+// при замене DOM контейнер main сбрасывает scrollTop и страница «прыгает».
+function rerenderKeepingScroll() {
+    const main = document.querySelector('.main');
+    const st = main ? main.scrollTop : 0;
+    const wy = window.scrollY;
+    renderSessions();
+    updateStats();
+    if (main) main.scrollTop = st;
+    if (window.scrollY !== wy) window.scrollTo(0, wy);
+}
+
 export function removeSession(id) {
     store.sessions = store.sessions.filter(s => s.id !== id);
     saveSessions();
-    renderSessions();
-    updateStats();
+    rerenderKeepingScroll();
 }
 
 export function toggleCompleted(id) {
@@ -116,6 +128,70 @@ export function toggleCompleted(id) {
     if (!s) return;
     s.completed = !s.completed;
     saveSessions();
-    renderSessions();
-    updateStats();
+    rerenderKeepingScroll();
+}
+
+// ── Массовые операции: чекбоксы на карточках, удалить/выполнить выбранное ──
+// Обновляем только классы/иконки карточек и панель — без перерисовки списка,
+// чтобы страница не прыгала при клике по чекбоксу.
+function updateBulkUi() {
+    document.querySelectorAll('.session-item').forEach(item => {
+        const id = Number(item.dataset.sessionId);
+        const sel = state.bulkSelected.has(id);
+        item.classList.toggle('bulk-selected', sel);
+        const btn = item.querySelector('.sess-check');
+        if (btn) {
+            btn.classList.toggle('on', sel);
+            btn.setAttribute('aria-pressed', String(sel));
+            btn.title = sel ? 'Снять выбор' : 'Выбрать';
+            btn.innerHTML = icon(sel ? 'check-square' : 'square');
+        }
+    });
+    renderBulkBar(store.sessions.length);
+}
+
+export function toggleBulkMode() {
+    state.bulkSelected = new Set();
+    rerenderKeepingScroll();
+}
+
+export function bulkToggleSelect(id, ev) {
+    if (ev) ev.stopPropagation();
+    if (state.bulkSelected.has(id)) state.bulkSelected.delete(id);
+    else state.bulkSelected.add(id);
+    updateBulkUi();
+}
+
+export function bulkSelectAll() {
+    store.sessions.forEach(s => state.bulkSelected.add(s.id));
+    updateBulkUi();
+}
+
+export function bulkClearSelection() {
+    state.bulkSelected = new Set();
+    updateBulkUi();
+}
+
+export function bulkDelete() {
+    const ids = [...state.bulkSelected];
+    if (!ids.length) return;
+    if (!confirm(`Удалить выбранные заезды (${ids.length})?`)) return;
+    store.sessions = store.sessions.filter(s => !state.bulkSelected.has(s.id));
+    state.bulkSelected = new Set();
+    saveSessions();
+    rerenderKeepingScroll();
+    showToast(`Удалено заездов: ${ids.length}`);
+}
+
+export function bulkComplete() {
+    const ids = [...state.bulkSelected];
+    if (!ids.length) return;
+    let n = 0;
+    store.sessions.forEach(s => {
+        if (state.bulkSelected.has(s.id) && !s.completed) { s.completed = true; n++; }
+    });
+    state.bulkSelected = new Set();
+    saveSessions();
+    rerenderKeepingScroll();
+    if (n) showToast(`Отмечено выполненными: ${n}`);
 }

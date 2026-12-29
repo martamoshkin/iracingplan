@@ -55,6 +55,9 @@ export const state = {
     recDate: null,
     recHidePast: true,
     recExpanded: null,
+    // Массовые операции в плане заездов
+    bulkMode: false,
+    bulkSelected: new Set(),
     // Фильтры модалки «Мои трассы и изученность». Сохраняются в localStorage.
     learnedFilters: { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] },
     learnedSeries: { sort: 'week', hidePast: false },  // сортировка/фильтр серий в «Подробностях» карточки

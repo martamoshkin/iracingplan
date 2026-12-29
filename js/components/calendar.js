@@ -178,7 +178,7 @@ export function renderCalendar() {
         const d = parseIsoLocal(calendarSelected);
         const n = sessions.filter(x => x.date === calendarSelected).length;
         info.innerHTML = isNaN(d.getTime()) ? '' :
-            `<span class="cal-sel-chip" title="Выбранная дата">${icon('calendar')}<b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_SHORT[d.getDay()]}</b>` +
+            `<span class="cal-sel-chip cal-sel-chip-btn" title="Выбрать дату" onclick="dpOpenForChip(this)">${icon('calendar')}<b>${d.getDate()} ${MONTH_GEN[d.getMonth()]}, ${WEEKDAY_SHORT[d.getDay()]}</b>` +
             (n ? `<span class="cal-sel-n">${n} ${getNoun(n, 'заезд', 'заезда', 'заездов')}</span>` : '') + `</span>`;
     } else {
         info.innerHTML = '';

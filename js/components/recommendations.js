@@ -16,7 +16,7 @@ import {
     licenseMarkStyle,
     licenseRequiredText
 } from '../domain/garage.js';
-import { getSeriesImage } from '../domain/schedule.js';
+import { getSeriesImage, humanFreq } from '../domain/schedule.js';
 import { TRACK_TYPES, classifyTrackType, carAffinity } from '../domain/trackTypes.js';import {
     recKey,
     recWeekForDate,
@@ -91,9 +91,11 @@ export function renderRecommendationDetails(rec, i) {
         : null;
     const userLic = a.license && a.license.discipline ? a.license.user : null;
     const licenseLineHtml = disciplineInfo
-        ? `требуется <b>${esc(licenseRequiredText(reqLic))}</b> <span class="rdi-dim">(${esc(disciplineInfo.name)})</span> • ваша: <b class="${(a.license && a.license.ok) ? 'ok' : 'warn'}">${esc(licenseRequiredText(userLic))}</b> ${(a.license && a.license.ok) ? icon('check') : icon('x')}`
+        ? (a.license && a.license.ok)
+            ? `<b class="ok">${esc(licenseRequiredText(userLic))}</b> ${icon('check')}`
+            : `<b class="warn">${esc(licenseRequiredText(reqLic))}</b> ${icon('x')}`
         : 'не требуется';
-    const freq = s.frequency || (s.timeslots && s.timeslots.raw) || '';
+    const freq = humanFreq(s.frequency || (s.timeslots && s.timeslots.raw) || '');
     const flags = (s.flags || []).map(f => {
         if (f === 'Heat racing') return `<span class="card-badge badge-warn" title="Хэт-рейсинг: гонка с квалификации и обязательным пит-стопом — рассчитывайте топливо и износ">${icon('flame')} Хэт-рейсинг — нужен пит-стоп</span>`;
         if (f === 'Team racing') return `<span class="card-badge badge-warn" title="В одиночку выступить нельзя: заезды только для команд">${icon('users')} Только команды</span>`;
@@ -116,31 +118,15 @@ export function renderRecommendationDetails(rec, i) {
             : (hard ? ' title="Эта машина слабее на данной трассе"' : '');
         return `<span class="rec-car-tag${own ? ' owned' : ''}${fit ? ' fit' : ''}${hard ? ' warn' : ''}"${tip}>${own ? icon('check') + ' ' : ''}${esc(c.name)}${c.free ? ' <em>вкл.</em>' : ''}${mark}</span>`;
     }).join('');
-    const weekChips = s.tracks.map(t => {
-        const tb = getTrackBase(t);
-        const own = store.ownedTracks.has(tb);
-        const isCur = Number(t.week) === Number(week);
-        const tip = `Неделя ${t.week}: ${t.track || tb} • ${formatDate(t.date)}${own ? ' • трасса в гараже' : ' • трасса не куплена'}`;
-        return `<span class="rec-wk-chip${own ? ' owned' : ''}${isCur ? ' current' : ''}" title="${esc(tip)}">${esc(t.week)}${own ? ' ' + icon('check') : ''}</span>`;
-    }).join('');
 
     return `
         <div class="rec-details">
             <div class="rec-detail-track">
                 ${imgTag(trackImg, PLACEHOLDER_TRACK, 'rec-detail-track-img')}
                 <div class="rec-detail-track-info">
-                    <div class="rec-detail-kicker">${icon('calendar')} Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))} • ${esc(formatDate(date))}` : ''}</div>
+                    <div class="rec-detail-kicker">${icon('calendar')} Неделя ${esc(week)}${date ? ` • ${esc(formatWeekRange(date))}` : ''}</div>
                     <div class="rec-detail-series">${icon('trophy')} ${esc(s.series)}</div>
                     <div class="rec-detail-track-name">${icon('flag')} ${esc(rec.track)}</div>
-                    <div class="rec-detail-badges">
-                        <span class="card-badge" style="background:${meta.color}22;color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>
-                        ${rec.fixed ? `<span class="card-badge badge-fixed">${icon('wrench')} Fixed</span>` : `<span class="card-badge badge-open">${icon('gauge')} Open</span>`}
-                        ${rec.multiclass ? `<span class="card-badge badge-muted">${icon('users')} Мультикласс</span>` : ''}
-                        ${trackLen ? `<span class="card-badge badge-muted">${icon('timer')} Заезд: ${esc(trackLen)}</span>` : ''}
-                        ${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}
-                        ${trackOwned ? `<span class="card-badge badge-owned">Трасса в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Трасса не куплена</span>'}
-                        ${a.carOwned ? `<span class="card-badge badge-owned">Машина в гараже ${icon('check')}</span>` : '<span class="card-badge badge-warn">Машина не куплена</span>'}
-                    </div>
                     <div class="rec-detail-grid">
                         <div class="rec-detail-item wide">
                             <span class="rdi-label">${icon('id-card')} Лицензия</span>
@@ -151,7 +137,7 @@ export function renderRecommendationDetails(rec, i) {
                             <span class="rdi-val">${esc(freq)}</span>
                         </div>` : ''}
                     </div>
-                    ${flags ? `<div class="rec-detail-badges">${flags}</div>` : ''}
+                    ${(flags || rec.trackFree) ? `<div class="rec-detail-badges">${rec.trackFree ? '<span class="card-badge badge-free">Входит в подписку</span>' : ''}${flags}</div>` : ''}
                 </div>
             </div>
             ${knowledgeControlHtml(rec.track || base, 'rec', i)}
@@ -166,16 +152,6 @@ export function renderRecommendationDetails(rec, i) {
                     </div>
                 </div>
                 <div class="rec-cars">${carsHtml}</div>
-            </div>
-            <div class="rec-detail-section">
-                <div class="rec-detail-head">
-                    <div class="rec-detail-label">${icon('calendar')} Недели серии</div>
-                    <div class="rec-legend">
-                        <span class="rec-legend-chip">${icon('check')} трасса в гараже</span>
-                        <span class="rec-legend-chip current">${icon('target')} эта неделя</span>
-                    </div>
-                </div>
-                <div class="rec-week-chips">${weekChips}</div>
             </div>
             <div class="rec-detail-actions">
                 <button type="button" class="btn-mini primary rec-choose-btn" onclick="chooseRecommendation(${i})">${icon('check')} Выбрать серию и неделю</button>
@@ -317,7 +293,7 @@ export function renderRecommendationsTab() {
             const rowLen = formatRaceLength(rec.trackLength);
             const factsTop = [
                 `<span class="rec-fact" style="color:${meta.color}">${icon(meta.icon || 'flag')} ${esc(meta.label || category)}</span>`,
-                rec.fixed ? `<span class="rec-fact fixed">${icon('wrench')} Fixed</span>` : `<span class="rec-fact open">${icon('gauge')} Open</span>`,
+                rec.fixed ? `<span class="rec-fact fixed">${icon('wrench')} Fixed</span>` : `<span class="rec-fact open">${icon('wrench')} Open</span>`,
                 rec.multiclass ? `<span class="rec-fact muted">${icon('users')} Мультикласс</span>` : '',
                 licenseFact
             ].filter(Boolean).join('');

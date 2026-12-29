@@ -60,12 +60,18 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0.45rem;
-    padding: 0.65rem 1.5rem 0.55rem;
+    padding: 0.65rem 1.5rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.18);
+    position: relative;
+    z-index: 1;
 }
 .filter-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.filter-bar > .filter-tabs { margin-right: 0.35rem; padding-right: 0.65rem; border-right: 1px solid var(--border); }
 
 /* Компактная строка фильтров: переключатель, сводка выбранного и сброс */
-.filter-bar { display: flex; align-items: center; gap: 0.5rem; min-height: 30px; }
+.filter-bar { display: flex; align-items: center; gap: 0.5rem; min-height: 30px; flex-wrap: wrap; }
 .filter-toggle {
     display: inline-flex; align-items: center; gap: 0.35rem; flex-shrink: 0;
     background: rgba(255, 255, 255, 0.045);
@@ -374,7 +380,7 @@
 }
 /* «Мои трассы и изученность»: панель фокуса, распределение, карточки */
 .modal-grid.learned-grid {
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 1.15rem;
     /* Плотная укладка: развёрнутая карточка на всю ширину не оставляет пустую дыру в ряду перед собой */
     grid-auto-flow: dense;

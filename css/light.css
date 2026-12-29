@@ -86,6 +86,9 @@ body.light .rec-media-series .rec-media-cap { color: #3f3f46; }
 /* ── Блок «Подготовка к заезду» ────────────────────────────────── */
 body.light .sd-prep { background: #f6f7fa; border-color: rgba(0, 0, 0, 0.1); }
 body.light .sd-prep-title { color: #52525b; }
+body.light .sd-prep-item { background: #fff; border-color: rgba(0, 0, 0, 0.09); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+body.light .sd-prep-item.warn { border-color: rgba(217, 119, 6, 0.35); background: rgba(245, 158, 11, 0.07); }
+body.light .sd-prep-item.warn .sd-prep-text b { color: #b45309; }
 
 /* ── Баннер «Можно добавить» ───────────────────────────────────── */
 body.light .calendar-avail { background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
@@ -234,6 +237,9 @@ body.light .kind-switch button {
 }
 body.light .cal-nav-btn:hover,
 body.light .cal-today-btn:hover { background: rgba(220, 38, 38, 0.06); }
+body.light .cal-collapse-btn,
+body.light .cal-collapse-btn:hover { background: transparent; border-color: transparent; color: #71717a; }
+body.light .cal-collapse-btn:hover { background: rgba(0, 0, 0, 0.05); color: #27272a; }
 body.light .cal-view-btn.active {
     background: rgba(220, 38, 38, 0.1);
     color: #b91c1c;
@@ -330,8 +336,26 @@ body.light .cal-agenda-day.locked .ca-num,
 body.light .cal-agenda-day.locked .ca-wd { color: #71717a; }
 body.light .cal-cell.locked .cal-cell-head::after,
 body.light .cal-agenda-day.locked .ca-day::after { background: #71717a; }
-body.light .dp-day.locked {
-    color: #71717a;
+/* ── Особенности трассы: читаемые цвета в светлой теме ─────────── */
+body.light .rec-track-type {
+    background: rgba(0, 0, 0, 0.025);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+body.light .rtt-badge.fit { background: rgba(22, 163, 74, 0.12); color: #15803d; }
+body.light .rtt-badge.hard { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+body.light .rtt-badge.fit.dim { color: #16a34a; }
+body.light .rtt-badge.hard.dim { color: #d97706; }
+body.light .rtt-badge.more { background: rgba(0, 0, 0, 0.045); }
+body.light .rtt-carlist { border-top-color: rgba(0, 0, 0, 0.1); }
+body.light .modal-filters {
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+    background: rgba(0, 0, 0, 0.018);
+    box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.07);
+}
+body.light .filter-body { border-top-color: rgba(0, 0, 0, 0.07); }body.light .rtt-carlist b { color: #16a34a; }
+body.light details.rtt-badge[open] > summary { text-decoration-color: rgba(0, 0, 0, 0.35); }
+
+body.light .dp-day.locked {    color: #71717a;
     background-color: rgba(113, 113, 122, 0.04);
     background-image: repeating-linear-gradient(-45deg, rgba(113, 113, 122, 0.09) 0 4px, transparent 4px 8px);
 }

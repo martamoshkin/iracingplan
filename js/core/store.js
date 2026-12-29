@@ -55,6 +55,7 @@ export const state = {
     recExpanded: null,
     // Фильтры модалки «Мои трассы и изученность». Сохраняются в localStorage.
     learnedFilters: { knowledge: 'all', scope: 'owned', sort: 'priority', categories: [] },
+    learnedSeries: { sort: 'week', hidePast: false },  // сортировка/фильтр серий в «Подробностях» карточки
     learnedFocusOpen: false,  // развёрнута ли панель «Что стоит прокачать» (по умолчанию свёрнута)
     learnedExpanded: null,    // base трассы, у которой раскрыты «Подробности» (серии сезона)
     time: "",

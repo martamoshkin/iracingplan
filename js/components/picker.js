@@ -39,7 +39,7 @@ import { getCurrentSeries, getSeriesImage } from '../domain/schedule.js';
 import { recWeekForDate } from '../domain/recommendations.js';
 import {
     saveFilterPanels, loadRecFilters, saveRecFilters, loadLearnedFilters, saveLearnedFilters,
-    loadLearnedFocusOpen, saveLearnedFocusOpen
+    loadLearnedFocusOpen, saveLearnedFocusOpen, loadLearnedSeries, saveLearnedSeries
 } from '../services/storage.js';
 import { renderGarageTab } from './garage.js';
 import { renderRecommendationsTab } from './recommendations.js';
@@ -68,6 +68,7 @@ export function openPicker(type, opts) {
     } else if (type === 'learned') {
         state.learnedFilters = loadLearnedFilters();
         state.learnedFocusOpen = loadLearnedFocusOpen();
+        state.learnedSeries = loadLearnedSeries();
         state.learnedExpanded = null;
         state.filter = 'all';
         state.recCategories = [];
@@ -321,6 +322,20 @@ export function toggleLearnedDetails(idx) {
 export function learnedCardClick(event, idx) {
     if (event.target.closest('button, .pill-toggle, .know-control, .know-scale, input, select, a')) return;
     toggleLearnedDetails(idx);
+}
+
+// Сортировка серий в «Подробностях»: по номеру недели или по дате.
+export function setLearnedSeriesSort(v) {
+    state.learnedSeries = { ...state.learnedSeries, sort: v === 'date' ? 'date' : 'week' };
+    saveLearnedSeries();
+    renderPicker(true);
+}
+
+// Скрыть/показать прошедшие серии в «Подробностях».
+export function toggleLearnedSeriesPast() {
+    state.learnedSeries = { ...state.learnedSeries, hidePast: !state.learnedSeries.hidePast };
+    saveLearnedSeries();
+    renderPicker(true);
 }
 
 // --- MODAL HEADER / FILTERS ---
@@ -796,7 +811,16 @@ export function renderPicker(preserveScroll) {
             const detailsOpen = state.learnedExpanded === t.base;
             let detailsHtml = '';
             if (detailsOpen) {
-                const uses = trackSeriesDetails(t.base);
+                const ls = state.learnedSeries || { sort: 'week', hidePast: false };
+                let uses = trackSeriesDetails(t.base);
+                const pastCount = uses.filter(u => u.past).length;
+                if (ls.hidePast) uses = uses.filter(u => !u.past);
+                if (ls.sort === 'week') {
+                    uses = [...uses].sort((a, b) =>
+                        (a.past - b.past) || (a.week - b.week)
+                        || String(a.date).localeCompare(String(b.date))
+                        || String(a.series).localeCompare(String(b.series)));
+                }
                 const seriesItems = uses.map(u => {
                     const meta = CATEGORY_META[u.category] || { icon: 'flag', label: u.category, color: '#71717a' };
                     const tags = [];
@@ -818,7 +842,14 @@ export function renderPicker(preserveScroll) {
                 detailsHtml = `<div class="learned-details-panel">
                     <div class="ldp-head">
                         <div class="ldp-title">${icon('list-todo')} <span>Серии сезона${uses.length ? ` <b>${uses.length}</b>` : ''} · <span class="ldp-track">${esc(t.base)}</span></span></div>
-                        <button type="button" class="btn-mini" onclick="toggleLearnedDetails(${idx})" title="Скрыть серии сезона">${icon('x')} Скрыть</button>
+                        <div class="ldp-controls">
+                            <select class="ldp-select" onchange="setLearnedSeriesSort(this.value)" title="Сортировка серий">
+                                <option value="week"${ls.sort !== 'date' ? ' selected' : ''}>По неделям</option>
+                                <option value="date"${ls.sort === 'date' ? ' selected' : ''}>По дате</option>
+                            </select>
+                            ${pastCount ? `<button type="button" class="ldp-chip${ls.hidePast ? ' on' : ''}" onclick="toggleLearnedSeriesPast()" title="${ls.hidePast ? 'Показать прошедшие серии' : 'Скрыть прошедшие серии'}">${icon(ls.hidePast ? 'check' : 'clock')} ${ls.hidePast ? 'Прошлые скрыты' : 'Скрыть прошлые'}${ls.hidePast ? '' : ` (${pastCount})`}</button>` : ''}
+                            <button type="button" class="btn-mini" onclick="toggleLearnedDetails(${idx})" title="Скрыть серии сезона">${icon('x')} Скрыть</button>
+                        </div>
                     </div>
                     ${uses.length
                         ? `<div class="ld-series-list">${seriesItems}</div>`

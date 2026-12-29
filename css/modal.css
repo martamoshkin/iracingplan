@@ -560,6 +560,26 @@
 .ldp-title b { color: var(--accent); }
 .ldp-track { color: var(--text-muted); font-weight: 600; }
 .ldp-head .btn-mini { padding: 0.45rem 0.75rem; font-size: 0.82rem; flex-shrink: 0; }
+.ldp-controls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.ldp-select {
+    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    color: var(--text-muted); background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border); border-radius: 99px;
+    padding: 0.36rem 0.6rem; cursor: pointer; outline: none;
+}
+.ldp-select:hover { border-color: var(--accent); color: var(--text-main); }
+.ldp-chip {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    padding: 0.36rem 0.7rem; border-radius: 99px;
+    border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    transition: all 0.16s ease;
+}
+.ldp-chip .ico { width: 13px; height: 13px; }
+.ldp-chip:hover { border-color: var(--accent); color: var(--text-main); }
+.ldp-chip.on { background: rgba(239, 68, 68, 0.16); border-color: transparent; color: var(--text-main); }
+.ldp-chip.on .ico { color: var(--accent); }
 .ld-series-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));

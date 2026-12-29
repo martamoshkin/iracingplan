@@ -19,7 +19,7 @@ import {
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters, renderPicker,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
-    toggleLearnedDetails, learnedCardClick
+    toggleLearnedDetails, learnedCardClick, setLearnedSeriesSort, toggleLearnedSeriesPast
 } from './components/picker.js';
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
@@ -126,7 +126,7 @@ Object.assign(window, {
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
-    toggleLearnedDetails, learnedCardClick,
+    toggleLearnedDetails, learnedCardClick, setLearnedSeriesSort, toggleLearnedSeriesPast,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
     selectTrainingCar, selectTrainingTrack, startTrainingFromTrack,

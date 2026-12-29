@@ -96,6 +96,7 @@ const GOAL_OPEN_KEY = 'iracing_goal_open_v1';
 const REC_FILTERS_KEY = 'iracing_rec_filters_v1';
 const LEARNED_FILTERS_KEY = 'iracing_learned_filters_v1';
 const LEARNED_FOCUS_KEY = 'iracing_learned_focus_open_v2';
+const LEARNED_SERIES_KEY = 'iracing_learned_series_v1';
 
 const MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -133,6 +134,7 @@ export {
     REC_FILTERS_KEY,
     LEARNED_FILTERS_KEY,
     LEARNED_FOCUS_KEY,
+    LEARNED_SERIES_KEY,
     MONTH_NOM,
     MONTH_SHORT,
     MONTH_GEN,

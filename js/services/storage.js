@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LEARNED_SERIES_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -181,6 +181,30 @@ export function saveLearnedFilters() {
             scope: f.scope === 'all' ? 'all' : 'owned',
             sort: f.sort || 'priority',
             categories: Array.isArray(f.categories) ? f.categories : []
+        }));
+    } catch (e) { /* ignore */ }
+}
+
+// Сортировка и фильтр серий в «Подробностях» карточки изученной трассы.
+export function loadLearnedSeries() {
+    const defaults = { sort: 'week', hidePast: false };
+    try {
+        const raw = localStorage.getItem(LEARNED_SERIES_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed || typeof parsed !== 'object') return defaults;
+        return {
+            sort: parsed.sort === 'date' ? 'date' : 'week',
+            hidePast: parsed.hidePast === true
+        };
+    } catch (e) { return defaults; }
+}
+
+export function saveLearnedSeries() {
+    try {
+        const s = state.learnedSeries || {};
+        localStorage.setItem(LEARNED_SERIES_KEY, JSON.stringify({
+            sort: s.sort === 'date' ? 'date' : 'week',
+            hidePast: s.hidePast === true
         }));
     } catch (e) { /* ignore */ }
 }

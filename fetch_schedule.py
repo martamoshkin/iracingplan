@@ -1,5 +1,7 @@
 import os
 import sys
+import argparse
+import datetime
 import urllib.request
 import re
 import json
@@ -134,7 +136,7 @@ OFFICIAL_CAT_HINT = {
 }
 
 def parse_series_images():
-    """Parse https://www.iracing.com/series/ -> [{cat, label, image}]."""
+    """Parse https://www.iracing.com/series/ -> [{cat, label, image, url}]."""
     page = fetch("https://www.iracing.com/series/")
     parts = re.split(r"<h2[^>]*>(.*?)</h2>", page, flags=re.DOTALL)
     items = []
@@ -156,11 +158,12 @@ def parse_series_images():
             if not m or not label:
                 continue
             img = H.unescape(m.group(1))
+            url = H.unescape(h.group(1)).strip() if h else None
             key = (label, img)
             if key in seen:
                 continue
             seen.add(key)
-            items.append({"cat": cat, "label": label, "image": img})
+            items.append({"cat": cat, "label": label, "image": img, "url": url})
     return items
 
 def series_base(name):
@@ -420,26 +423,78 @@ def html_text(fragment):
     return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", fragment))).strip()
 
 
+def guess_season(today=None):
+    """Определить текущий сезон iRacing по дате.
+
+    Сезоны iRacing длятся 12 недель: S1 стартует в начале января,
+    далее S2 (~апрель), S3 (~июнь), S4 (~сентябрь). В декабре на
+    iracinghub уже опубликовано расписание Season 1 следующего года.
+    Точное значение всегда можно передать через --season.
+    """
+    today = today or datetime.date.today()
+    y, m = today.year, today.month
+    if m == 12:
+        return f"{y + 1} Season 1"
+    season = 1 if m <= 3 else 2 if m <= 6 else 3 if m <= 9 else 4
+    return f"{y} Season {season}"
+
+
 def main():
+    ap = argparse.ArgumentParser(
+        description="Обновить schedule.json из iracinghub.com одним запуском."
+    )
+    ap.add_argument(
+        "output", nargs="?", default=None,
+        help="путь к файлу результата (по умолчанию schedule.json рядом со скриптом)",
+    )
+    ap.add_argument(
+        "--season", default=None,
+        help='имя сезона, например "2027 Season 2" (по умолчанию определяется по дате)',
+    )
+    args = ap.parse_args()
+
+    season = args.season or guess_season()
+    print("Season: " + season)
+
     print("Fetching iRacingHub schedule...")
     schedule_html = fetch("https://iracinghub.com/iracing-schedule/")
 
-    print("Fetching iRacing series catalogue (series banners)...")
-    series_items = parse_series_images()
+    # Каталоги iracing.com — источник картинок и признака «входит в подписку».
+    # Если какой-то из них недоступен, расписание всё равно соберётся
+    # (просто без картинок у соответствующих сущностей).
+    series_items = []
+    try:
+        print("Fetching iRacing series catalogue (series banners + URLs)...")
+        series_items = parse_series_images()
+    except Exception as e:
+        print(f"WARNING: series catalogue unavailable ({e})")
     match_series = build_series_matcher(series_items)
     unmatched_series_images = set()
 
-    print("Fetching iRacing car catalogue (images + free/paid)...")
-    car_lookup = build_lookup(parse_images("https://www.iracing.com/cars/"))
+    try:
+        print("Fetching iRacing car catalogue (images + free/paid)...")
+        car_lookup = build_lookup(parse_images("https://www.iracing.com/cars/"))
+    except Exception as e:
+        print(f"WARNING: car catalogue unavailable ({e})")
+        car_lookup = {}
 
-    print("Fetching iRacing track catalogue (images + free/paid)...")
-    track_lookup = build_lookup(parse_images("https://www.iracing.com/tracks/"))
+    try:
+        print("Fetching iRacing track catalogue (images + free/paid)...")
+        track_lookup = build_lookup(parse_images("https://www.iracing.com/tracks/"))
+    except Exception as e:
+        print(f"WARNING: track catalogue unavailable ({e})")
+        track_lookup = {}
 
     sections = re.findall(
         r'<section aria-labelledby=".*?"><h2 id=".*?">(.*?)</h2>(.*?)</section>',
         schedule_html,
         re.DOTALL,
     )
+    if not sections:
+        raise SystemExit(
+            "ERROR: не удалось найти категории серий на iracinghub.com — "
+            "вероятно, изменилась структура страницы и скрипт нужно обновить."
+        )
 
     categories = {}
     total_series = 0
@@ -459,10 +514,12 @@ def main():
             series_name = H.unescape(series_match.group(1)).strip()
 
             series_item = match_series(series_name, category_name)
+            series_img = None
+            series_url = None
             if series_item:
                 series_img = series_item["image"]
+                series_url = series_item.get("url")
             else:
-                series_img = None
                 unmatched_series_images.add(series_name)
 
             # License requirement: "Class D (4.0) --> Pro/WC (4.0), Team racing"
@@ -510,11 +567,13 @@ def main():
                 if not img:
                     unmatched_tracks.add(track_name_clean)
                 base = track_name_clean.split(" - ")[0].strip()
+                config = track_name_clean.split(" - ", 1)[1].strip() if " - " in track_name_clean else None
                 tracks.append({
                     "week": int(week),
                     "date": date,
                     "track": track_name_clean,
                     "base": base,
+                    "config": config,
                     "length": race_length,
                     "image": img,
                     "free": bool(is_free),
@@ -523,12 +582,18 @@ def main():
             if tracks:
                 series_list.append({
                     "series": series_name,
+                    "category": category_name,
                     "image": series_img,
+                    "url": series_url,
                     "license": min_license,
                     "license_raw": raw_license,
                     "flags": license_flags,
+                    "fixed": series_is_fixed(series_name),
                     "frequency": frequency,
                     "timeslots": timeslots,
+                    "week_count": len(tracks),
+                    "starts": tracks[0]["date"],
+                    "ends": tracks[-1]["date"],
                     "cars": cars,
                     "tracks": tracks,
                 })
@@ -538,11 +603,18 @@ def main():
             categories[category_name] = series_list
 
     output = {
-        "season": "2027 Season 1",
+        "season": season,
+        "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": {
+            "schedule": "https://iracinghub.com/iracing-schedule/",
+            "series": "https://www.iracing.com/series/",
+            "cars": "https://www.iracing.com/cars/",
+            "tracks": "https://www.iracing.com/tracks/",
+        },
         "categories": categories,
     }
 
-    out_path = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else Path(__file__).resolve().parent / "schedule.json"
+    out_path = Path(args.output).expanduser() if args.output else Path(__file__).resolve().parent / "schedule.json"
     tmp_path = out_path.with_name(out_path.name + ".tmp")
     tmp_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp_path, out_path)

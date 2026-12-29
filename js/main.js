@@ -2,11 +2,11 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact, loadTheme } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
-import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, applyTheme, toggleTheme, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
@@ -48,6 +48,7 @@ async function init() {
     loadCalendarOpen();
     loadCalendarView();
     loadSidebarCompact();
+    loadTheme();
     applyGoalBlock();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
@@ -111,6 +112,7 @@ async function init() {
     refreshLicenseSummary();
     refreshTimeslots({ autoPick: !(saved && saved.time) });
     applySidebarCompact();
+    applyTheme();
     applyCalendarOpen();
     renderCalendar();
     renderSessions();
@@ -131,6 +133,7 @@ Object.assign(window, {
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
     selectTrainingCar, selectTrainingTrack, startTrainingFromTrack,
     toggleSidebarCompact,
+    toggleTheme,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,

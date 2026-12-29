@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/toast.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/todoist.css">
+    <link rel="stylesheet" href="css/light.css">
 </head>
 <body>
 
@@ -133,14 +134,17 @@
                     <h1>Планировщик сезона</h1>
                     <p>Управляйте своими тренировками и готовьтесь к гонкам</p>
                 </div>
-                <button class="garage-widget" id="garageHeaderBtn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
-                    <span class="gw-name"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>Мой гараж</span>
-                    <span class="gw-sep"></span>
-                    <span class="gw-stat" title="Машины в гараже"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg><b id="garageCars">0</b></span>
-                    <span class="gw-stat" title="Купленные трассы"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg><b id="garageTracks">0</b></span>
-                    <span class="gw-sep"></span>
-                    <span class="gw-licenses" id="licenseSummary"></span>
-                </button>
+                <div class="header-top-right">
+                    <button class="garage-widget" id="garageHeaderBtn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
+                        <span class="gw-name"><svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>Мой гараж</span>
+                        <span class="gw-sep"></span>
+                        <span class="gw-stat" title="Машины в гараже"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg><b id="garageCars">0</b></span>
+                        <span class="gw-stat" title="Купленные трассы"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg><b id="garageTracks">0</b></span>
+                        <span class="gw-sep"></span>
+                        <span class="gw-licenses" id="licenseSummary"></span>
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Светлая тема"></button>
+                </div>
             </div>
             <div class="header-row sub">
                 <button class="btn-chip recommend-header" id="recommendHeaderBtn" onclick="openPicker('recommend')" title="Подобрать заезд: серии и недели под ваш гараж и лицензии"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg> Подобрать заезд</button>

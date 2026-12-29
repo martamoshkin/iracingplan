@@ -1,0 +1,235 @@
+/* Светлая тема: переопределения поверхностей поверх тёмных стилей.
+   Подключается последней — только селекторы body.light. */
+
+/* ── Общие поверхности ─────────────────────────────────────────── */
+body.light .modal-overlay { background: rgba(15, 23, 42, 0.35); }
+body.light .modal { background: #f8f9fb; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.25); }
+body.light .modal h2, body.light .modal h3 { color: var(--text-main); }
+body.light .date-picker-pop { background: #f8f9fb; }
+body.light .toast { background: #ffffff; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); }
+body.light .todoist-modal select option { background: #ffffff; }
+
+/* Панели и карточки: белый фон + мягкая тень вместо свечения */
+body.light .stat-card,
+body.light .session-item,
+body.light .rec-row,
+body.light .sd-fact,
+body.light .rec-media-card {
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* ── Инпуты и селекторы ────────────────────────────────────────── */
+body.light input[type="text"],
+body.light input[type="date"],
+body.light input[type="time"],
+body.light input[type="number"],
+body.light select,
+body.light textarea,
+body.light .selector-field,
+body.light .time-toggle,
+body.light .kind-switch,
+body.light .btn-ghost {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.14);
+}
+body.light input::placeholder { color: #9ca3af; }
+body.light .selector-field:hover { border-color: rgba(0, 0, 0, 0.25); }
+
+/* ── Календарь ─────────────────────────────────────────────────── */
+body.light .slot-chip,
+body.light .cal-event,
+body.light .ca-event,
+body.light .cal-agenda-day,
+body.light .cal-dv-planner,
+body.light .cal-slot,
+body.light .cal-view-switch,
+body.light .cal-sel-chip {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.12);
+}
+body.light .cal-cell { background: rgba(255, 255, 255, 0.55); }
+body.light .cal-cell.other-month { background: transparent; }
+body.light .cal-cell.today { background: rgba(220, 38, 38, 0.06); }
+body.light .cal-day-head { color: var(--text-muted); }
+
+/* ── Рекомендации ──────────────────────────────────────────────── */
+body.light .rec-row-media,
+body.light .rec-row-img,
+body.light .rec-row-track-img { background: #e8eaef; }
+body.light .rec-row:hover { border-color: rgba(220, 38, 38, 0.4); }
+
+/* ── Блок «Подготовка к заезду» ────────────────────────────────── */
+body.light .sd-prep { background: #f6f7fa; border-color: rgba(0, 0, 0, 0.1); }
+body.light .sd-prep-title { color: #52525b; }
+
+/* ── Баннер «Можно добавить» ───────────────────────────────────── */
+body.light .calendar-avail { background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+body.light .cal-avail-label { color: #16a34a; }
+body.light .calendar-avail b { color: #166534; }
+body.light .cal-avail-link { color: #15803d; border-color: rgba(22, 163, 74, 0.4); }
+body.light .cal-avail-link:hover { color: #166534; background: rgba(22, 163, 74, 0.12); }
+
+/* ── Кнопка «Подобрать заезд» и другие btn-chip ────────────────── */
+body.light .btn-chip {
+    background: rgba(147, 51, 234, 0.07);
+    border-color: rgba(147, 51, 234, 0.35);
+    color: #7e22ce;
+}
+body.light .btn-chip:hover { background: rgba(147, 51, 234, 0.14); color: #6b21a8; }
+body.light .gw-name, body.light .gw-name .ico { color: #7e22ce; }
+body.light .btn-chip.export { background: rgba(14, 116, 144, 0.07); border-color: rgba(14, 116, 144, 0.4); color: #0e7490; }
+body.light .btn-chip.export:hover { background: rgba(14, 116, 144, 0.14); color: #155e75; }
+body.light .btn-chip.todoist { background: rgba(234, 88, 12, 0.07); border-color: rgba(234, 88, 12, 0.4); color: #c2410c; }
+body.light .btn-chip.todoist:hover { background: rgba(234, 88, 12, 0.14); color: #9a3412; }
+
+/* ── Цветной текст: тёмные оттенки для контраста на белом ──────── */
+/* Зелёный */
+body.light .rec-week-tag.current,
+body.light .rdi-val .ok,
+body.light .rtt-badge.fit,
+body.light .rtt-badge.fit.dim,
+body.light .rtt-carlist b,
+body.light .rec-car-tag.owned,
+body.light .rec-wk-chip.owned,
+body.light .rec-fact.ok,
+body.light .rec-fact.open,
+body.light .rec-stat.green .rs-val,
+body.light .badge-owned,
+body.light .badge-open,
+body.light .card-badge.badge-oauth,
+body.light .pill-toggle.on,
+body.light .lfp-lvl.k3,
+body.light .ld-tag.ok,
+body.light .cal-add,
+body.light .cal-cell.can-add .cal-add,
+body.light .ca-done,
+body.light .cal-slot .ico,
+body.light .sess-chip.kchip-3,
+body.light .sess-chip.done,
+body.light .sess-chip.open,
+body.light .sd-chip.ok,
+body.light .stats-brief .sb-item.ok b,
+body.light .know-current.k3,
+body.light .know-step.on.k3 {
+    color: #15803d;
+}
+body.light .cal-add:hover { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+
+/* Янтарь / оранжевый */
+body.light .rdi-val .warn,
+body.light .rtt-badge.hard,
+body.light .rec-fact.fit,
+body.light .rec-fact.warn,
+body.light .card-badge.badge-best,
+body.light .badge-warn,
+body.light .ld-tag.warn,
+body.light .cal-ev-time,
+body.light .ca-time,
+body.light .sess-chip.time,
+body.light .sd-chip.warn,
+body.light .sd-prep-item.warn .sd-prep-ico,
+body.light .car-fit-mark .ico,
+body.light .slot-chip.active {
+    color: #b45309;
+}
+
+/* Циан / голубой */
+body.light .rec-fact.free,
+body.light .rec-fact.fixed,
+body.light .rec-stat.cyan .rs-val,
+body.light .badge-free,
+body.light .badge-fixed,
+body.light .card-badge.badge-planned,
+body.light .btn-chip.export,
+body.light .sess-chip.kchip-4,
+body.light .sess-chip.fixed {
+    color: #0e7490;
+}
+body.light .sd-link { color: #0e7490; }
+body.light .sd-link:hover { color: #155e75; border-bottom-color: #155e75; }
+
+/* Фиолетовый */
+body.light .rec-stat.purple .rs-val,
+body.light .badge-learned,
+body.light .pill-toggle.learned.on,
+body.light .lfp-lvl.k4,
+body.light .sess-chip.kchip-5,
+body.light .know-current.k4,
+body.light .know-step.on.k4 {
+    color: #7e22ce;
+}
+
+/* Светло-красный текст на белом */
+body.light .btn-mini.danger:hover,
+body.light .card-badge.badge-focus,
+body.light .learned-focus-line,
+body.light .ld-tag.week,
+body.light .ld-thumb-tags .ld-tag.week,
+body.light .todoist-result.error .todoist-result-title,
+body.light .todoist-btn.todoist-stop-btn,
+body.light .dp-day.weekend:not(.selected) {
+    color: #dc2626;
+}
+
+/* Инлайн-цвета из JS (лицензии, категории) */
+body.light [style*="#f43f5e"] { color: #e11d48 !important; }
+body.light [style*="#f97316"] { color: #c2410c !important; }
+body.light [style*="#eab308"] { color: #a16207 !important; }
+body.light [style*="#22c55e"] { color: #15803d !important; }
+body.light [style*="#38bdf8"] { color: #0369a1 !important; }
+body.light [style*="#a855f7"] { color: #7e22ce !important; }
+body.light [style*="#06b6d4"] { color: #0e7490 !important; }
+
+/* ── Фильтр-чипы и кнопки модалки: плотнее ─────────────────────── */
+body.light .chip {
+    background: #f1f3f7;
+    border-color: rgba(0, 0, 0, 0.16);
+    color: #3f3f46;
+}
+body.light .chip:hover { border-color: rgba(0, 0, 0, 0.32); color: #18181b; background: #e8ebf1; }
+body.light .chip.active {
+    background: rgba(220, 38, 38, 0.09);
+    border-color: rgba(220, 38, 38, 0.55);
+    color: #b91c1c;
+}
+body.light .pill-toggle:not(.on) { background: #f1f3f7; border-color: rgba(0, 0, 0, 0.16); color: #3f3f46; }
+body.light .filter-label { color: #52525b; }
+
+/* Кнопки-стрелки, «Сегодня», переключатель вида, тумблеры */
+body.light .cal-nav-btn,
+body.light .cal-today-btn,
+body.light .cal-view-switch,
+body.light .time-toggle,
+body.light .kind-switch button {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.18);
+    color: #27272a;
+}
+body.light .cal-nav-btn:hover,
+body.light .cal-today-btn:hover { background: rgba(220, 38, 38, 0.06); }
+body.light .cal-view-btn.active {
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+}
+
+/* Инпут поиска и текстовые поля в модалке */
+body.light .modal input[type="text"],
+body.light .modal input[type="search"] {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.18);
+    color: #18181b;
+}
+
+/* Разделители и вторичный текст в модалке */
+body.light .modal [class*="-muted"],
+body.light .modal .filter-hint { color: #52525b; }
+
+/* ── Чипы с инлайн-цветами: контраст на светлом фоне ───────────── */
+body.light [style*="#fbbf24"] { color: #b45309 !important; }
+body.light [style*="#4ade80"] { color: #16a34a !important; }
+body.light [style*="#22d3ee"] { color: #0e7490 !important; }
+body.light [style*="#38bdf8"] { color: #0369a1 !important; }
+body.light [style*="#f43f5e"] { color: #e11d48 !important; }
+body.light [style*="#a855f7"] { color: #7e22ce !important; }
+body.light [style*="#f97316"] { color: #c2410c !important; }

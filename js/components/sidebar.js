@@ -4,7 +4,7 @@ import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, GOAL_TYPES, goalType
 import { esc, formatDate, imgTag, getNoun } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
-import { saveSidebarCompact, saveGoalOpen, saveUiState } from '../services/storage.js';
+import { saveSidebarCompact, saveGoalOpen, saveUiState, saveTheme, loadTheme } from '../services/storage.js';
 import {
     getTrackBase,
     learnedTracks,
@@ -179,6 +179,23 @@ export function toggleSidebarCompact() {
     store.sidebarCompact = !store.sidebarCompact;
     applySidebarCompact();
     saveSidebarCompact();
+}
+
+// Светлая тема: класс body.light + иконка-переключатель в шапке.
+export function applyTheme() {
+    document.body.classList.toggle('light', !!store.lightTheme);
+    const btn = document.getElementById('themeToggle');
+    if (btn) {
+        btn.innerHTML = icon(store.lightTheme ? 'moon' : 'sun');
+        btn.title = store.lightTheme ? 'Тёмная тема' : 'Светлая тема';
+        btn.setAttribute('aria-label', btn.title);
+    }
+}
+
+export function toggleTheme() {
+    store.lightTheme = !store.lightTheme;
+    applyTheme();
+    saveTheme();
 }
 
 // Сворачиваемый блок «Цель тренировки»: кнопка-шапка + тело с выбором типа цели.

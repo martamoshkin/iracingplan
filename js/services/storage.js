@@ -295,7 +295,7 @@ export function loadCalendarView() {
         const raw = localStorage.getItem(CAL_VIEW_KEY);
         if (raw == null) return;
         const parsed = JSON.parse(raw);
-        if (parsed === 'month' || parsed === 'week') store.calendarView = parsed;
+        if (parsed === 'month' || parsed === 'week' || parsed === 'day') store.calendarView = parsed;
     } catch (e) { /* ignore */ }
 }
 

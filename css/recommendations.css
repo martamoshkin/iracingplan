@@ -269,6 +269,8 @@ details.rtt-badge[open] > summary { text-decoration: underline dotted rgba(255, 
 .rec-fact.fit { color: #fbbf24; font-weight: 600; }
 .rec-fact.warn { color: #fbbf24; }
 .rec-fact.free { color: #22d3ee; }
+.rec-fact.fixed { color: #22d3ee; }
+.rec-fact.open { color: #4ade80; }
 .rec-fact.muted { color: var(--text-muted); font-weight: 500; }
 .rec-summary { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .rec-stat {

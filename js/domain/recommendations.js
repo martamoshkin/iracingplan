@@ -107,7 +107,11 @@ export function collectRecommendations(opts = {}) {
                     week: Number(t.week) || 0, date: t.date || '',
                     track: trackName, base, trackOwned,
                     trackImage: t.image || '', trackLength: t.length || '', trackFree: !!t.free,
-                    pairAvailable, pairPotential, fitTop, s, a, reqLicense
+                    pairAvailable, pairPotential, fitTop, s, a, reqLicense,
+                    fixed: !!s.fixed,
+                    multiclass: s.cars.length > 1,
+                    seriesFlags: s.flags || [],
+                    seriesUrl: s.url || null
                 });
             });
         });

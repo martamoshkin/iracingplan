@@ -7,10 +7,13 @@ import {
 } from '../domain/schedule.js';
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { saveSessions, saveGoalOpen } from '../services/storage.js';
-import { renderSessions } from '../components/sessions.js';
+import { renderSessions, revealSessionDetails } from '../components/sessions.js';
 import { applyGoalBlock, renderGoalChips, updateGoalSummary } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
+
+// Реэкспорт: клик по заезду в календаре раскрывает подробности в плане.
+export { revealSessionDetails };
 
 export function addSession() {
     if (!dateInput.value) {

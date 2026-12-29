@@ -959,6 +959,7 @@ export function renderPicker(preserveScroll) {
                         <div class="card-title">${esc(s.series)}</div>
                         <div class="card-sub">${esc(carNames)}</div>
                         <div class="card-sub">${s.tracks.length} ${getNoun(s.tracks.length, 'неделя', 'недели', 'недель')}${s.flags && s.flags.length ? ' • ' + esc(s.flags.map(f => f === 'Heat racing' ? 'Heat racing' : 'Team racing').join(', ')) : ''}</div>
+                        ${s.url ? `<div class="card-toggles"><a class="card-link" href="${esc(s.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Официальная страница серии на iRacing.com">${icon('external-link')} Открыть на iRacing.com</a></div>` : ''}
                     </div>
                 </div>
             `;

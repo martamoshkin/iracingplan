@@ -75,8 +75,19 @@ export function setTrackLevelByGlobalIndex(idx, level) {
 export function setTrackLevelByRecommendation(idx, level) {
     const rec = store.recommendationView[idx];
     if (!rec) return;
-    const cur = getTrackLevel(rec.base);
-    setTrackLevel(rec.base, cur === level ? 0 : level);
+    // Пишем уровень на конкретную конфигурацию недели («… - Oval»),
+    // для трасс без конфигураций ключ совпадает с базой.
+    const key = rec.track || rec.base;
+    const exact = store.trackKnowledge.get(key) || 0;
+    const cur = getTrackLevel(key);
+    if (cur === level) {
+        // повторный клик по текущему уровню — сброс: сначала очищаем
+        // конфигурацию, если она переопределена, иначе общую базу трассы
+        if (exact) setTrackLevel(key, 0);
+        else setTrackLevel(rec.base, 0);
+    } else {
+        setTrackLevel(key, level);
+    }
 }
 
 // Быстрое управление изученностью из модалки «Мои трассы и изученность».

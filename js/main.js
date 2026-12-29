@@ -24,7 +24,7 @@ import {
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
 import { addSession, removeSession, toggleCompleted } from './features/sessions.js';
-import { calSelectDay, calAddOnDay } from './features/calendarActions.js';
+import { calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails } from './features/calendarActions.js';
 import {
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
@@ -133,7 +133,7 @@ Object.assign(window, {
     toggleSidebarCompact,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails,
-    calSelectDay, calAddOnDay, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
+    calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats
     toggleStatsPanel,
     // timeslots

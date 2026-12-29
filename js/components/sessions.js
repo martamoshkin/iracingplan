@@ -5,13 +5,28 @@ import { esc, imgTag, getNoun, formatDate, getSessionDateParts } from '../core/u
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml } from '../domain/garage.js';
-import { getSessionVisuals } from '../domain/schedule.js';
+import { getSessionVisuals, findSeriesForSession } from '../domain/schedule.js';
 import { TRACK_TYPES, classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { fitBadgesHtml } from './recommendations.js';
 import { renderCalendar } from './calendar.js';
 
 // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
 let expandedSessionId = null;
+
+// Показать подробности сессии из календаря: раскрыть карточку в плане и прокрутить к ней.
+export function revealSessionDetails(id) {
+    expandedSessionId = Number(id);
+    renderSessions();
+    requestAnimationFrame(() => {
+        const item = document.querySelector(`.session-item[data-session-id="${expandedSessionId}"]`);
+        if (!item) return;
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        item.classList.remove('flash');
+        void item.offsetWidth; // перезапуск анимации
+        item.classList.add('flash');
+        setTimeout(() => item.classList.remove('flash'), 1800);
+    });
+}
 
 export function toggleSessionDetails(id) {
     expandedSessionId = expandedSessionId === id ? null : id;
@@ -187,6 +202,17 @@ export function renderSessions() {
         const metaChip = training
             ? `<span class="sess-chip">${icon('wrench')} Тренировка</span>`
             : `<span class="sess-chip">${icon(meta.icon || 'flag')} ${esc(session.category || '—')}</span>`;
+        // Доп. информация о серии: Fixed/Open, мультикласс, хэт-рейсинг, команды, ссылка
+        const seriesInfo = !training ? findSeriesForSession(session) : null;
+        const seriesChips = seriesInfo ? [
+            seriesInfo.fixed
+                ? `<span class="sess-chip fixed" title="Фиксированные заезды: у всех одна машина и общий тюнинг">${icon('wrench')} Fixed</span>`
+                : `<span class="sess-chip open" title="Открытые заезды: машина и тюнинг на ваш выбор">${icon('gauge')} Open</span>`,
+            seriesInfo.cars.length > 1 ? `<span class="sess-chip" title="В серии несколько машин — мультикласс">${icon('users')} Мультикласс</span>` : '',
+            (seriesInfo.flags || []).includes('Heat racing') ? `<span class="sess-chip warn" title="Хэт-рейсинг: гонка с квалификации и обязательным пит-стопом">${icon('flame')} Хэт-рейсинг</span>` : '',
+            (seriesInfo.flags || []).includes('Team racing') ? `<span class="sess-chip warn" title="Заезды только для команд, в одиночку не выступить">${icon('users')} Только команды</span>` : '',
+            seriesInfo.url ? `<a class="sess-chip link" href="${esc(seriesInfo.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Официальная страница серии на iRacing.com">${icon('external-link')} iRacing.com</a>` : ''
+        ].filter(Boolean).join('') : '';
 
         el.dataset.sessionId = session.id;
         el.innerHTML = `
@@ -204,6 +230,7 @@ export function renderSessions() {
                     ${timeChip}
                     ${knowChip}
                     ${doneChip}
+                    ${seriesChips}
                 </div>
                 <div class="session-title">${esc(session.series)}</div>
                 <div class="sess-line"><b>${esc(session.car)}</b> <span>•</span> ${esc(session.track)}${session.week ? ` <span>•</span> неделя ${esc(session.week)}` : ''}</div>

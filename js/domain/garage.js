@@ -17,8 +17,14 @@ export function getTrackBase(t) {
     return t.base || String(t.track || '').split(' - ')[0].trim();
 }
 
-export function getTrackLevel(base) {
-    return store.trackKnowledge.get(base) || 0;
+export function getTrackLevel(name) {
+    // Знание трассы: точный ключ (полное имя с конфигурацией, например
+    // «Charlotte Motor Speedway - Oval»), при отсутствии — общий уровень базы.
+    const v = store.trackKnowledge.get(name);
+    if (v) return v;
+    const base = String(name || '').split(' - ')[0].trim();
+    if (base && base !== name) return store.trackKnowledge.get(base) || 0;
+    return 0;
 }
 
 export function getLearnedCount() {

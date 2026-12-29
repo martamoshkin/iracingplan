@@ -2,11 +2,11 @@
 import { store, state } from './core/store.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
-import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact, loadTheme } from './services/storage.js';
+import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact, loadTheme, loadPlanMode } from './services/storage.js';
 import { getCurrentTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
-import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, applyTheme, toggleTheme, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
+import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, applyTheme, toggleTheme, applyPlanFormMode, togglePlanFormMode, openPlanForm, closePlanForm, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
@@ -19,7 +19,7 @@ import {
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters, renderPicker,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
-    toggleLearnedDetails, learnedCardClick, setLearnedSeriesSort, toggleLearnedSeriesPast
+    toggleLearnedDetails, learnedCardClick, toggleLearnedSeriesPast
 } from './components/picker.js';
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
@@ -49,6 +49,7 @@ async function init() {
     loadCalendarView();
     loadSidebarCompact();
     loadTheme();
+    loadPlanMode();
     applyGoalBlock();
 
     document.getElementById('currentSeasonBadge').textContent = store.scheduleData.season;
@@ -120,6 +121,15 @@ async function init() {
     applyStatsPanel();
 }
 
+// Кнопка «+» на рельсе: в компактном режиме открывает форму поверх, в развёрнутом — сразу добавляет.
+function planAddClick() {
+    if (document.body.classList.contains('sb-compact')) {
+        if (!document.body.classList.contains('plan-form-open')) openPlanForm();
+        return;
+    }
+    addSession();
+}
+
 // Inline-обработчики в HTML и шаблонах ищут функции в глобальной области.
 Object.assign(window, {
     // picker
@@ -128,12 +138,15 @@ Object.assign(window, {
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
-    toggleLearnedDetails, learnedCardClick, setLearnedSeriesSort, toggleLearnedSeriesPast,
+    toggleLearnedDetails, learnedCardClick, toggleLearnedSeriesPast,
     // selections
     selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails,
     selectTrainingCar, selectTrainingTrack, startTrainingFromTrack,
     toggleSidebarCompact,
     toggleTheme,
+    togglePlanFormMode,
+    planAddClick,
+    closePlanForm,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,

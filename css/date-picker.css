@@ -5,10 +5,36 @@
 
 #dateInput {
     cursor: pointer;
+    color: transparent;
     color-scheme: dark;
     font-weight: 600;
     letter-spacing: 0.02em;
     padding-right: 2.4rem;
+}
+
+/* Человекочитаемая дата поверх поля */
+.date-readable {
+    position: absolute;
+    inset: 1px;
+    display: flex; align-items: center;
+    padding: 0.75rem;
+    padding-right: 2.4rem;
+    font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em;
+    color: var(--text-main);
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 7px;
+    pointer-events: none;
+    white-space: nowrap; overflow: hidden;
+}
+.date-readable.empty { color: var(--text-muted); font-weight: 400; }
+.date-readable::before {
+    content: '';
+    width: 15px; height: 15px;
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+    background: var(--cyan);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #dateInput::-webkit-calendar-picker-indicator { display: none; }
@@ -179,6 +205,13 @@
 /* День недели этапа, доступный для добавления */
 .dp-day.can-add:not(.selected) { border-color: rgba(34, 197, 94, 0.35); }
 .dp-day.can-add:not(.selected):hover { border-color: rgba(34, 197, 94, 0.7); }
+.dp-day.locked {
+    cursor: not-allowed;
+    color: #a1a1aa;
+    background-color: rgba(113, 113, 122, 0.06);
+    background-image: repeating-linear-gradient(-45deg, rgba(113, 113, 122, 0.1) 0 4px, transparent 4px 8px);
+}
+.dp-day.locked.today { border-color: rgba(239, 68, 68, 0.3); }
 
 /* Точка-маркер: на дне есть заезд */
 .dp-day.has-session::after {

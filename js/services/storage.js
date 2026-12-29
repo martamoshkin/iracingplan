@@ -1,7 +1,7 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, THEME_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LEARNED_SERIES_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, THEME_KEY, PLAN_MODE_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LEARNED_SERIES_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
@@ -334,6 +334,22 @@ export function loadTheme() {
 export function saveTheme() {
     try {
         localStorage.setItem(THEME_KEY, JSON.stringify(!!store.lightTheme));
+    } catch (e) { /* ignore */ }
+}
+
+// Режим формы планирования: мини (авто-подстановка) или ручной (все поля).
+export function loadPlanMode() {
+    try {
+        const raw = localStorage.getItem(PLAN_MODE_KEY);
+        if (raw == null) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'boolean') store.planMiniForm = parsed;
+    } catch (e) { /* ignore */ }
+}
+
+export function savePlanMode() {
+    try {
+        localStorage.setItem(PLAN_MODE_KEY, JSON.stringify(!!store.planMiniForm));
     } catch (e) { /* ignore */ }
 }
 

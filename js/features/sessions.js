@@ -8,7 +8,7 @@ import {
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { saveSessions, saveGoalOpen } from '../services/storage.js';
 import { renderSessions, revealSessionDetails, toggleSessionDetails, ensureSessionVisible, planShowMore } from '../components/sessions.js';
-import { applyGoalBlock, renderGoalChips, updateGoalSummary } from '../components/sidebar.js';
+import { applyGoalBlock, renderGoalChips, updateGoalSummary, closePlanForm } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 
@@ -90,6 +90,7 @@ export function addSession() {
     saveSessions();
     ensureSessionVisible(session.id);
     renderSessions();
+    closePlanForm();
     updateStats();
     showToast();
     state.goalType = '';

@@ -1,7 +1,7 @@
 // Календарь плана: отображение месяца/недели, выбор даты и синхронизация с полем даты.
 import { store, state } from '../core/store.js';
 import { CATEGORY_META, MONTH_NOM, MONTH_GEN, WEEKDAY_FULL, WEEKDAY_SHORT, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
-import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTrackWeek, formatWeekRange, imgTag } from '../core/utils.js';
+import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange, imgTag } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
 import { findSeriesForSession, getCurrentTrack, getCurrentSeries, getCurrentCar, getSeriesImage, generateSlotsForDate } from '../domain/schedule.js';
@@ -239,7 +239,8 @@ export function renderCalendar() {
         const iso = dayAnchorIso();
         const d0 = parseIsoLocal(iso);
         const list = byDate.get(iso) || [];
-        const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const canAdd = inWeek && !isTrackWeekClosed(iso) && !isDayPast(iso);
         const events = list.map(x => {
             const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
             const s = findSeriesForSession(x);
@@ -255,7 +256,7 @@ export function renderCalendar() {
         const isTraining = state.sessionKind === 'training';
         const slots = (canAdd && !isTraining) ? generateSlotsForDate(getCurrentSeries(), iso) : [];
         const slotsHtml = !canAdd
-            ? `<div class="cal-slots-empty">${availTrack ? 'Этот день вне недели выбранного этапа — выберите другой день.' : 'Выберите этап (серию и трассу), чтобы планировать заезды.'}</div>`
+            ? `<div class="cal-slots-empty">${inWeek && isTrackWeekClosed(iso) ? 'Эта неделя уже прошла — добавлять заезды больше нельзя.' : isDayPast(iso) ? 'Этот день уже прошёл — добавлять заезды нельзя.' : availTrack ? 'Этот день вне недели выбранного этапа — выберите другой день.' : 'Выберите этап (серию и трассу), чтобы планировать заезды.'}</div>`
             : slots.length
                 ? `<div class="cal-slots">` +
                     slots.map(sl => `<button class="cal-slot" title="Добавить заезд в ${esc(sl.local)} (UTC ${esc(sl.utc)})" onclick="calAddAtTime('${iso}','${sl.local}', event)">${icon('plus')}<span>${esc(sl.local)}</span></button>`).join('') +
@@ -295,11 +296,14 @@ export function renderCalendar() {
             const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
             const iso = isoLocal(d);
             const list = byDate.get(iso) || [];
-            const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
+            const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
+            const canAdd = inWeek && !isTrackWeekClosed(iso) && !isDayPast(iso);
+            const locked = isDayPast(iso) || (inWeek && !canAdd);
             const cls = ['cal-agenda-day',
                 iso === today ? 'today' : '',
                 iso === calendarSelected ? 'selected' : '',
-                canAdd ? 'can-add' : ''].filter(Boolean).join(' ');
+                canAdd ? 'can-add' : '',
+                locked ? 'locked' : ''].filter(Boolean).join(' ');
             const events = list.map(x => {
                 const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
                 const s = findSeriesForSession(x);
@@ -311,7 +315,7 @@ export function renderCalendar() {
                     (x.completed ? `<span class="ca-done">${icon('check')}</span>` : '') +
                     `</div>`;
             }).join('');
-            ag += `<div class="${cls}" onclick="calSelectDay('${iso}')">
+            ag += `<div class="${cls}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
                 <div class="ca-day"><span class="ca-wd">${WEEKDAY_SHORT[d.getDay()]}</span><span class="ca-num">${d.getDate()}</span><span class="ca-mon">${MONTH_GEN[d.getMonth()].slice(0, 3).toLowerCase()}</span></div>
                 <div class="ca-events">${events || '<div class="ca-empty">Нет заездов</div>'}</div>
                 ${canAdd ? `<button class="cal-add" title="Добавить выбранный заезд на этот день (неделя ${esc(availTrack.week)})" onclick="calAddOnDay('${iso}', event)">${icon('plus')}<span class="cal-add-label">Добавить</span></button>` : ''}
@@ -327,13 +331,16 @@ export function renderCalendar() {
         const iso = isoLocal(d);
         const list = byDate.get(iso) || [];
         const wd = d.getDay();
-        const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const canAdd = inWeek && !isTrackWeekClosed(iso) && !isDayPast(iso);
+        const locked = isDayPast(iso) || (inWeek && !canAdd);
         const cls = ['cal-cell',
             d.getMonth() !== month && view === 'month' ? 'other' : '',
             (wd === 0 || wd === 6) ? 'weekend' : '',
             iso === today ? 'today' : '',
             iso === calendarSelected ? 'selected' : '',
             canAdd ? 'can-add' : '',
+            locked ? 'locked' : '',
             list.length ? 'has-events' : ''].filter(Boolean).join(' ');
         const events = list.slice(0, maxEvents).map(x => {
             const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
@@ -345,7 +352,7 @@ export function renderCalendar() {
                 `<span class="cal-ev-name">${esc(x.series)}</span></div>`;
         }).join('');
         const more = list.length > maxEvents ? `<div class="cal-more">ещё ${list.length - maxEvents}</div>` : '';
-        html += `<div class="${cls}" onclick="calSelectDay('${iso}')">
+        html += `<div class="${cls}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
             <div class="cal-cell-head"><span class="cal-daynum">${d.getDate()}</span>${iso === today ? '<span class="cal-today-tag">сегодня</span>' : ''}
             ${canAdd ? `<button class="cal-add" title="Добавить выбранный заезд на этот день (неделя ${esc(availTrack.week)})" onclick="calAddOnDay('${iso}', event)">${icon('plus')}</button>` : ''}</div>
             <div class="cal-events">${events}${more}</div></div>`;

@@ -3,8 +3,9 @@ import { store, state } from '../core/store.js';
 import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, GOAL_TYPES, goalTypeMeta } from '../core/config.js';
 import { esc, formatDate, imgTag, getNoun } from '../core/utils.js';
 import { icon } from '../core/icons.js';
+import { updateDateReadable } from './datePicker.js';
 import { dateInput } from '../core/dom.js';
-import { saveSidebarCompact, saveGoalOpen, saveUiState, saveTheme, loadTheme } from '../services/storage.js';
+import { saveSidebarCompact, saveGoalOpen, saveUiState, saveTheme, loadTheme, savePlanMode } from '../services/storage.js';
 import {
     getTrackBase,
     learnedTracks,
@@ -108,6 +109,7 @@ export function refreshSelectors(opts) {
     if (series && dateInput.value) {
         refreshTimeslots({ autoPick });
     }
+    applyPlanFormMode();
 }
 
 // Режим заезда: серия по расписанию или свободная тренировка на трассе из гаража.
@@ -148,6 +150,7 @@ export function syncDateToTrack() {
         if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
     }
     state.time = '';
+    updatePlanAutoSummary();
 }
 
 export function refreshGarageButton() {    const carsEl = document.getElementById('garageCars');
@@ -173,12 +176,14 @@ export function applySidebarCompact() {
         btn.setAttribute('aria-expanded', store.sidebarCompact ? 'false' : 'true');
         btn.title = store.sidebarCompact ? 'Развернуть панель' : 'Компактный режим';
     }
+    updateDateReadable();
 }
 
 export function toggleSidebarCompact() {
     store.sidebarCompact = !store.sidebarCompact;
     applySidebarCompact();
     saveSidebarCompact();
+    updateDateReadable();
 }
 
 // Светлая тема: класс body.light + иконка-переключатель в шапке.
@@ -196,6 +201,62 @@ export function toggleTheme() {
     store.lightTheme = !store.lightTheme;
     applyTheme();
     saveTheme();
+}
+
+// ── Умная мини-форма планирования ─────────────────────────────────
+// Мини-режим: категория + серия + дата + время; машина/трасса подставляются
+// автоматически (строка-сводка). Кнопка «Настроить вручную» раскрывает все поля.
+
+export function updatePlanAutoSummary() {
+    const el = document.getElementById('planAutoSummary');
+    if (!el) return;
+    const mini = !!store.planMiniForm && state.sessionKind !== 'training';
+    el.hidden = !mini;
+    if (!mini) return;
+    const car = getCurrentCar();
+    const track = getCurrentTrack();
+    const carPart = car
+        ? `<span class="pa-item">${icon('car')}<b>${esc(car.name)}</b></span>`
+        : `<span class="pa-item warn">${icon('triangle-alert')} выбрать машину</span>`;
+    const trackPart = track
+        ? `<span class="pa-item">${icon('route')}<b>${esc(track.track)}</b><span class="pa-sub">неделя ${esc(track.week)}</span></span>`
+        : `<span class="pa-item warn">${icon('triangle-alert')} нет трассы на эту дату</span>`;
+    el.innerHTML = `<span class="pa-hint">${icon('sparkles')} Автоматом</span>${carPart}${trackPart}`;
+}
+
+export function applyPlanFormMode() {
+    const mini = !!store.planMiniForm;
+    const training = state.sessionKind === 'training';
+    document.body.classList.toggle('plan-mini', mini);
+    // В мини-режиме серии ручные поля машина/трасса скрыты; для тренировки нужны всегда.
+    document.querySelectorAll('.manual-only').forEach(el => {
+        el.style.display = (mini && !training) ? 'none' : '';
+    });
+    // Цель — необязательное поле, в мини-режиме прячем всегда.
+    const goal = document.querySelector('.goal-group');
+    if (goal) goal.style.display = mini ? 'none' : '';
+    const btn = document.getElementById('formModeToggle');
+    if (btn) {
+        const label = btn.querySelector('#formModeToggleLabel') || btn;
+        label.textContent = mini ? 'Настроить вручную' : 'Простой режим';
+        btn.title = mini ? 'Показать все поля: машина, трасса, цель' : 'Вернуть компактную форму с авто-подстановкой';
+    }
+    updatePlanAutoSummary();
+}
+
+export function togglePlanFormMode() {
+    store.planMiniForm = !store.planMiniForm;
+    applyPlanFormMode();
+    savePlanMode();
+}
+
+// ── Форма поверх контента (в компактном режиме-рельсе) ────────────
+export function openPlanForm() {
+    document.body.classList.add('plan-form-open');
+}
+
+export function closePlanForm() {
+    document.body.classList.remove('plan-form-open');
 }
 
 // Сворачиваемый блок «Цель тренировки»: кнопка-шапка + тело с выбором типа цели.

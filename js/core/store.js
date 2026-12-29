@@ -31,8 +31,9 @@ export const store = {
     calendarView: 'month',
     weekCursor: null,
     // Компактный режим левого сайдбара. Сохраняется в localStorage.
-    sidebarCompact: false,
-    lightTheme: false
+    sidebarCompact: true,
+    lightTheme: false,
+    planMiniForm: true
 };
 
 // Состояние UI (выбранные серия/машина/трасса, фильтры и т.п.)

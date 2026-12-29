@@ -32,7 +32,7 @@
     .filter-bar { flex-wrap: wrap; row-gap: 0.4rem; }
     .filter-summary { order: 3; flex-basis: 100%; }
     .stats-brief { gap: 0.15rem 0.65rem; font-size: 0.8rem; }
-    .stats-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+    .stat-card { flex-basis: 136px; min-width: 136px; }
     .cal-grid { gap: 3px; }
     .cal-cell { min-height: 60px; padding: 0.22rem 0.15rem; }
     .cal-cell-head { min-height: 15px; gap: 0; }

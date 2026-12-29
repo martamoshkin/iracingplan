@@ -316,5 +316,5 @@ details.rtt-badge[open] > summary { text-decoration: underline dotted rgba(255, 
 }
 .btn-mini .ico { width: 13px; height: 13px; }
 .btn-mini:hover { border-color: var(--accent); color: var(--text-main); }
-.btn-mini.primary { background: linear-gradient(135deg, var(--accent), #b91c1c); border-color: transparent; color: #fff; }
+.btn-mini.primary { background: var(--accent); border-color: transparent; color: #fff; }
 .btn-mini.primary:hover { box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35); }

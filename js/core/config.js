@@ -93,6 +93,7 @@ const CAL_OPEN_KEY = 'iracing_cal_open_v1';
 const CAL_VIEW_KEY = 'iracing_cal_view_v1';
 const SB_COMPACT_KEY = 'iracing_sidebar_compact_v1';
 const THEME_KEY = 'iracing_theme_v1';
+const PLAN_MODE_KEY = 'iracing_plan_mode_v1';
 const GOAL_OPEN_KEY = 'iracing_goal_open_v1';
 const REC_FILTERS_KEY = 'iracing_rec_filters_v1';
 const LEARNED_FILTERS_KEY = 'iracing_learned_filters_v1';
@@ -132,6 +133,7 @@ export {
     CAL_VIEW_KEY,
     SB_COMPACT_KEY,
     THEME_KEY,
+    PLAN_MODE_KEY,
     GOAL_OPEN_KEY,
     REC_FILTERS_KEY,
     LEARNED_FILTERS_KEY,

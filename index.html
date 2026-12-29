@@ -26,17 +26,39 @@
 
 
     <!-- SIDEBAR -->
+    <div class="plan-form-backdrop" id="planFormBackdrop" onclick="closePlanForm()"></div>
     <aside class="sidebar">
+        <div class="sidebar-scroll">
         <div class="sidebar-top">
             <div class="logo">
                 <div class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-flag"></use></svg></div>
                 <span class="logo-text">iRacing<b>Planner</b></span>
             </div>
-            <button type="button" class="sb-toggle" id="sbToggle" onclick="toggleSidebarCompact()" title="Компактный режим" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
         </div>
+        <nav class="rail-nav" aria-label="Быстрые переходы">
+            <button type="button" class="rail-nav-btn" onclick="document.getElementById('calendarCard').scrollIntoView({ behavior: 'smooth' })" title="Календарь сезона">
+                <svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <span class="rnb-label">Календарь</span>
+            </button>
+            <button type="button" class="rail-nav-btn" onclick="document.querySelector('.sessions-container').scrollIntoView({ behavior: 'smooth' })" title="Ваш план заездов">
+                <svg class="ico" aria-hidden="true"><use href="#i-list-todo"></use></svg>
+                <span class="rnb-label">План</span>
+            </button>
+            <button type="button" class="rail-nav-btn" onclick="openPicker('garage')" title="Мой гараж: машины, трассы, лицензии">
+                <svg class="ico" aria-hidden="true"><use href="#i-wrench"></use></svg>
+                <span class="rnb-label">Гараж</span>
+            </button>
+            <button type="button" class="rail-nav-btn" onclick="openPicker('recommend')" title="Подобрать заезд">
+                <svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+                <span class="rnb-label">Подобрать</span>
+            </button>
+        </nav>
 
-        <div>
-            <div class="section-title">Планирование заезда</div>
+        <div class="plan-form-panel" id="planFormPanel">
+            <div class="section-title-row">
+                <div class="section-title">Планирование заезда</div>
+                <button type="button" class="form-mode-toggle" id="formModeToggle" onclick="togglePlanFormMode()" title="Переключить режим формы"><svg class="ico" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg><span id="formModeToggleLabel">Настроить вручную</span></button>
+            </div>
 
             <div class="kind-switch" role="group" aria-label="Тип заезда">
                 <button type="button" class="kind-btn active" id="kindSeriesBtn" onclick="setSessionKind('series')" aria-pressed="true" title="Заезд серии по расписанию сезона"><svg class="ico" aria-hidden="true"><use href="#i-trophy"></use></svg> Серия</button>
@@ -63,7 +85,9 @@
                 </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-auto" id="planAutoSummary" onclick="togglePlanFormMode()" title="Нажмите, чтобы настроить вручную" hidden></div>
+
+            <div class="form-group manual-only">
                 <label>Машина</label>
                 <button class="selector-field" onclick="openPicker('car')">
                     <span class="field-icon" id="carPreview"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg></span>
@@ -72,7 +96,7 @@
                 </button>
             </div>
 
-            <div class="form-group">
+            <div class="form-group manual-only">
                 <label id="trackGroupLabel">Трасса (неделя сезона)</label>
                 <button class="selector-field" onclick="openPicker('track')">
                     <span class="field-icon" id="trackPreview"><svg class="ico" aria-hidden="true"><use href="#i-route"></use></svg></span>
@@ -85,6 +109,7 @@
                 <label>Дата</label>
                 <div class="date-wrap" id="dateWrap">
                     <input type="date" id="dateInput">
+                    <div class="date-readable" id="dateReadable" aria-hidden="true"></div>
                     <div class="date-picker" id="datePicker" hidden></div>
                 </div>
             </div>
@@ -124,6 +149,13 @@
                 Добавить в план
             </button>
         </div>
+
+        <button class="btn-primary rail-add" id="railAddBtn" onclick="planAddClick()" title="Добавить заезд в план" aria-label="Добавить заезд в план">
+            <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>
+        </button>
+        </div>
+
+        <button type="button" class="sb-toggle" id="sbToggle" onclick="toggleSidebarCompact()" title="Свернуть боковую панель" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -177,9 +209,9 @@
                         <div class="stat-sub">выполнено</div>
                     </div>
                     <div class="stat-card cyan">
-                        <div class="stat-label">Уникальных трасс в плане</div>
+                        <div class="stat-label">Уникальные трассы</div>
                         <div class="stat-value" id="statTracks">0</div>
-                        <div class="stat-sub">для подготовки</div>
+                        <div class="stat-sub">в плане · для подготовки</div>
                     </div>
                     <div class="stat-card cyan clickable" id="statOwnedTracksCard" onclick="openPicker('learned')" title="Открыть мои трассы и их изученность">
                         <div class="stat-label">Трассы в гараже</div>

@@ -324,12 +324,7 @@ export function learnedCardClick(event, idx) {
     toggleLearnedDetails(idx);
 }
 
-// Сортировка серий в «Подробностях»: по номеру недели или по дате.
-export function setLearnedSeriesSort(v) {
-    state.learnedSeries = { ...state.learnedSeries, sort: v === 'date' ? 'date' : 'week' };
-    saveLearnedSeries();
-    renderPicker(true);
-}
+// Сортировка серий в «Подробностях» — всегда по неделям (селектор убран).
 
 // Скрыть/показать прошедшие серии в «Подробностях».
 export function toggleLearnedSeriesPast() {
@@ -843,10 +838,6 @@ export function renderPicker(preserveScroll) {
                     <div class="ldp-head">
                         <div class="ldp-title">${icon('list-todo')} <span>Серии сезона${uses.length ? ` <b>${uses.length}</b>` : ''} · <span class="ldp-track">${esc(t.base)}</span></span></div>
                         <div class="ldp-controls">
-                            <select class="ldp-select" onchange="setLearnedSeriesSort(this.value)" title="Сортировка серий">
-                                <option value="week"${ls.sort !== 'date' ? ' selected' : ''}>По неделям</option>
-                                <option value="date"${ls.sort === 'date' ? ' selected' : ''}>По дате</option>
-                            </select>
                             ${pastCount ? `<button type="button" class="ldp-chip${ls.hidePast ? ' on' : ''}" onclick="toggleLearnedSeriesPast()" title="${ls.hidePast ? 'Показать прошедшие серии' : 'Скрыть прошедшие серии'}">${icon(ls.hidePast ? 'check' : 'clock')} ${ls.hidePast ? 'Прошлые скрыты' : 'Скрыть прошлые'}${ls.hidePast ? '' : ` (${pastCount})`}</button>` : ''}
                             <button type="button" class="btn-mini" onclick="toggleLearnedDetails(${idx})" title="Скрыть серии сезона">${icon('x')} Скрыть</button>
                         </div>

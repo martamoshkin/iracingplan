@@ -166,26 +166,30 @@
 .stats-toggle > .ico { width: 15px; height: 15px; color: var(--cyan); }
 .stats-toggle .stats-chevron { width: 13px; height: 13px; color: var(--text-muted); transition: transform 0.18s ease; }
 .stats-panel.open .stats-toggle .stats-chevron { transform: rotate(180deg); }
-.stats-bar:hover .stats-toggle { color: #fff; }
+.stats-bar:hover .stats-toggle { color: var(--cyan); }
 .stats-brief {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.85rem;
+    display: flex; flex-wrap: wrap; align-items: center;
+    flex: 1 1 auto;
+    gap: 0.2rem 0.4rem;
     font-size: 0.82rem; color: var(--text-muted); min-width: 0;
 }
-.stats-brief .sb-item { display: inline-flex; align-items: baseline; gap: 0.28rem; white-space: nowrap; }
+.stats-brief .sb-item { display: inline-flex; align-items: baseline; justify-content: center; flex: 1 1 auto; gap: 0.28rem; white-space: nowrap; }
 .stats-brief .sb-item b { color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stats-brief .sb-item.ok b { color: #4ade80; }
 .stats-body { border-top: 1px solid var(--border); padding: 0.6rem 0.65rem 0.65rem; }
 .stats-body[hidden] { display: none; }
 .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
 }
 .stat-card {
+    flex: 1 1 150px;
+    min-width: 150px;
     background: rgba(255, 255, 255, 0.025);
     border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 0.5rem 0.6rem 0.55rem 0.75rem;
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem 0.7rem 0.95rem;
     position: relative;
     overflow: hidden;
 }
@@ -205,6 +209,9 @@
     transform: translateY(-1px);
 }
 .stat-card.clickable:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; line-height: 1.25; }
-.stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 700; margin-top: 0.18rem; line-height: 1.15; }
-.stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; line-height: 1.3; }
+.stat-label {
+    font-size: 0.7rem; color: var(--text-muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.35;
+}
+.stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 700; margin-top: 0.4rem; line-height: 1.1; }
+.stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem; line-height: 1.35; }

@@ -2,8 +2,8 @@
 // Сам <input type="date"> остаётся источником значения: все изменения идут через
 // dateInput.value + событие change, поэтому остальной код приложения не меняется.
 import { store } from '../core/store.js';
-import { MONTH_NOM, WEEKDAY_SHORT } from '../core/config.js';
-import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, esc } from '../core/utils.js';
+import { MONTH_NOM, MONTH_GEN, WEEKDAY_SHORT } from '../core/config.js';
+import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, esc } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
 import { getCurrentTrack } from '../domain/schedule.js';
@@ -16,6 +16,38 @@ let cursor = null; // { year, month } — отображаемый месяц
 // Иначе поле остаётся нативным (например, при закэшированном старом JS).
 if (wrap && picker) {
     dateInput.readOnly = true;
+}
+
+/* Человекочитаемая дата поверх нативного поля (нативный текст скрыт через color: transparent) */
+const readable = document.getElementById('dateReadable');
+export function updateDateReadable() {
+    if (!readable) return;
+    const v = dateInput.value;
+    if (!isIsoDate(v)) {
+        readable.textContent = 'Выберите дату';
+        readable.classList.add('empty');
+        return;
+    }
+    readable.classList.remove('empty');
+    const [y, m, d] = v.split('-').map(Number);
+    if (document.body.classList.contains('sb-compact')) {
+        readable.textContent = `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+        return;
+    }
+    const wd = WEEKDAY_SHORT[new Date(y, m - 1, d).getDay()];
+    readable.textContent = `${d} ${MONTH_GEN[m - 1]} ${y} · ${wd.toLowerCase()}`;
+}
+// Ловим все присвоения dateInput.value из любого места приложения
+{
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (desc && readable) {
+        Object.defineProperty(dateInput, 'value', {
+            get() { return desc.get.call(this); },
+            set(v) { desc.set.call(this, v); updateDateReadable(); }
+        });
+    }
+    dateInput.addEventListener('change', updateDateReadable);
+    updateDateReadable();
 }
 
 function cursorFromDate() {
@@ -51,15 +83,17 @@ function renderDatePicker() {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         const iso = isoLocal(d);
         const wd = d.getDay();
-        const canAdd = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
+        const locked = isDayPast(iso) || (inWeek && isTrackWeekClosed(iso));
         const cls = ['dp-day',
             d.getMonth() !== month ? 'other' : '',
             (wd === 0 || wd === 6) ? 'weekend' : '',
             iso === today ? 'today' : '',
             iso === selected ? 'selected' : '',
-            canAdd ? 'can-add' : '',
+            (inWeek && !locked) ? 'can-add' : '',
+            locked ? 'locked' : '',
             byDate.has(iso) ? 'has-session' : ''].filter(Boolean).join(' ');
-        days += `<button type="button" class="${cls}" data-iso="${iso}" onclick="dpSelect('${iso}')">${d.getDate()}</button>`;
+        days += `<button type="button" class="${cls}" data-iso="${iso}" ${locked ? 'disabled title="Дата уже прошла или неделя закрыта"' : `onclick="dpSelect('${iso}')"`}>${d.getDate()}</button>`;
     }
 
     picker.innerHTML = `

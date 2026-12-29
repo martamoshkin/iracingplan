@@ -6,18 +6,18 @@
     display: flex; flex-direction: column; gap: 0.85rem;
 }
 .calendar-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.calendar-month { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.2px; display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.calendar-month { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.2px; display: flex; align-items: center; gap: 0.55rem; flex-wrap: nowrap; white-space: nowrap; min-width: 0; }
 .cal-week-num {
     font-size: 1rem; font-weight: 800; text-transform: uppercase;
     letter-spacing: 0.8px; color: var(--cyan);
     background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3);
-    padding: 0.3rem 0.95rem; border-radius: 999px;
+    padding: 0.3rem 0.95rem; border-radius: 8px;
     white-space: nowrap;
 }
 .cal-week-dates {
     font-size: 0.88rem; font-weight: 500;
     color: var(--text-muted);
-    white-space: nowrap;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .calendar-sub { font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; }
 .cal-sel-chip {
@@ -93,18 +93,34 @@
 .cal-cell.weekend { background: rgba(255, 255, 255, 0.035); }
 .cal-cell.today { border-color: rgba(6, 182, 212, 0.55); box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.25) inset; }
 .cal-cell.selected { border-color: var(--accent); background: rgba(239, 68, 68, 0.1); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35) inset; }
-.cal-cell.can-add:not(.selected) {
+/* Текущая неделя (с сегодня) — зелёная подсветка */
+.cal-cell.cur-week:not(.selected) {
     border-color: rgba(34, 197, 94, 0.45);
     background-color: rgba(34, 197, 94, 0.07);
     box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.16) inset;
 }
-.cal-cell.can-add:not(.selected):hover {
+.cal-cell.cur-week:not(.selected):hover {
     border-color: rgba(74, 222, 128, 0.8);
     background-color: rgba(34, 197, 94, 0.13);
 }
 .cal-cell.other.can-add { opacity: 0.72; }
 .cal-cell.has-events { background: rgba(255, 255, 255, 0.045); }
 
+/* Неделя выбранного этапа — жёлтый пунктир (серию+трассу можно добавить только в неё);
+   текущая неделя при этом остаётся зелёной, «сегодня» и «выбранный день» — со своими рамками */
+.cal-cell.possible:not(.selected):not(.today),
+.cal-agenda-day.possible:not(.selected):not(.today) {
+    border: 1px dashed rgba(250, 204, 21, 0.65);
+}
+.cal-cell.possible:hover {
+    border-color: rgba(250, 204, 21, 0.95);
+    background: rgba(250, 204, 21, 0.06);
+}
+.cal-agenda-day.possible:hover { border-color: rgba(250, 204, 21, 0.95); }
+body.light .cal-cell.possible:not(.selected):not(.today),
+body.light .cal-agenda-day.possible:not(.selected):not(.today) { border-color: rgba(202, 138, 4, 0.6); }
+body.light .cal-cell.possible:hover,
+body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9); background: rgba(250, 204, 21, 0.1); }
 /* Недели, в которые уже нельзя добавлять (прошедшие и текущая): штриховка + замок */
 .cal-cell.locked,
 .cal-agenda-day.locked {
@@ -128,12 +144,7 @@
 }
 .cal-agenda-day.locked .ca-day::after { margin-left: 0; }
 
-/* Активные для добавления — заметный зелёный */
-.cal-cell.can-add:not(.selected) {
-    border-color: rgba(34, 197, 94, 0.6);
-    background-color: rgba(34, 197, 94, 0.1);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2) inset;
-}
+/* Активные для добавления — кнопка «+» на днях недели этапа */
 .cal-cell-head { display: flex; align-items: center; gap: 2px; min-height: 20px; }
 .cal-daynum { font-family: 'Orbitron', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
 .cal-cell.today .cal-daynum { color: var(--cyan); }
@@ -179,8 +190,8 @@
 .cal-agenda-day:hover { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.04); }
 .cal-agenda-day.today { border-color: rgba(6, 182, 212, 0.55); box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.25) inset; }
 .cal-agenda-day.selected { border-color: var(--accent); background: rgba(239, 68, 68, 0.07); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35) inset; }
-.cal-agenda-day.can-add:not(.selected) { border-color: rgba(34, 197, 94, 0.4); }
-.cal-agenda-day.can-add:not(.selected):hover { border-color: rgba(74, 222, 128, 0.7); }
+.cal-agenda-day.cur-week:not(.selected) { border-color: rgba(34, 197, 94, 0.4); background-color: rgba(34, 197, 94, 0.05); }
+.cal-agenda-day.cur-week:not(.selected):hover { border-color: rgba(74, 222, 128, 0.7); }
 
 .ca-day {
     flex: 0 0 86px; display: flex; flex-direction: column; align-items: center; justify-content: center;

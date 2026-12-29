@@ -62,6 +62,7 @@ export function collectRecommendations(opts = {}) {
     const catFilter = filterList(opts.categories, opts.category);
     const licFilter = filterList(opts.licenses, opts.license);
     const status = opts.status || 'available';
+    const setup = opts.setup || 'all';
     const recDate = opts.recDate || null;
     const dateWeek = recDate ? recWeekForDate(recDate) : null;
     const hidePast = !recDate && !!opts.hidePast;
@@ -74,6 +75,9 @@ export function collectRecommendations(opts = {}) {
         seriesList.forEach((s, seriesIndex) => {
             const a = seriesAvailability(s);
             if (!a.licenseOk) return;
+            // Фильтр по тюнингу: Open — свободный, Fixed — единый для всех.
+            if (setup === 'open' && s.fixed) return;
+            if (setup === 'fixed' && !s.fixed) return;
             const reqLicense = s.license || 'Rookie';
             if (licFilter.length && !licFilter.includes(reqLicense)) return;
             const seriesHay = (s.series + ' ' + s.cars.map(c => c.name).join(' ')).toLowerCase();

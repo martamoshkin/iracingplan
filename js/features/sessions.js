@@ -8,6 +8,7 @@ import {
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { saveSessions, saveGoalOpen } from '../services/storage.js';
 import { icon } from '../core/icons.js';
+import { todayIso } from '../core/utils.js';
 import { renderSessions, renderBulkBar, revealSessionDetails, toggleSessionDetails, ensureSessionVisible, planShowMore } from '../components/sessions.js';
 import { applyGoalBlock, renderGoalChips, updateGoalSummary, closePlanForm } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
@@ -126,6 +127,8 @@ export function removeSession(id) {
 export function toggleCompleted(id) {
     const s = store.sessions.find(x => x.id === id);
     if (!s) return;
+    // Отметить выполненной можно только в день заезда или позже.
+    if (!s.completed && s.date > todayIso()) return;
     s.completed = !s.completed;
     saveSessions();
     rerenderKeepingScroll();

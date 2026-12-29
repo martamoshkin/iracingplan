@@ -175,6 +175,7 @@ export function renderRecommendationsTab() {
         categories: catFilter,
         licenses: licFilter,
         status,
+        setup: state.recSetup || 'all',
         query: q,
         recDate,
         hidePast
@@ -336,6 +337,7 @@ export function renderRecommendationsTab() {
                             ${factsMid ? `<div class="rec-info-line">${factsMid}</div>` : ''}
                             <div class="rec-info-line">${factsBottom}</div>
                         </div>
+                        <button type="button" class="rec-add-btn" title="Выбрать эту серию и неделю для планирования" onclick="event.stopPropagation(); chooseRecommendation(${i});">${icon('plus')}</button>
                     </div>
                     ${expanded ? renderRecommendationDetails(rec, i) : ''}
                 </div>`;

@@ -4,7 +4,7 @@ import { dateInput } from '../core/dom.js';
 import { closePicker, renderPicker } from '../components/picker.js';
 import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../components/sidebar.js';
 import { refreshTimeslots } from '../components/timeslots.js';
-import { renderCalendar } from '../components/calendar.js';
+import { renderCalendar, calGoToTrackWeek } from '../components/calendar.js';
 import { showToast } from '../components/toast.js';
 import { saveUiState } from '../services/storage.js';
 import { getCurrentSeries } from '../domain/schedule.js';
@@ -139,6 +139,8 @@ export function chooseRecommendation(i) {
     syncDateToTrack();
     closePicker();
     refreshSelectors();
-    renderCalendar();
+    // Календарь сам переезжает к выбранной неделе: месяц в месячном виде,
+    // неделя в недельном, день в дневном.
+    calGoToTrackWeek();
     saveUiState();
 }

@@ -41,8 +41,17 @@ function dayAnchorIso() {
     return todayIso();
 }
 
+// Если календарь свёрнут — раскрываем его (клики по управлению вид были намеренными).
+function ensureCalendarOpen() {
+    if (store.calendarOpen) return;
+    store.calendarOpen = true;
+    applyCalendarOpen();
+    saveCalendarOpen();
+}
+
 export function calSetView(view) {
     if (view !== 'month' && view !== 'week' && view !== 'day') return;
+    ensureCalendarOpen();
     if (store.calendarView === view) { renderCalendar(); return; }
     store.calendarView = view;
     if (view === 'week') store.weekCursor = weekAnchorIso();
@@ -73,6 +82,7 @@ export function toggleCalendar() {
 }
 
 export function calShiftMonth(delta) {
+    ensureCalendarOpen();
     if (store.calendarView === 'day') {
         const base = parseIsoLocal(dayAnchorIso());
         if (isNaN(base.getTime())) return;
@@ -97,6 +107,7 @@ export function calShiftMonth(delta) {
 }
 
 export function calGoToday() {
+    ensureCalendarOpen();
     const n = new Date();
     store.calendarCursor = { year: n.getFullYear(), month: n.getMonth() };
     store.weekCursor = isoLocal(n);
@@ -106,6 +117,7 @@ export function calGoToday() {
 
 // Выбрать дату начала недели выбранного этапа и показать её месяц в календаре.
 export function calGoToTrackWeek() {
+    ensureCalendarOpen();
     const track = getCurrentTrack();
     if (!track || !isIsoDate(track.date)) return;
     calApplyDay(track.date);
@@ -225,6 +237,18 @@ export function renderCalendar() {
     // Диапазон отображаемых дней: месяц, неделя или один день.
     let start, days;
     const today = todayIso();
+    // Текущая неделя (с сегодня) — зелёная; неделя выбранного этапа — жёлтый пунктир.
+    // Этап (серия+трасса) добавляется только в свою неделю, тренировки — где угодно.
+    const curMon = mondayOf(today);
+    const curSun = new Date(curMon); curSun.setDate(curMon.getDate() + 6);
+    const inCurrentWeek = iso => iso >= isoLocal(curMon) && iso <= isoLocal(curSun);
+    const trackMon = (availTrack && isIsoDate(availTrack.date)) ? mondayOf(availTrack.date) : null;
+    const trackSun = trackMon ? new Date(trackMon) : null;
+    if (trackSun) trackSun.setDate(trackMon.getDate() + 6);
+    const trackIsCurrentWeek = trackMon && isoLocal(trackMon) === isoLocal(curMon);
+    const isTrainingMode = state.sessionKind === 'training';
+    const inTrackWeekMark = iso => !isTrainingMode && !trackIsCurrentWeek && availTrack
+        && isDateInTrackWeek(iso, availTrack);
     const wdRow = document.querySelector('#calBody .cal-weekdays');
     grid.classList.remove('agenda', 'dayview');
     if (view === 'week') {
@@ -303,6 +327,8 @@ export function renderCalendar() {
                 iso === today ? 'today' : '',
                 iso === calendarSelected ? 'selected' : '',
                 canAdd ? 'can-add' : '',
+                inCurrentWeek(iso) ? 'cur-week' : '',
+                inTrackWeekMark(iso) ? 'possible' : '',
                 locked ? 'locked' : ''].filter(Boolean).join(' ');
             const events = list.map(x => {
                 const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
@@ -340,6 +366,8 @@ export function renderCalendar() {
             iso === today ? 'today' : '',
             iso === calendarSelected ? 'selected' : '',
             canAdd ? 'can-add' : '',
+            inCurrentWeek(iso) ? 'cur-week' : '',
+            inTrackWeekMark(iso) ? 'possible' : '',
             locked ? 'locked' : '',
             list.length ? 'has-events' : ''].filter(Boolean).join(' ');
         const events = list.slice(0, maxEvents).map(x => {

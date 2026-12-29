@@ -131,18 +131,19 @@
 .filter-hint { font-size: 0.86rem; color: var(--text-muted); line-height: 1.4; flex: 1 1 200px; min-width: 0; align-self: center; display: inline-flex; align-items: center; gap: 0.5rem; }
 .hint-week-badge {
     display: inline-flex; align-items: center;
-    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.4px;
-    color: var(--accent); background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    padding: 0.22rem 0.6rem; border-radius: 8px;
+    font-size: 0.84rem; font-weight: 600; letter-spacing: 0.2px;
+    color: var(--accent); background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 0.32rem 0.7rem; border-radius: 8px;
     white-space: nowrap;
 }
 .chip.chip-date {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    font-size: 0.92rem; font-weight: 600; padding: 0.5rem 1rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.84rem; font-weight: 600; padding: 0.32rem 0.75rem;
+    border-radius: 8px;
 }
-.chip-date .ico { width: 16px; height: 16px; }
-.chip-date .ico.chip-x { width: 14px; height: 14px; opacity: 0.85; }
+.chip-date .ico { width: 14px; height: 14px; }
+.chip-date .ico.chip-x { width: 12px; height: 12px; opacity: 0.85; }
 .chip.chip-reset { border-style: dashed; color: var(--text-muted); }
 .chip.chip-reset:hover { color: var(--accent); border-color: var(--accent); }
 .chip.filter-reset { flex-shrink: 0; padding: 0.28rem 0.62rem; font-size: 0.8rem; }

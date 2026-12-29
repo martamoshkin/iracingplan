@@ -156,6 +156,10 @@
         </div>
 
         <button type="button" class="sb-toggle" id="sbToggle" onclick="toggleSidebarCompact()" title="Свернуть боковую панель" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+
+        <div class="sidebar-bottom">
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Сменить тему" title="Сменить тему"></button>
+        </div>
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -175,7 +179,6 @@
                         <span class="gw-sep"></span>
                         <span class="gw-licenses" id="licenseSummary"></span>
                     </button>
-                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Светлая тема"></button>
                 </div>
             </div>
             <div class="header-row sub">
@@ -266,11 +269,12 @@
             <div class="sessions-header">
                 <h2>Ваш план заездов</h2>
                 <div class="sessions-actions">
-                    <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Экспорт данных</button>
-                    <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Импорт данных</button>
-                    <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)"><svg class="ico" aria-hidden="true"><use href="#i-calendar-arrow-down"></use></svg> Экспорт .ics</button>
-                    <button class="btn-chip todoist" onclick="openTodoistExport()" title="Создать задачи тренировок в вашем Todoist (даты, время старта, разделы по неделям)"><svg class="ico" aria-hidden="true"><use href="#i-list-todo"></use></svg> Экспорт в Todoist</button>
-                    <span id="sessionCount" style="color: var(--text-muted); font-size: 0.9rem;">0 сессий</span>
+                    <div class="chip-group" role="group" aria-label="Экспорт и импорт данных">
+                        <button class="btn-chip" onclick="exportPlanJson()" title="Скачать полное состояние приложения: план, гараж, лицензии и знание трасс"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> Экспорт данных</button>
+                        <button class="btn-chip" onclick="triggerImportPlan()" title="Загрузить полное состояние приложения из JSON-файла"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg> Импорт данных</button>
+                        <button class="btn-chip export" onclick="exportIcs()" title="Скачать все запланированные сессии в формате календаря (.ics)"><svg class="ico" aria-hidden="true"><use href="#i-calendar-arrow-down"></use></svg> Экспорт .ics</button>
+                        <button class="btn-chip todoist" onclick="openTodoistExport()" title="Создать задачи тренировок в вашем Todoist (даты, время старта, разделы по неделям)"><svg class="ico" aria-hidden="true"><use href="#i-list-todo"></use></svg> Экспорт в Todoist</button>
+                    </div>
                     <input type="file" id="planImportInput" accept="application/json,.json" style="display:none" onchange="importPlanJson(event)">
                 </div>
             </div>

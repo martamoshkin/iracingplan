@@ -150,7 +150,8 @@ export function saveRecFilters() {
             licenses: Array.isArray(state.recLicenses) ? state.recLicenses : [],
             knowledge: Array.isArray(state.recKnowledge) ? state.recKnowledge : [],
             status: state.filter || 'available',
-            hidePast: !!state.recHidePast
+            hidePast: !!state.recHidePast,
+            setup: state.recSetup || 'all'
         }));
     } catch (e) { /* ignore */ }
 }

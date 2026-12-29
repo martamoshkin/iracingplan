@@ -15,7 +15,7 @@ import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/sta
 import { showToast } from './components/toast.js';
 import {
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
-    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
+    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, setRecSetup, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters, renderPicker,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,
@@ -134,7 +134,7 @@ function planAddClick() {
 Object.assign(window, {
     // picker
     openPicker, closePicker, onSearch, setFilter, toggleFilterPanel,
-    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, clearRecDate, resetRecFilters,
+    toggleRecCategory, toggleRecLicense, toggleRecKnowledge, setRecHidePast, setRecSetup, clearRecDate, resetRecFilters,
     setGarageTab, toggleGarageCategory, setGarageAccess, setGarageKnowledge,
     resetGarageFilters,
     setLearnedKnowledge, setLearnedScope, setLearnedSort, toggleLearnedCategory, resetLearnedFilters, toggleLearnedFocus,

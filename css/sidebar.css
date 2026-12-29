@@ -497,22 +497,23 @@ textarea { resize: vertical; min-height: 60px; }
 .chevron .ico { width: 16px; height: 16px; }
 
 .btn-primary {
-    background: var(--accent);
-    color: white;
-    border: none;
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
     padding: 0.9rem;
     border-radius: 8px;
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.18);
+    box-shadow: none;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     margin-top: 0.5rem;
     width: 100%;
 }
 .btn-primary:hover {
-    filter: brightness(1.08);
+    background: var(--accent);
+    color: #fff;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
 }

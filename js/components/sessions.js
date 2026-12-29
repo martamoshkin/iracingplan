@@ -1,7 +1,7 @@
 // Список карточек запланированных сессий.
 import { store, state } from '../core/store.js';
 import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessionGoalText } from '../core/config.js';
-import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange, isDayPast } from '../core/utils.js';
+import { esc, imgTag, getNoun, formatDate, getSessionDateParts, formatWeekRange, isDayPast, todayIso } from '../core/utils.js';
 import { icon } from '../core/icons.js';
 import { sessionList } from '../core/dom.js';
 import { knowledgeChipHtml, getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
@@ -66,13 +66,8 @@ function applySessionDetails() {
     document.querySelectorAll('.session-item').forEach(item => {
         const id = Number(item.dataset.sessionId);
         const det = item.querySelector('.session-details');
-        const btn = item.querySelector('.sess-expand-btn');
-        if (!det || !btn) return;
-        const open = expandedSessionId === id;
-        det.hidden = !open;
-        btn.classList.toggle('open', open);
-        const label = btn.querySelector('.seb-label');
-        if (label) label.textContent = open ? 'Свернуть' : 'Подробнее';
+        if (!det) return;
+        det.hidden = expandedSessionId !== id;
     });
 }
 
@@ -209,15 +204,12 @@ export function renderSessions() {
                 </div>
             </div>
         `;
-        document.getElementById('sessionCount').textContent = '0 сессий';
         renderBulkBar(0);
         return;
     }
 
     const sorted = sortPlanSessions();
     const visible = sorted.slice(0, planVisibleCount);
-    document.getElementById('sessionCount').textContent =
-        `${sorted.length} ${getNoun(sorted.length, 'сессия', 'сессии', 'сессий')}`;
 
     renderBulkBar(sorted.length);
 
@@ -228,7 +220,8 @@ export function renderSessions() {
             ? { color: '#38bdf8', icon: 'wrench' }
             : (CATEGORY_META[session.category] || { color: '#71717a', icon: 'flag' });
         el.className = 'session-item' + (session.completed ? ' completed' : '')
-            + (!session.completed && isDayPast(session.date) ? ' expired' : '');
+            + (!session.completed && isDayPast(session.date) ? ' expired' : '')
+            + (session.date === todayIso() ? ' today' : '');
         el.style.animationDelay = `${index * 0.04}s`;
         el.style.borderLeft = `3px solid ${meta.color}`;
 
@@ -312,13 +305,10 @@ export function renderSessions() {
                 ${goalHtml}
             </div>
             <div class="session-actions">
-                <button type="button" class="sess-expand-btn${isOpen ? ' open' : ''}" onclick="toggleSessionDetails(${session.id})" title="Подробности сессии">
-                    <span class="seb-label">${isOpen ? 'Свернуть' : 'Подробнее'}</span> ${icon('chevron-down')}
-                </button>
                 <button class="btn-icon ics" onclick="exportSessionIcs(${session.id})" title="Экспортировать сессию в календарь (.ics)">
                     ${icon('calendar-arrow-down')}
                 </button>
-                <button class="btn-icon done${session.completed ? ' is-done' : ''}" onclick="toggleCompleted(${session.id})" title="${session.completed ? 'Отметить как запланированную' : 'Отметить как выполненную'}">
+                <button class="btn-icon done${session.completed ? ' is-done' : ''}"${!session.completed && session.date > todayIso() ? ' disabled title="Отметить выполненной можно будет в день заезда или позже"' : ` onclick="toggleCompleted(${session.id})" title="${session.completed ? 'Отметить как запланированную' : 'Отметить как выполненную'}"`}>
                     ${session.completed ? icon('circle-check') : icon('circle')}
                 </button>
                 <button class="btn-icon" onclick="removeSession(${session.id})" title="Удалить">

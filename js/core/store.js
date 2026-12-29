@@ -54,6 +54,7 @@ export const state = {
     recKnowledge: [],         // пусто — любой уровень знания трассы; уровни 0..4
     recDate: null,
     recHidePast: true,
+    recSetup: 'all',
     recExpanded: null,
     // Массовые операции в плане заездов
     bulkMode: false,

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/toast.css">
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="stylesheet" href="css/todoist.css">
+    <link rel="stylesheet" href="css/onboarding.css">
     <link rel="stylesheet" href="css/light.css">
 </head>
 <body>
@@ -158,6 +159,7 @@
         <button type="button" class="sb-toggle" id="sbToggle" onclick="toggleSidebarCompact()" title="Свернуть боковую панель" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
 
         <div class="sidebar-bottom">
+            <button class="theme-toggle" id="onboardingBtn" onclick="startOnboarding()" aria-label="Обзор приложения" title="Обзор приложения: как всё устроено"><span style="font-weight:700; font-size:0.95rem;">?</span></button>
             <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Сменить тему" title="Сменить тему"></button>
         </div>
     </aside>

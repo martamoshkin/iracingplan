@@ -35,6 +35,7 @@ import { setLicense } from './features/licenses.js';
 import { exportPlanJson, triggerImportPlan, importPlanJson } from './features/backup.js';
 import { exportIcs, exportSessionIcs } from './features/ics.js';
 import { openTodoistExport, closeTodoistModal, isTodoistOpen } from './features/todoist.js';
+import { startOnboarding, maybeStartOnboarding } from './components/onboarding.js';
 import { esc } from './core/utils.js';
 
 async function init() {
@@ -119,6 +120,9 @@ async function init() {
     renderSessions();
     updateStats();
     applyStatsPanel();
+
+    // Тур для новых пользователей (пропущен или ещё не проходился).
+    maybeStartOnboarding();
 }
 
 // Кнопка «+» на рельсе: в компактном режиме открывает форму поверх, в развёрнутом — сразу добавляет.
@@ -169,6 +173,8 @@ Object.assign(window, {
     exportIcs, exportSessionIcs,
     // todoist
     openTodoistExport, closeTodoistModal,
+    // onboarding
+    startOnboarding,
     // utils used in inline handlers
     esc
 });

@@ -38,11 +38,12 @@
 /* Нижняя строка сайдбара: кнопка темы слева */
 .sidebar-bottom {
     flex-shrink: 0;
-    display: flex; align-items: center;
+    display: flex; align-items: center; gap: 0.5rem;
     padding: 0.75rem 1.25rem;
     border-top: 1px solid var(--border);
 }
-body.sb-compact .sidebar-bottom { justify-content: center; padding: 0.65rem 0; }
+/* В компактном режиме «?» и тема — вертикально, ручка остаётся внизу справа */
+body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: center; padding: 0.65rem 0; }
 .header-row.sub { justify-content: flex-end; margin-top: -0.35rem; }
 /* Сезон в панели статистики — просто надпись без пилюли */
 .season-badge.stats-season {

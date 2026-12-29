@@ -12,6 +12,8 @@ import { saveUiState, saveTimeOpen } from '../services/storage.js';
 
 export function refreshTimeslots(opts) {
     const autoPick = !!(opts && opts.autoPick);
+    // Смена даты/серии/трассы сбрасывает мультивыбор слотов.
+    if (autoPick && state.selectedTimes) state.selectedTimes.clear();
     const iso = dateInput.value;
     const local = iso ? parseIsoLocal(iso) : new Date();
     const tz = localUtcOffsetLabel(isNaN(local.getTime()) ? new Date() : local);
@@ -22,6 +24,8 @@ export function refreshTimeslots(opts) {
     if (state.sessionKind === 'training') {
         const chipsEl = document.getElementById('slotChips');
         if (chipsEl) chipsEl.innerHTML = '<div class="slot-empty">Тренировка трассы — укажите время старта вручную.</div>';
+        const hintEl = document.getElementById('slotHint');
+        if (hintEl) hintEl.textContent = '';
         if (timeInput) timeInput.value = state.time || '';
         const ruleEl = document.getElementById('slotRule');
         if (ruleEl) ruleEl.innerHTML = '';
@@ -62,7 +66,7 @@ export function refreshTimeslots(opts) {
                 : 'Нет регулярных таймслотов на эту дату — укажите время вручную.'}</div>`;
         } else {
             chipsEl.innerHTML = slots.map(sl =>
-                `<button class="slot-chip${sl.local === state.time ? ' active' : ''}" title="UTC ${sl.utc}" onclick="selectTimeSlot('${sl.local}')">${sl.local}</button>`
+                `<button class="slot-chip${sl.local === state.time || isSelectedTime(sl.local) ? ' active' : ''}" title="UTC ${sl.utc}" onclick="selectTimeSlot('${sl.local}')">${sl.local}</button>`
             ).join('');
             const activeChip = chipsEl.querySelector('.slot-chip.active');
             if (activeChip) {
@@ -79,6 +83,16 @@ export function refreshTimeslots(opts) {
         const desc = describeTimeslots(getSeriesTimeslots(series));
         ruleEl.innerHTML = desc ? `Расписание серии: ${esc(desc)}` : '';
     }
+    // Подсказка о мультивыборе слотов
+    const hintHost = chipsEl && chipsEl.parentElement ? chipsEl.parentElement : null;
+    let slotHintEl = document.getElementById('slotHint');
+    if (hintHost && slots.length && !slotHintEl) {
+        slotHintEl = document.createElement('div');
+        slotHintEl.id = 'slotHint';
+        slotHintEl.className = 'slot-hint';
+        hintHost.appendChild(slotHintEl);
+    }
+    if (slotHintEl) slotHintEl.textContent = slots.length ? 'Можно выбрать несколько слотов — для каждого создастся свой заезд' : '';
     applyTimeBlock();
     // Нет таймслотов на дату — раскрываем блок, чтобы было видно ручной ввод.
     if (!slots.length && !store.timeOpen) toggleTimeBlock();
@@ -94,7 +108,10 @@ export function applyTimeBlock() {
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.classList.toggle('open', open);
     const summary = document.getElementById('timeSummary');
-    if (summary) summary.textContent = state.time || '—';
+    if (summary) {
+        const n = state.selectedTimes ? state.selectedTimes.size : 0;
+        summary.textContent = n > 1 ? `${state.time} +${n - 1}` : (state.time || '—');
+    }
 }
 
 export function toggleTimeBlock() {
@@ -103,18 +120,32 @@ export function toggleTimeBlock() {
     saveTimeOpen();
 }
 
+// Мультивыбор слотов: выбранные времена текущей даты.
+export function isSelectedTime(t) {
+    return !!(state.selectedTimes && state.selectedTimes.has(t));
+}
+
 export function selectTimeSlot(t) {
-    state.time = t;
-    state.lastTime = t;
+    if (!state.selectedTimes) state.selectedTimes = new Set();
+    if (state.selectedTimes.has(t) && state.selectedTimes.size > 1) {
+        // снять выбор, но оставить как минимум один
+        state.selectedTimes.delete(t);
+        if (state.time === t) state.time = [...state.selectedTimes][0] || '';
+    } else {
+        state.selectedTimes.add(t);
+        state.time = t;
+        state.lastTime = t;
+    }
     refreshTimeslots({ autoPick: false });
     saveUiState();
-    // Время выбрано — сворачиваем блок, чтобы «Добавить в план» была видна.
-    if (store.timeOpen) toggleTimeBlock();
+    // Одиночный выбор сворачивает блок, мультивыбор оставляет его открытым.
+    if (store.timeOpen && state.selectedTimes.size <= 1) toggleTimeBlock();
 }
 
 export function onTimeInputChange(value) {
     state.time = String(value || '').slice(0, 5);
     state.lastTime = state.time;
+    if (state.selectedTimes) state.selectedTimes.clear(); // ручной ввод — мультивыбор сброшен
     refreshTimeslots({ autoPick: false });
     saveUiState();
     if (store.timeOpen) toggleTimeBlock();

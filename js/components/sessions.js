@@ -36,9 +36,10 @@ export function ensureSessionVisible(id) {
 }
 
 // Кнопка «Показать ещё»: увеличить порцию и перерисовать план.
+// Перерисовка с сохранением прокрутки — иначе страница откатывается вверх.
 export function planShowMore() {
     planVisibleCount += PLAN_PAGE_SIZE;
-    renderSessions();
+    rerenderPreservingView();
 }
 
 // Показать подробности сессии из календаря: раскрыть карточку в плане и прокрутить к ней.
@@ -85,6 +86,7 @@ function sessionCarBadgeHtml(carName, typeId) {
 // Блок подробностей сессии: данные заезда + блок «Подготовка к заезду» + особенности трассы.
 // Перевыбор машины и таймслота прямо в карточке: sessionMenu — какое меню открыто.
 let sessionMenu = null; // { id, kind: 'car' | 'slot' }
+let slotPicks = null; // Set выбранных времён в меню таймслота (мультивыбор)
 
 function sessionCarOptions(session) {
     if (session.kind === 'training') return [...store.ownedCars];
@@ -94,48 +96,124 @@ function sessionCarOptions(session) {
 
 function sessionMenuHtml(session) {
     if (!sessionMenu || String(sessionMenu.id) !== String(session.id)) return '';
+    const groupIds = sessionMenu.groupIds || [session.id];
     if (sessionMenu.kind === 'car') {
         const cars = sessionCarOptions(session);
         return `<div class="sd-menu" onclick="event.stopPropagation()">
-            <div class="sd-menu-title">${icon('car')} Машина для этого заезда</div>
+            <div class="sd-menu-title">${icon('car')} Машина для ${groupIds.length > 1 ? 'этих заездов' : 'этого заезда'}</div>
             <div class="sd-menu-chips">
-                ${cars.map((name, i) => `<button type="button" class="sd-menu-chip${name === session.car ? ' on' : ''}" onclick="applySessionCar(${session.id}, ${i})">${esc(name)}</button>`).join('')}
+                ${cars.map((name, i) => `<button type="button" class="sd-menu-chip${name === session.car ? ' on' : ''}" onclick="applySessionCar('${groupIds.join(',')}', ${i})">${esc(name)}</button>`).join('')}
             </div>
         </div>`;
     }
     // таймслоты серии на дату заезда; занятые другими заездами — помечены
     const s = session.kind === 'training' ? null : findSeriesForSession(session);
     const slots = s ? generateSlotsForDate(s, session.date) : [];
-    const busyBy = (local) => store.sessions.find(x => x.id !== session.id && x.date === session.date && x.time === local);
-    const hasCurrent = session.time && !slots.some(sl => sl.local === session.time);
+    const grpTimes = sessionMenu.groupTimes && sessionMenu.groupTimes.length
+        ? sessionMenu.groupTimes
+        : (session.time ? [session.time] : []);
+    const busyBy = (local) => store.sessions.find(x => !groupIds.includes(String(x.id)) && x.date === session.date && x.time === local);
+    // нестандартные времена группы (нет в слотах серии) — показываем отключёнными
+    const oddTimes = grpTimes.filter(t => t && !slots.some(sl => sl.local === t));
+    const picks = slotPicks || new Set(grpTimes);
     return `<div class="sd-menu" onclick="event.stopPropagation()">
         <div class="sd-menu-title">${icon('clock')} Таймслоты на дату заезда</div>
         ${slots.length ? `<div class="sd-menu-chips">
             ${slots.map(sl => {
                 const busy = busyBy(sl.local);
-                const isCur = sl.local === session.time;
+                const isCur = grpTimes.includes(sl.local);
                 if (busy && !isCur) {
                     return `<button type="button" class="sd-menu-chip busy" disabled title="Занято другим заездом (${esc(busy.time)})">${esc(sl.local)}<small>занято</small></button>`;
                 }
-                return `<button type="button" class="sd-menu-chip${isCur ? ' on' : ''}" onclick="applySessionSlot(${session.id}, '${sl.local}')">${esc(sl.local)}${isCur ? '<small>текущее</small>' : `<small>${esc(sl.utc)} UTC</small>`}</button>`;
+                return `<button type="button" class="sd-menu-chip${picks.has(sl.local) ? ' on' : ''}" onclick="toggleMenuSlot(${session.id}, '${sl.local}')">${esc(sl.local)}${isCur ? '<small>текущее</small>' : `<small>${esc(sl.utc)} UTC</small>`}</button>`;
             }).join('')}
-            ${hasCurrent ? `<button type="button" class="sd-menu-chip on" disabled title="Нестандартное время этого заезда">${esc(session.time)}<small>текущее</small></button>` : ''}
+            ${oddTimes.map(t => `<button type="button" class="sd-menu-chip on" disabled title="Нестандартное время заезда">${esc(t)}<small>текущее</small></button>`).join('')}
+        </div>
+        <div class="sd-menu-foot">
+            <span class="sd-menu-hint">Можно выбрать несколько — для каждого создастся свой заезд</span>
+            <button type="button" class="sd-menu-apply" onclick="applyMenuSlots(${session.id})">Сохранить</button>
         </div>` : `<div class="sd-menu-empty">${s ? 'Для этой даты таймслотов серии нет.' : 'Для тренировки время задаётся при создании заезда.'}</div>`}
     </div>`;
 }
 
-export function toggleSessionMenu(id, kind, ev) {
+export function toggleSessionMenu(id, kind, ev, idsStr, timesStr) {
     if (ev) ev.stopPropagation();
     const same = sessionMenu && String(sessionMenu.id) === String(id) && sessionMenu.kind === kind;
-    sessionMenu = same ? null : { id, kind };
+    sessionMenu = same ? null : {
+        id, kind,
+        groupIds: String(idsStr || id).split(',').map(x => x.trim()).filter(Boolean),
+        groupTimes: String(timesStr || '').split(',').map(x => x.trim()).filter(Boolean),
+    };
+    slotPicks = null;
+    // при открытии меню слотов стартуем со всех времён группы (или времени заезда)
+    if (!same && kind === 'slot') {
+        const sess = store.sessions.find(x => String(x.id) === String(id));
+        const startTimes = sessionMenu.groupTimes.length ? sessionMenu.groupTimes : (sess && sess.time ? [sess.time] : []);
+        slotPicks = new Set(startTimes);
+    }
+    rerenderPreservingView();
+}
+
+// Переключить слот в меню редактирования (мультивыбор; пустой выбор отклонится при сохранении).
+export function toggleMenuSlot(id, time, ev) {
+    if (ev) ev.stopPropagation();
+    if (!slotPicks) slotPicks = new Set();
+    if (slotPicks.has(time)) slotPicks.delete(time);
+    else slotPicks.add(time);
+    rerenderPreservingView();
+}
+
+// Применить выбранные слоты к заезду (или группе заездов одной карточки):
+// новые слоты — создать заезды, снятые — удалить, время представителя — первый выбранный.
+export function applyMenuSlots(id, ev) {
+    if (ev) ev.stopPropagation();
+    const norm = (t) => {
+        const m = String(t || '').match(/(\d{1,2})[:.](\d{2})/);
+        return m ? `${String(m[1]).padStart(2, '0')}:${m[2]}` : null;
+    };
+    const ids = (sessionMenu && sessionMenu.groupIds) || [String(id)];
+    const grp = store.sessions.filter(s => ids.includes(String(s.id)));
+    if (!grp.length) return;
+    const rep = grp.find(s => String(s.id) === String(id)) || grp[0];
+    const picks = [...(slotPicks || [])].map(norm).filter(Boolean);
+    if (!picks.length) {
+        showToast('Выберите хотя бы один слот');
+        return;
+    }
+    const newTimes = [...new Set(picks)].sort();
+    const oldTimes = [...new Set(grp.map(s => norm(s.time)).filter(Boolean))];
+    const toAdd = newTimes.filter(t => !oldTimes.includes(t));
+    // время представителя снято — переводим его на первый из выбранных слотов
+    if (!newTimes.includes(norm(rep.time)) && toAdd.length) {
+        rep.time = toAdd.shift();
+    }
+    // заезды, чьи времена больше не выбраны (кроме представителя), удаляем
+    const removed = grp.filter(s => s !== rep && !newTimes.includes(norm(s.time)));
+    if (removed.length) store.sessions = store.sessions.filter(s => !removed.includes(s));
+    const created = [];
+    let nid = Date.now();
+    for (const t of toAdd) {
+        created.push({ ...rep, id: nid++, time: t, completed: false });
+    }
+    created.forEach(x => store.sessions.push(x));
+    sessionMenu = null;
+    slotPicks = null;
+    saveSessions();
+    if (created.length) showToast(`Добавлено заездов: ${created.length}`, created.map(x => x.time).join(', '));
+    else if (removed.length) showToast(`Удалено заездов: ${removed.length}`);
+    else showToast('Время обновлено');
     rerenderPreservingView();
 }
 
 export function applySessionCar(id, idx, ev) {
     if (ev) ev.stopPropagation();
-    const sess = store.sessions.find(x => String(x.id) === String(id));
+    // id — один заезд или группа (строка id через запятую)
+    const ids = String(id).split(',').map(x => x.trim()).filter(Boolean);
+    const sess = store.sessions.find(x => String(x.id) === String(ids[0]));
     const name = sessionCarOptions(sess || {})[idx];
-    if (sess && name) sess.car = name;
+    if (sess && name) {
+        store.sessions.forEach(s => { if (ids.includes(String(s.id))) s.car = name; });
+    }
     sessionMenu = null;
     saveSessions();
     rerenderPreservingView();
@@ -167,7 +245,7 @@ function rerenderPreservingView() {
     if (main) main.scrollTop = y; else window.scrollTo(0, y);
 }
 
-function sessionDetailsHtml(session, isOpen) {
+function sessionDetailsHtml(session, isOpen, groupTimes, groupIds) {
     const training = session.kind === 'training';
     const typeId = classifyTrackType(session.track, session.category);
     const type = TRACK_TYPES[typeId];
@@ -193,11 +271,14 @@ function sessionDetailsHtml(session, isOpen) {
     facts.push(ownChip(carOwned, 'Машина в гараже', 'Машина не куплена'));
     facts.push(ownChip(trackOwned, 'Трасса в гараже', 'Трасса не куплена'));
     const factsHtml = `<div class="sd-facts">${facts.join('')}</div>`;
-    // Перевыбор машины и таймслота прямо в карточке
+    // Перевыбор машины и таймслота прямо в карточке (groupTimes/groupIds — группа заездов дня)
+    const times = (groupTimes && groupTimes.length ? groupTimes : (session.time ? [session.time] : []));
+    const idsStr = (groupIds && groupIds.length ? groupIds : [session.id]).join(',');
+    const timesLabel = times.length > 1 ? `${times[0]} +${times.length - 1}` : (times[0] || 'время не указано');
     const editRow = `
         <div class="sd-edit" onclick="event.stopPropagation()">
-            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'car' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'car', event)" title="Выбрать другую машину из серии">${icon('car')} ${esc(session.car)} ${icon('pencil')}</button>
-            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'slot' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'slot', event)" title="Выбрать другое время старта">${icon('clock')} ${session.time ? esc(session.time) : 'время не указано'} ${icon('pencil')}</button>
+            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'car' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'car', event, '${idsStr}')" title="Выбрать другую машину из серии">${icon('car')} ${esc(session.car)} ${icon('pencil')}</button>
+            <button type="button" class="sd-edit-btn${sessionMenu && sessionMenu.id === session.id && sessionMenu.kind === 'slot' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'slot', event, '${idsStr}', '${times.join(',')}')" title="Выбрать время старта">${icon('clock')} ${esc(timesLabel)} ${icon('pencil')}</button>
         </div>
         ${sessionMenuHtml(session)}`;
     // Подготовка к заезду: тип, особенности серии, расписание, ссылка
@@ -312,7 +393,23 @@ export function renderSessions() {
 
     renderBulkBar(sorted.length);
 
-    visible.forEach((session, index) => {
+    // Визуальная группировка: заезды одного дня с одинаковой серией/трассой/машиной
+    // показываются одной карточкой с несколькими чипами времени. Данные остаются
+    // раздельными — выгрузки в календарь/Todoist работают по-заездно.
+    const groups = [];
+    {
+        const byKey = new Map();
+        for (const s of visible) {
+            const k = `${s.date}|${s.kind}|${s.category}|${s.series}|${s.track}|${s.car}`;
+            if (!byKey.has(k)) { const g = []; byKey.set(k, g); groups.push(g); }
+            byKey.get(k).push(s);
+        }
+    }
+    groups.forEach((grp, index) => {
+        const session = grp[0];
+        const grpIds = grp.map(s => s.id);
+        const idsStr = grpIds.join(',');
+        const times = grp.map(s => s.time).filter(Boolean).sort();
         const el = document.createElement('div');
         const training = session.kind === 'training';
         const meta = training
@@ -327,10 +424,13 @@ export function renderSessions() {
         const dp = getSessionDateParts(session.date);
         const visuals = getSessionVisuals(session);
         const base = visuals.base;
-        const timeChip = session.time
-            ? `<span class="sess-chip time">${icon('clock')} ${esc(session.time)}</span>`
+        const timesChips = times.length
+            ? times.map(t => `<span class="sess-chip time">${icon('clock')} ${esc(t)}</span>`).join('')
             : `<span class="sess-chip time">${icon('clock')} Время не указано</span>`;
-        const doneChip = session.completed ? `<span class="sess-chip done">${icon('check')} Выполнено</span>` : '';
+        const doneCount = grp.filter(s => s.completed).length;
+        const doneChip = doneCount === grp.length
+            ? `<span class="sess-chip done">${icon('check')} Выполнено</span>`
+            : (doneCount ? `<span class="sess-chip done">${icon('check')} ${doneCount}/${grp.length}</span>` : '');
         const knowChip = knowledgeChipHtml(base);
         const isOpen = expandedSessionId === session.id;
         const goalMeta = goalTypeMeta(session.goalType);
@@ -380,7 +480,7 @@ export function renderSessions() {
         el.setAttribute('onclick', `sessionCardClick(${session.id}, event)`);
         const selected = state.bulkSelected.has(session.id);
         if (selected) el.classList.add('bulk-selected');
-        const bulkCheck = `<button type="button" class="sess-check${selected ? ' on' : ''}" onclick="bulkToggleSelect(${session.id}, event)" title="${selected ? 'Снять выбор' : 'Выбрать'}" aria-pressed="${selected}">${icon(selected ? 'check-square' : 'square')}</button>`;
+        const bulkCheck = `<button type="button" class="sess-check${selected ? ' on' : ''}" onclick="bulkToggleGroup('${idsStr}', event)" title="${selected ? 'Снять выбор' : 'Выбрать'}" aria-pressed="${selected}">${icon(selected ? 'check-square' : 'square')}</button>`;
         el.innerHTML = `
             ${bulkCheck}
             <div class="session-date" title="${esc(formatDate(session.date))}">
@@ -394,7 +494,7 @@ export function renderSessions() {
             <div class="session-body">
                 <div class="session-meta">
                     ${metaChip}
-                    ${timeChip}
+                    ${timesChips}
                     ${knowChip}
                     ${doneChip}
                     ${seriesChips}
@@ -404,17 +504,17 @@ export function renderSessions() {
                 ${goalHtml}
             </div>
             <div class="session-actions">
-                <button class="btn-icon ics" onclick="exportSessionIcs(${session.id})" title="Экспортировать сессию в календарь (.ics)">
+                <button class="btn-icon ics" onclick="exportSessionIcs('${idsStr}')" title="Экспортировать в календарь (.ics)${grp.length > 1 ? ` — ${grp.length} события` : ''}">
                     ${icon('calendar-arrow-down')}
                 </button>
-                <button class="btn-icon done${session.completed ? ' is-done' : ''}"${!session.completed && session.date > todayIso() ? ' disabled title="Отметить выполненной можно будет в день заезда или позже"' : ` onclick="toggleCompleted(${session.id})" title="${session.completed ? 'Отметить как запланированную' : 'Отметить как выполненную'}"`}>
+                <button class="btn-icon done${session.completed ? ' is-done' : ''}"${!session.completed && session.date > todayIso() ? ' disabled title="Отметить выполненной можно будет в день заезда или позже"' : ` onclick="toggleCompletedGroup('${idsStr}')" title="${session.completed ? 'Отметить как запланированную' : 'Отметить как выполненную'}"`}>
                     ${session.completed ? icon('circle-check') : icon('circle')}
                 </button>
-                <button class="btn-icon" onclick="removeSession(${session.id})" title="Удалить">
+                <button class="btn-icon" onclick="removeSessionGroup('${idsStr}')" title="Удалить${grp.length > 1 ? ` все ${grp.length} заездов дня` : ''}">
                     ${icon('trash-2')}
                 </button>
             </div>
-            ${sessionDetailsHtml(session, isOpen)}
+            ${sessionDetailsHtml(session, isOpen, times, grpIds)}
         `;
         sessionList.appendChild(el);
     });

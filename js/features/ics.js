@@ -73,8 +73,10 @@ export function exportIcs() {
     downloadIcs(store.sessions, 'iracing-plan.ics');
 }
 
-export function exportSessionIcs(id) {
-    const s = store.sessions.find(x => x.id === id);
-    if (!s) return;
-    downloadIcs([s], `iracing-session-${s.date || 'plan'}.ics`);
+export function exportSessionIcs(ids) {
+    // Один заезд или группа (строка id через запятую) — события остаются раздельными.
+    const list = String(ids).split(',').map(x => x.trim()).filter(Boolean)
+        .map(id => store.sessions.find(x => String(x.id) === id)).filter(Boolean);
+    if (!list.length) return;
+    downloadIcs(list, `iracing-${list[0].date || 'plan'}.ics`);
 }

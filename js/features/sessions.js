@@ -87,14 +87,32 @@ export function addSession() {
         };
     }
 
-    store.sessions.push(session);
+    // Мультивыбор таймслотов: по заезду на каждый выбранный слот дня.
+    const multiTimes = (session.kind !== 'training' && state.selectedTimes && state.selectedTimes.size > 1)
+        ? [...state.selectedTimes].sort()
+        : null;
+    const created = [];
+    if (multiTimes) {
+        let id = Date.now();
+        for (const t of multiTimes) {
+            created.push({ ...session, id: id++, time: t });
+        }
+    } else {
+        created.push(session);
+    }
+    created.forEach(s => store.sessions.push(s));
+    state.selectedTimes = new Set();
 
     saveSessions();
-    ensureSessionVisible(session.id);
+    ensureSessionVisible(created[0].id);
     renderSessions();
     closePlanForm();
     updateStats();
-    showToast();
+    if (created.length > 1) {
+        showToast(`Добавлено заездов: ${created.length}`, created.map(s => s.time).join(', '));
+    } else {
+        showToast();
+    }
     state.goalType = '';
     renderGoalChips();
     updateGoalSummary();
@@ -120,6 +138,32 @@ function rerenderKeepingScroll() {
 
 export function removeSession(id) {
     store.sessions = store.sessions.filter(s => s.id !== id);
+    saveSessions();
+    rerenderKeepingScroll();
+}
+
+// ── Групповые операции: одна карточка может объединять несколько заездов одного дня ──
+function parseIdList(idsStr) {
+    return String(idsStr || '').split(',').map(x => x.trim()).filter(Boolean);
+}
+
+export function removeSessionGroup(idsStr, ev) {
+    if (ev) ev.stopPropagation();
+    const ids = parseIdList(idsStr);
+    if (!ids.length) return;
+    store.sessions = store.sessions.filter(s => !ids.includes(String(s.id)));
+    saveSessions();
+    rerenderKeepingScroll();
+}
+
+export function toggleCompletedGroup(idsStr, ev) {
+    if (ev) ev.stopPropagation();
+    const grp = store.sessions.filter(s => parseIdList(idsStr).includes(String(s.id)));
+    if (!grp.length) return;
+    // Отметить выполненной можно только в день заезда или позже.
+    if (!grp[0].completed && grp[0].date > todayIso()) return;
+    const target = !grp[0].completed;
+    grp.forEach(s => { s.completed = target; });
     saveSessions();
     rerenderKeepingScroll();
 }
@@ -162,6 +206,16 @@ export function bulkToggleSelect(id, ev) {
     if (ev) ev.stopPropagation();
     if (state.bulkSelected.has(id)) state.bulkSelected.delete(id);
     else state.bulkSelected.add(id);
+    updateBulkUi();
+}
+
+// Выделить/снять группу заездов одной карточки.
+export function bulkToggleGroup(idsStr, ev) {
+    if (ev) ev.stopPropagation();
+    const ids = parseIdList(idsStr).map(Number);
+    if (!ids.length) return;
+    const allSel = ids.every(id => state.bulkSelected.has(id));
+    ids.forEach(id => { if (allSel) state.bulkSelected.delete(id); else state.bulkSelected.add(id); });
     updateBulkUi();
 }
 

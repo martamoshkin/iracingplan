@@ -10,7 +10,7 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot } from './components/sessions.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
@@ -23,7 +23,7 @@ import {
 } from './components/picker.js';
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
-import { addSession, removeSession, toggleCompleted, sessionCardClick, planShowMore, toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete } from './features/sessions.js';
+import { addSession, removeSession, toggleCompleted, sessionCardClick, planShowMore, toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete, removeSessionGroup, toggleCompletedGroup, bulkToggleGroup } from './features/sessions.js';
 import { calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails } from './features/calendarActions.js';
 import {
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
@@ -154,7 +154,8 @@ Object.assign(window, {
     closePlanForm,
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
-    toggleSessionMenu, applySessionCar, applySessionSlot,
+    removeSessionGroup, toggleCompletedGroup, bulkToggleGroup,
+    toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots,
     toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats

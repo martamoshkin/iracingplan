@@ -43,9 +43,12 @@ export function planShowMore() {
 }
 
 // Показать подробности сессии из календаря: раскрыть карточку в плане и прокрутить к ней.
+// Перерисовка без анимации появления — иначе карточка (с раскрытыми подробностями)
+// после скролла секунду невидима, пока играет её entry-анимация.
 export function revealSessionDetails(id) {
     expandedSessionId = Number(id);
     ensureSessionVisible(id);
+    suppressAnim = true;
     renderSessions();
     requestAnimationFrame(() => {
         const item = document.querySelector(`.session-item[data-session-id="${expandedSessionId}"]`);

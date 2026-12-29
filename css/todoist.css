@@ -43,16 +43,16 @@
 .todoist-step-num {
     width: 24px; height: 24px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    font-size: 0.75rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     color: #fdba74; background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.32);
 }
 .todoist-step-head b { font-size: 0.92rem; }
-.todoist-hint { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin-top: 0.18rem; }
+.todoist-hint { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin-top: 0.18rem; }
 
 .todoist-token-row { display: flex; align-items: flex-end; gap: 0.6rem; }
 .todoist-token-field, .todoist-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.32rem; }
 .todoist-field label, .todoist-token-field label {
-    font-size: 0.74rem; color: var(--text-muted); font-weight: 600;
+    font-size: 0.8rem; color: var(--text-muted); font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.5px;
 }
 .todoist-modal input[type="text"],
@@ -99,7 +99,7 @@
 }
 .todoist-link {
     display: inline-flex; align-items: center; gap: 0.35rem;
-    font-size: 0.78rem; color: #7dd3fc; text-decoration: none;
+    font-size: 0.82rem; color: #7dd3fc; text-decoration: none;
 }
 .todoist-link:hover { text-decoration: underline; color: #bae6fd; }
 .todoist-check {
@@ -146,7 +146,7 @@
     background: linear-gradient(90deg, #ef4444, #f97316);
     border-radius: inherit; transition: width 0.18s ease;
 }
-.todoist-progress-text { font-size: 0.77rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.todoist-progress-text { font-size: 0.82rem; color: var(--text-muted); overflow-wrap: anywhere; }
 
 .todoist-result {
     display: flex; flex-direction: column; gap: 0.45rem;

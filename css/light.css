@@ -2,6 +2,27 @@
    Подключается последней — только селекторы body.light. */
 
 /* ── Общие поверхности ─────────────────────────────────────────── */
+/* Карточки: заметная граница + мягкая тень, чтобы не терялись на светлом фоне */
+body.light .session-item,
+body.light .stat-card,
+body.light .card,
+body.light .learned-card,
+body.light .rec-row,
+body.light .cal-agenda-day,
+body.light .ca-event,
+body.light .cal-event,
+body.light .calendar-avail,
+body.light .sd-prep,
+body.light .toast,
+body.light .sd-fact {
+    border-color: rgba(0, 0, 0, 0.16);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+body.light .session-item:hover,
+body.light .rec-row:hover { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09), 0 8px 22px rgba(15, 23, 42, 0.09); }
+body.light .cal-event:hover,
+body.light .ca-event:hover { border-color: rgba(0, 0, 0, 0.3); }
+
 body.light .modal-overlay { background: rgba(15, 23, 42, 0.35); }
 body.light .modal { background: #f8f9fb; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.25); }
 body.light .modal h2, body.light .modal h3 { color: var(--text-main); }
@@ -58,6 +79,7 @@ body.light .rec-row-media,
 body.light .rec-row-img,
 body.light .rec-row-track-img { background: #e8eaef; }
 body.light .rec-row:hover { border-color: rgba(220, 38, 38, 0.4); }
+body.light .rec-media-series .rec-media-cap { color: #3f3f46; }
 
 /* ── Блок «Подготовка к заезду» ────────────────────────────────── */
 body.light .sd-prep { background: #f6f7fa; border-color: rgba(0, 0, 0, 0.1); }

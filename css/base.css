@@ -16,13 +16,13 @@
 body.light {
     --bg: #eef0f4;
     --panel: rgba(255, 255, 255, 0.82);
-    --border: rgba(0, 0, 0, 0.1);
+    --border: rgba(0, 0, 0, 0.13);
     --accent: #dc2626;
     --accent-glow: rgba(220, 38, 38, 0.25);
     --cyan: #0891b2;
     --purple: #9333ea;
     --text-main: #18181b;
-    --text-muted: #5f6570;
+    --text-muted: #4b5563;
     --success: #16a34a;
 }
 

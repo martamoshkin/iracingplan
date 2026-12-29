@@ -38,8 +38,10 @@
 }
 .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
 .modal-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
+.modal-header > div:first-child { flex: 1 1 320px; min-width: 0; }
+.modal-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .modal-search { margin-left: auto; }
-.modal-search input { width: 240px; padding: 0.6rem 0.9rem; }
+.modal-search input { width: 220px; padding: 0.6rem 0.9rem; }
 .modal-close {
     background: transparent;
     border: none;
@@ -71,7 +73,7 @@
     color: var(--text-main);
     border-radius: 99px;
     padding: 0.3rem 0.68rem;
-    font-family: inherit; font-size: 0.76rem; font-weight: 600;
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s, color 0.2s;
 }
@@ -86,13 +88,13 @@
     min-width: 17px; height: 17px; padding: 0 5px;
     border-radius: 99px;
     background: var(--accent); color: #fff;
-    font-size: 0.72rem; font-weight: 700; line-height: 1;
+    font-size: 0.78rem; font-weight: 700; line-height: 1;
 }
 .filter-summary {
     flex: 1; min-width: 0;
     display: flex; align-items: center; flex-wrap: wrap;
     gap: 0.15rem 0.4rem;
-    font-size: 0.76rem; color: var(--text-muted); line-height: 1.3;
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.3;
 }
 .filter-summary-item.active { color: #d4d4d8; font-weight: 600; }
 .filter-summary-sep { color: rgba(255, 255, 255, 0.25); }
@@ -137,7 +139,7 @@
 .chip-date .ico.chip-x { width: 14px; height: 14px; opacity: 0.85; }
 .chip.chip-reset { border-style: dashed; color: var(--text-muted); }
 .chip.chip-reset:hover { color: var(--accent); border-color: var(--accent); }
-.chip.filter-reset { flex-shrink: 0; padding: 0.28rem 0.62rem; font-size: 0.75rem; }
+.chip.filter-reset { flex-shrink: 0; padding: 0.28rem 0.62rem; font-size: 0.8rem; }
 .chip {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     background: rgba(255, 255, 255, 0.05);
@@ -240,7 +242,7 @@
 .card-body { padding: 0.75rem 0.85rem 0.9rem; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .card-badge {
     display: inline-flex; align-items: center; gap: 0.28em;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     background: rgba(239, 68, 68, 0.15);
     color: var(--accent);
     padding: 0.18rem 0.45rem;
@@ -275,7 +277,7 @@
 }
 .license-name { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.45rem; }
 .license-name .ico { width: 16px; height: 16px; color: var(--text-muted); }
-.license-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+.license-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
 .license-current { font-size: 0.8rem; color: var(--text-muted); }
 .license-current b { color: var(--accent); }
 .license-classes { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -301,7 +303,7 @@
 .profile-note b { color: var(--text-main); }
 .profile-note code {
     background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
-    padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.76rem; color: var(--text-main);
+    padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.82rem; color: var(--text-main);
 }
 .license-card.oauth-managed { border-color: rgba(34, 197, 94, 0.22); }
 .card-badge.badge-oauth { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
@@ -318,7 +320,7 @@
     min-height: 2.6em; /* ровно две строки во всех карточках */
 }
 .card-sub {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     margin-top: 0.3rem;
     line-height: 1.35;
@@ -333,7 +335,7 @@
 .pill-toggle {
     display: inline-flex; align-items: center; gap: 0.3rem;
     font-family: inherit;
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     padding: 0.28rem 0.55rem;
     border-radius: 6px;
     border: 1px solid var(--border);
@@ -348,7 +350,7 @@
 /* Ссылка на официальный ресурс внутри карточки */
 .card-link {
     display: inline-flex; align-items: center; gap: 0.3rem;
-    font-size: 0.74rem; font-weight: 600;
+    font-size: 0.8rem; font-weight: 600;
     padding: 0.28rem 0.55rem;
     border-radius: 6px;
     border: 1px solid var(--border);
@@ -488,7 +490,7 @@
 .learned-card .card-img { aspect-ratio: 16 / 7; }
 .learned-card .card-body { padding: 0 1.1rem 1.1rem; }
 .learned-card .card-badges { gap: 0.4rem; margin-bottom: 0.6rem; min-height: 0; }
-.learned-card .card-badge { font-size: 0.76rem; padding: 0.22rem 0.55rem; }
+.learned-card .card-badge { font-size: 0.82rem; padding: 0.22rem 0.55rem; }
 .card-badge.badge-focus { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 .learned-card .card-title { font-size: 1.04rem; line-height: 1.35; min-height: 0; margin-bottom: 0.1rem; }
 .learned-usage, .learned-step {
@@ -531,7 +533,7 @@
 .learned-usage-row .learned-more-btn { flex-shrink: 0; }
 .learned-more-btn {
     display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0;
-    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
     padding: 0.32rem 0.65rem; border-radius: 99px;
     border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
     color: var(--text-muted); cursor: pointer; white-space: nowrap;
@@ -579,7 +581,7 @@
 .ldp-head .btn-mini { padding: 0.45rem 0.75rem; font-size: 0.82rem; flex-shrink: 0; }
 .ldp-controls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .ldp-select {
-    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
     color: var(--text-muted); background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border); border-radius: 99px;
     padding: 0.36rem 0.6rem; cursor: pointer; outline: none;
@@ -587,7 +589,7 @@
 .ldp-select:hover { border-color: var(--accent); color: var(--text-main); }
 .ldp-chip {
     display: inline-flex; align-items: center; gap: 0.3rem;
-    font-family: inherit; font-size: 0.78rem; font-weight: 600;
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
     padding: 0.36rem 0.7rem; border-radius: 99px;
     border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
     color: var(--text-muted); cursor: pointer; white-space: nowrap;
@@ -649,7 +651,7 @@
 .ld-series-meta { display: flex; flex-wrap: wrap; gap: 0.28rem; align-items: center; }
 .ld-meta-chip {
     display: inline-flex; align-items: center; gap: 0.25rem;
-    font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+    font-size: 0.78rem; font-weight: 600; line-height: 1.2;
     padding: 0.17rem 0.45rem; border-radius: 6px;
     background: color-mix(in srgb, var(--cat-color, #71717a) 14%, transparent);
     color: var(--cat-color, var(--text-muted));
@@ -658,7 +660,7 @@
 .ld-meta-chip .ico { width: 11px; height: 11px; }
 .ld-tag {
     display: inline-flex; align-items: center; gap: 0.22rem;
-    font-size: 0.72rem; font-weight: 600;
+    font-size: 0.78rem; font-weight: 600;
     padding: 0.15rem 0.42rem; border-radius: 6px;
 }
 .ld-tag .ico { width: 11px; height: 11px; }
@@ -740,7 +742,7 @@
 }
 .category-icon .ico { width: 36px; height: 36px; }
 .category-name { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px; }
-.category-count { font-size: 0.76rem; color: var(--text-muted); }
+.category-count { font-size: 0.82rem; color: var(--text-muted); }
 
 .btn-chip.export {
     background: rgba(6, 182, 212, 0.12);

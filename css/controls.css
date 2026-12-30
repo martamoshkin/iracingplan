@@ -21,6 +21,7 @@
 .slot-rule { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem; line-height: 1.4; }
 .slot-hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem; line-height: 1.35; }
 .time-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.45rem; }
+.time-row[hidden] { display: none; }
 .time-row input[type="time"] { flex: 1; padding: 0.4rem 0.55rem; font-size: 0.82rem; }
 
 /* TRACK KNOWLEDGE */

@@ -183,13 +183,14 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
     color: #fff; background: var(--accent); border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
 }
+/* «сегодня» в ячейке календаря — просто надпись без плашки */
 .cal-today-tag {
     font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-    line-height: 1.4; padding: 1px 5px; border-radius: 5px;
-    color: var(--cyan); background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.28);
+    line-height: 1.4; padding: 0; margin-left: 5px;
+    color: var(--cyan); background: transparent; border: none;
 }
 .cal-cell.selected .cal-today-tag {
-    color: var(--accent); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3);
+    color: var(--accent); background: transparent; border: none;
 }
 .cal-add {
     margin-left: auto; min-width: 26px; height: 26px; border-radius: 8px;

@@ -26,6 +26,8 @@ export function refreshTimeslots(opts) {
         if (chipsEl) chipsEl.innerHTML = '<div class="slot-empty">Тренировка трассы — укажите время старта вручную.</div>';
         const hintEl = document.getElementById('slotHint');
         if (hintEl) hintEl.textContent = '';
+        const rowEl = document.getElementById('timeRow');
+        if (rowEl) rowEl.hidden = false;
         if (timeInput) timeInput.value = state.time || '';
         const ruleEl = document.getElementById('slotRule');
         if (ruleEl) ruleEl.innerHTML = '';
@@ -56,6 +58,10 @@ export function refreshTimeslots(opts) {
         }
     }
     if (!state.time && slots.length) state.time = slots[0].local;
+
+    // Есть слоты серии — мультивыбор чипами, ручной ввод не показываем.
+    const rowEl = document.getElementById('timeRow');
+    if (rowEl) rowEl.hidden = slots.length > 0;
 
     const chipsEl = document.getElementById('slotChips');
     if (chipsEl) {
@@ -138,8 +144,7 @@ export function selectTimeSlot(t) {
     }
     refreshTimeslots({ autoPick: false });
     saveUiState();
-    // Одиночный выбор сворачивает блок, мультивыбор оставляет его открытым.
-    if (store.timeOpen && state.selectedTimes.size <= 1) toggleTimeBlock();
+    // Блок остаётся открытым — можно выбрать несколько слотов; закрыть можно шевроном.
 }
 
 export function onTimeInputChange(value) {

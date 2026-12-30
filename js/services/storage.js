@@ -423,3 +423,48 @@ export function saveSessions() {
         localStorage.setItem('iracing_sessions', JSON.stringify(store.sessions));
     } catch (e) { /* ignore */ }
 }
+
+// Глобальная память баков машин: { имя машины: литры }. Заполняется правками
+// поля «Бак» в калькуляторе стратегии — подставляется для этой машины везде.
+export function loadTankMemory() {
+    try {
+        const raw = localStorage.getItem('iracing_tanks_v1');
+        const parsed = raw ? JSON.parse(raw) : null;
+        const out = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.entries(parsed).forEach(([car, v]) => {
+                const n = Number(v);
+                if (car && isFinite(n) && n > 0) out[car] = n;
+            });
+        }
+        return out;
+    } catch (e) { return {}; }
+}
+
+export function saveTankMemory(map) {
+    try {
+        localStorage.setItem('iracing_tanks_v1', JSON.stringify(map || {}));
+    } catch (e) { /* ignore */ }
+}
+
+// Глобальная память стартового топлива Fixed серий: { 'категория::серия': литры }.
+export function loadStartFuelMemory() {
+    try {
+        const raw = localStorage.getItem('iracing_startfuel_v1');
+        const parsed = raw ? JSON.parse(raw) : null;
+        const out = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.entries(parsed).forEach(([key, v]) => {
+                const n = Number(v);
+                if (key && isFinite(n) && n > 0) out[key] = n;
+            });
+        }
+        return out;
+    } catch (e) { return {}; }
+}
+
+export function saveStartFuelMemory(map) {
+    try {
+        localStorage.setItem('iracing_startfuel_v1', JSON.stringify(map || {}));
+    } catch (e) { /* ignore */ }
+}

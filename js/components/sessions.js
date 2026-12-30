@@ -8,10 +8,10 @@ import { knowledgeChipHtml, getLicenseInfo, licenseRequiredText } from '../domai
 import { getSessionVisuals, findSeriesForSession, getSeriesTimeslots, describeTimeslots, generateSlotsForDate } from '../domain/schedule.js';
 import { TRACK_TYPES, classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { fitBadgesHtml } from './recommendations.js';
-import { parseRaceLength, parseLapTime, fmtLapTime, fmtRaceTime, fuelPlan, tirePlan, isSprintRace, TIRE_CHANGE_LOSS } from '../domain/raceStrategy.js';
+import { parseRaceLength, parseLapTime, fmtRaceTime, fuelPlan, tirePlan, isSprintRace, TIRE_CHANGE_LOSS } from '../domain/raceStrategy.js';
 import { carTankLiters } from '../domain/carSpecs.js';
 import { renderCalendar } from './calendar.js';
-import { saveSessions } from '../services/storage.js';
+import { saveSessions, loadTankMemory, saveTankMemory, loadStartFuelMemory, saveStartFuelMemory } from '../services/storage.js';
 import { showToast } from './toast.js';
 
 // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
@@ -95,17 +95,17 @@ let slotPicks = null; // Set выбранных времён в меню тай�
 
 // ── Стратегия заезда: топливо и шины ─────────────────────────────
 let strategyOpenId = null; // id сессии с раскрытым блоком стратегии
-let strategyView = 'full'; // вид расчёта: 'full' — с цифрами, 'simple' — просто словами
-let strategyTireForm = 'simple'; // форма шин: 'simple' — пресеты словами, 'exact' — ползунки
+let strategyTireForm = 'simple'; // форма шин: 'simple' — пресеты словами, 'exact' — точные значения
 const STRATEGY_DEFAULTS = { lapTime: '', fpl: '', tank: 110, reserve: 1, wear: 0.8, minGrip: 80, mode: 'balanced', pitLoss: 25 };
 
-// Заливка трека слайдера до текущего значения (CSS-переменная --fill).
-function updateRangeFill(el) {
-    if (!el || el.type !== 'range') return;
-    const min = Number(el.min) || 0;
-    const max = Number(el.max) || 100;
-    const v = Math.min(max, Math.max(min, Number(el.value) || min));
-    el.style.setProperty('--fill', `${((v - min) / (max - min)) * 100}%`);
+// Глобальная память: баки машин (правки поля «Бак») и стартовое топливо Fixed серий.
+let tankMemory = loadTankMemory();
+let startFuelMemory = loadStartFuelMemory();
+
+// Ключ памяти стартового топлива: 'категория::серия' (только заезды серии).
+function startFuelKey(session) {
+    if (!session || session.kind === 'training' || !session.series) return null;
+    return `${session.category || ''}::${session.series}`;
 }
 
 // Дистанция из правок пользователя, иначе — из данных недели серии.
@@ -123,7 +123,8 @@ function strategyLen(session, trackLenStr) {
 }
 
 // Настройки стратегии сессии: сохранённые + дефолты из длины заезда и бака машины.
-// Порядок приоритета бака: правка пользователя → таблица/последнее значение этой машины → 110 л.
+// Порядок приоритета бака: правка пользователя → глобальная память машины → таблица → 110 л.
+// Стартовое топливо (Fixed): правка пользователя → глобальная память серии.
 function strategyOf(session, trackLenStr, fallbackTank) {
     const st = { ...STRATEGY_DEFAULTS, ...(session.strategy || {}) };
     const len = parseRaceLength(trackLenStr);
@@ -138,16 +139,19 @@ function strategyOf(session, trackLenStr, fallbackTank) {
     } else if (fallbackTank != null) {
         st.tank = fallbackTank;
     }
+    const sfKey = startFuelKey(session);
+    if (session.strategy && session.strategy.startFuel != null && session.strategy.startFuel !== '') {
+        st.startFuel = Number(session.strategy.startFuel);
+    } else if (sfKey != null && startFuelMemory[sfKey] != null) {
+        st.startFuel = startFuelMemory[sfKey];
+    }
     return st;
 }
 
-// Стартовый бак: сохранённое значение той же машины в других заездах,
+// Стартовый бак: глобально запомненное значение этой машины,
 // иначе таблица характеристик, иначе 110 л.
 function strategyFallbackTank(session) {
-    const mine = [...store.sessions]
-        .filter(s => s.car === session.car && s.strategy && s.strategy.tank != null && s.strategy.tank !== '' && String(s.id) !== String(session.id))
-        .pop();
-    if (mine) return Number(mine.strategy.tank);
+    if (session.car && tankMemory[session.car] != null) return Number(tankMemory[session.car]);
     return carTankLiters(session.car);
 }
 
@@ -155,8 +159,7 @@ function strategyFallbackTank(session) {
 function strategyResultsHtml(session, trackLenStr) {
     const st = strategyOf(session, trackLenStr, strategyFallbackTank(session));
     const len = strategyLen(session, trackLenStr);
-    const chip = (ic, text, cls = '') => `<span class="strat-chip${cls ? ' ' + cls : ''}">${icon(ic)} ${text}</span>`;
-    const line = (ic, html) => `<div class="strat-line">${icon(ic)}<span class="strat-line-text">${html}</span></div>`;
+    const line = (ic, html) => `<div class="strat-dl">${icon(ic)}<span>${html}</span></div>`;
     if (!len) return `<div class="strat-hint">Укажите дистанцию заезда — круги или минуты.</div>`;
     if (isSprintRace(len)) {
         return `<div class="strat-note">${icon('zap')} Спринт: старт с полным баком, шин хватает на всю дистанцию — остановки не планируются.</div>`;
@@ -171,41 +174,54 @@ function strategyResultsHtml(session, trackLenStr) {
     const fmtDelta = s => { s = Math.round(s); return Math.abs(s) >= 60 ? fmtRaceTime(Math.abs(s)) : `${Math.abs(s)} с`; };
     const kr = n => `${n} ${getNoun(n, 'круг', 'круга', 'кругов')}`;
     const MODE_NAMES = { balanced: 'Сбалансированно', save: 'Экономия', aggressive: 'Агрессивно' };
-    const modeLabel = MODE_NAMES[fp.mode] || '';
     const reserveN = Math.max(0, Math.floor(Number(fp.reserve) || 0));
     const reserveTxt = reserveN ? `+${reserveN} ${getNoun(reserveN, 'круг', 'круга', 'кругов')}` : '';
-    // Крупные цифры результата
-    const fuelMin = Math.ceil(fp.totalFuel); // без запаса
-    const fuelRes = Math.ceil(fp.totalFuel + reserveN * fp.fpl); // с запасом
-    let html = `<div class="strat-stats">
-        <div class="strat-stat"><small>${icon('route')} Кругов</small><b>${fp.totalLaps}</b></div>
-        <div class="strat-stat"><small>${icon('wrench')} Стопов</small><b>${fp.totalStops}</b></div>
-        <div class="strat-stat"><small>${icon('clock')} Время гонки</small><b>${fmtRaceTime(fp.raceTime)}</b></div>
-        <div class="strat-stat accent"><small>${icon('gauge')} Топливо</small><b>${fuelRes}<i>л</i></b>${reserveN ? `<small class="alt" title="Минимум без запаса">${fuelMin} л без запаса</small>` : ''}</div>
-    </div>`;
-    // Окно первого пит-стопа: раньше — не хватит бака до финиша, позже — первого бака до окна.
-    if (fp.pitWindow) {
-        const w = fp.pitWindow;
-        html += `<div class="strat-window">
-            <small>Окно первого пит-стопа</small>
-            <div class="strat-window-row">
-                <span><b>кр. ${w.from}</b> — <b>кр. ${w.to}</b></span>
-                <span class="ideal">идеально: <b>кр. ${w.ideal}</b></span>
-            </div>
-        </div>`;
+    // Шины и планы режимов нужны до вывода.
+    const fuelStint = fp.per.length === 1 ? fp.per[0].stintLaps : null;
+    const tp = tirePlan(fp.totalLaps, st, fuelStint);
+    const tireChanges = fp.per.reduce((a, p) => a + p.stints.filter(s => s.changeTires).length, 0);
+    const modePlans = ['balanced', 'save', 'aggressive']
+        .map(m => (m === fp.mode ? fp : fuelPlan(len, { ...st, lapTime, tireLife: tireLifeLaps(st), mode: m })))
+        .filter(Boolean);
+    const fuelRes = Math.ceil(fp.totalFuel + reserveN * fp.fpl);
+    const fuelMin = Math.ceil(fp.totalFuel);
+    // 1. Главный ответ: что делать на трассе.
+    const stopPart = fp.per.find(p => p.stops > 0);
+    const heroParts = [];
+    if (stopPart) {
+        const pit1 = stopPart.stints[1];
+        heroParts.push(`Пит на круге <b>${fp.pitWindow ? fp.pitWindow.ideal : stopPart.stints[0].to}</b>`);
+        heroParts.push(`долить <b>~${pit1.fill} л</b>`);
+        if (pit1.changeTires) heroParts.push(`сменить шины`);
+    } else {
+        heroParts.push(`Без пит-стопа`);
+        heroParts.push(`залить <b>~${fp.per[0].stints[0].fill} л</b>`);
     }
-    // Таймлайн гонки: полоса-градиент по длине stint'ов, зона окна стопа и идеальная точка.
-    const stopLaps = [];
-    fp.per.forEach(p => p.stints.forEach((s, i) => { if (i < p.stints.length - 1) stopLaps.push(s.to); }));
-    // сегменты — жёсткие стопы градиента, чтобы оверлеи в % совпадали с границами
+    let html = `<div class="strat-hero">${heroParts.join('<span class="strat-sep">·</span>')}</div>`;
+    // Окно первого пита — мелкой строкой под главным ответом.
+    if (fp.pitWindow) {
+        html += `<div class="strat-window-cap">окно: круги ${fp.pitWindow.from}–${fp.pitWindow.to}</div>`;
+    }
+    // 2. Строка фактов.
+    html += `<div class="strat-facts">
+        <span class="fact"><small>Круги</small><b>${fp.totalLaps}</b></span>
+        <span class="fact"><small>Стопы</small><b>${fp.totalStops}</b></span>
+        <span class="fact"><small>Время</small><b>${fmtRaceTime(fp.raceTime)}</b></span>
+        <span class="fact"><small>Топливо</small><b title="Минимум без запаса: ${fuelMin} л">${fuelRes} л</b></span>
+    </div>`;
+    // 3. Шкала: сегменты по стинтам, сплошная подсветка окна, метки на границах сегментов.
+    // Границы сегментов и метки считаются в одном цикле — совпадают точно.
     const tlCols = ['var(--tl-first)', 'var(--tl-b)', 'var(--tl-a)'];
     let acc = 0;
     const grads = [];
+    const marks = [];
     let idx = 0;
-    fp.per.forEach(p => p.stints.forEach((s) => {
-        const from = (acc / fp.totalLaps * 100).toFixed(2), to = ((acc + s.laps) / fp.totalLaps * 100).toFixed(2);
-        grads.push(`${tlCols[idx % 3]} ${from}% ${to}%`);
+    fp.per.forEach(p => p.stints.forEach((s, i) => {
+        const from = (acc / fp.totalLaps * 100).toFixed(2);
         acc += s.laps;
+        const to = (acc / fp.totalLaps * 100).toFixed(2);
+        grads.push(`${tlCols[idx % 3]} ${from}% ${to}%`);
+        if (p.stints[i + 1]) marks.push(acc); // граница сегментов = конец стинта
         idx += 1;
     }));
     let tl = `<div class="strat-timeline"><div class="tl-track" style="background:linear-gradient(90deg, ${grads.join(', ')})">`;
@@ -213,147 +229,102 @@ function strategyResultsHtml(session, trackLenStr) {
         const w = fp.pitWindow;
         const pc = x => (x / fp.totalLaps * 100).toFixed(2);
         tl += `<div class="tl-window" style="left:${pc(w.from - 1)}%;width:${pc(w.to - w.from + 1)}%" title="Окно стопа: кр. ${w.from}–${w.to}"></div>`;
-        tl += `<div class="tl-ideal" style="left:${pc(w.ideal - 0.5)}%" title="Идеальный стоп: кр. ${w.ideal}"></div>`;
     }
-    tl += `</div><div class="tl-marks"><span class="tl-mark start">старт</span>`;
-    stopLaps.forEach(l => { tl += `<span class="tl-mark stop" style="left:${(l / fp.totalLaps * 100).toFixed(2)}%">↓ ${l}</span>`; });
-    tl += `<span class="tl-mark fin">финиш · ${fp.totalLaps}</span></div></div>`;
+    tl += `</div>`;
+    if (marks.length) {
+        tl += `<div class="tl-marks">`;
+        marks.forEach(l => { tl += `<span class="tl-mark stop" style="left:${(l / fp.totalLaps * 100).toFixed(2)}%">↓ ${l}</span>`; });
+        tl += `</div>`;
+    }
+    tl += `</div>`;
     html += tl;
-    let rows = [chip('timer', `Бак: ${kr(fp.tankLaps)}`), chip('gauge', `Режим: ${modeLabel}`)];
-    // Шины считаем до таблицы: отметки о смене нужны в строках пит-стопов.
-    const fuelStint = fp.per.length === 1 ? fp.per[0].stintLaps : null;
-    const tp = tirePlan(fp.totalLaps, st, fuelStint);
-    // Планы всех режимов: для блока потерь и упрощённого совета.
-    const modePlans = ['balanced', 'save', 'aggressive']
-        .map(m => (m === fp.mode ? fp : fuelPlan(len, { ...st, lapTime, tireLife: tireLifeLaps(st), mode: m })))
-        .filter(Boolean);
-    // Переключатель вида: с цифрами / просто словами.
-    const viewToggle = `<div class="strat-view">
-        <button type="button" class="strat-view-btn${strategyView === 'full' ? ' on' : ''}" onclick="setStrategyView('full')">С цифрами</button>
-        <button type="button" class="strat-view-btn${strategyView === 'simple' ? ' on' : ''}" onclick="setStrategyView('simple')">Просто</button>
-    </div>`;
-    // Упрощённый вывод: только суть, без чисел.
-    const simpleLines = (() => {
-        const parts = [];
-        const stopPhrase = n => {
-            if (n === 0) return 'без остановок';
-            if (n > 4) return 'много остановок';
-            const words = { 1: 'один пит-стоп', 2: 'два пит-стопа', 3: 'три пит-стопа', 4: 'четыре пит-стопа' };
-            return words[n];
-        };
-        parts.push(line('route', `<b>${stopPhrase(fp.totalStops).replace(/^./, c => c.toUpperCase())}</b>${fp.totalStops ? ' — так делит дистанцию бак' : ' — бака и шин хватает на всю гонку'}.`));
-        if (fp.pitWindow) {
-            const slack = fp.pitWindow.to - fp.pitWindow.from;
-            parts.push(line('clock', slack > 2
-                ? `Стоп — в середине первого отрезка: окно гибкое, можно уйти раньше или позже.`
-                : `Стоп делаем строго по плану — бак даёт мало манёвра.`));
-        }
-        const p0 = fp.per[0];
-        if (p0) {
-            parts.push(line('gauge', p0.fill >= fp.tank * 0.97
-                ? `Стартуем с полным баком.`
-                : `Стартуем с неполным баком — машина легче.`));
-        }
-        if (reserveN > 0) parts.push(line('circle-check', `В бак заложен запас топлива на случай лишнего круга.`));
-        if (tp) {
-            parts.push(tp.stintLaps >= fp.totalLaps
-                ? line('circle-check', `Шины довезут без смен.`)
-                : tp.changeEveryStop
-                    ? line('refresh-cw', `Шины меняем при каждом стопе.`)
-                    : line('circle-check', `Шины держат весь отрезок — на стопах не трогаем.`));
-        }
-        const best = modePlans.reduce((a, b) => (b.totalStops < a.totalStops ? b : a), modePlans[0]);
-        if (best && best.totalStops < fp.totalStops) {
-            parts.push(line('sparkles', `Совет: режим «${MODE_NAMES[best.mode]}» уберёт остановку.`));
-        }
-        return parts.join('');
-    })();
-    // Разбивка по stint'ам
-    let tbl = `<div class="strat-table">`;
+    // 4. Таблица стинтов: «Стинт» узкая, «Круги» прижаты к ней, числа по правому краю, строки однострочные.
+    let tbl = `<div class="strat-grid">`;
+    tbl += `<div class="strat-gr head"><span>Стинт</span><span>Круги</span><span>Залить</span><span>Пит · Шины</span></div>`;
+    let stintNo = 0;
     for (const p of fp.per) {
-        if (fp.per.length > 1) tbl += `<div class="strat-thead">${icon('flame')} Часть ${esc(p.name)}</div>`;
+        if (fp.per.length > 1) tbl += `<div class="strat-gr part"><span>${icon('flame')} ${esc(p.name)}</span><span></span><span></span><span></span></div>`;
         p.stints.forEach((s, i) => {
             const nxt = p.stints[i + 1];
-            const fuelPct = Math.min(100, Math.round(s.fill / fp.tank * 100));
-            tbl += `<div class="strat-tr" style="--fuel: ${fuelPct}%">
-                <span class="strat-tn">${i + 1}</span>
-                <span class="strat-laps">${s.changeTires ? `<span class="strat-tire" title="На этом стопе меняем шины — стоп дольше">${icon('refresh-cw')}</span>` : ''}<b>${s.from}–${s.to}</b><small>${kr(s.laps)}</small></span>
-                <span class="strat-fuel"><b>${i ? '+' : '~'}${s.fill} л</b>${reserveN ? `<small title="Минимум без запаса — если каждый круг пройдёт без потерь">без запаса ${Math.ceil(s.laps * fp.fpl)} л</small>` : ''}</span>
+            stintNo += 1;
+            const tires = nxt
+                ? (nxt.changeTires
+                    ? `<span class="tire on" title="Пит ~${nxt.pitTime} с: заправка ~${fp.pitLoss} с + смена шин ~${TIRE_CHANGE_LOSS} с">${icon('refresh-cw')} ${nxt.pitTime} с</span>`
+                    : `<span class="tire" title="Пит ~${nxt.pitTime} с — только заправка, шины те же">${icon('wrench')} ${nxt.pitTime} с</span>`)
+                : '';
+            tbl += `<div class="strat-gr">
+                <span class="tn">${stintNo}</span>
+                <span class="laps"><b>${s.from}–${s.to}</b><small>· ${kr(s.laps)}</small></span>
+                <span class="fill" title="Минимум без запаса: ${Math.ceil(s.laps * fp.fpl)} л"><b>${i ? '+' : ''}${s.fill} л</b></span>
+                <span class="tires">${tires}</span>
             </div>`;
-            if (nxt) {
-                const tireTxt = tp ? ` · ${nxt.changeTires ? `со сменой шин (~${fp.pitLoss} + ~${TIRE_CHANGE_LOSS} с)` : 'шины те же'}` : '';
-                tbl += `<div class="strat-pit${nxt.changeTires ? ' change' : ''}">${icon('wrench')} пит-стоп ${i + 1} · ~${nxt.pitTime} с${tireTxt}</div>`;
-            }
         });
     }
     tbl += `</div>`;
-    // Ключевой план: сколько лить на старте и на стопах.
-    let planLines = '';
-    // Второстепенные детали: режимы, чипы, шины, граничные варианты.
-    let lines = '';
-    for (const p of fp.per) {
-        if (p.stops === 0) {
-            planLines += line('circle-check', `Бак укладывается в дистанцию${reserveN ? ` с запасом ${reserveTxt}` : ' без запаса'} — заправьте <b>~${p.fill} л</b> и экономить не нужно.`);
-        } else {
-            const reserveFuel = reserveN * st.fpl;
-            const fillTxt = p.stops === 1
-                ? `старт <b>~${p.fill} л</b>, на стопе долить <b>~${Math.ceil(p.need + reserveFuel - p.fill)} л</b>`
-                : `на каждом стопе доливать <b>~${p.midFill} л</b>${reserveN ? ` (запас ${reserveTxt})` : ''}`;
-            planLines += line('gauge', `<b>План питания</b>: ${fillTxt}.`);
-            if (fp.mode === 'aggressive') {
-                planLines += line('info', `Режим «Агрессивно»: на один стоп больше нужного — машина легче на каждом отрезке, но каждая остановка стоит времени.`);
-            }
-            if (p.noStopPossible) {
-                lines += line('sparkles', `Пограничный вариант: можно <b>без остановки</b>, если довести расход до <b>≤ ${p.saveTarget.toFixed(2)} л/круг</b> (сейчас ${fmtN(st.fpl)}).`);
-            } else if (fp.mode !== 'save' && p.saveTarget && p.saveTarget > Number(st.fpl) * 0.9) {
-                lines += line('info', `До отказа от стопа недалеко: цель по расходу <b>≤ ${p.saveTarget.toFixed(2)} л/круг</b> (сейчас ${fmtN(st.fpl)}).`);
-            }
+    html += tbl;
+    // 5. Одно короткое предупреждение: самое важное. Красным — только ошибка плана.
+    let warn = null;
+    const s0 = fp.per[0] && fp.per[0].stints[0];
+    if (fp.startFuel != null && s0 && fp.startFuel < s0.laps * fp.fpl) {
+        warn = { err: true, html: `Стартовой загрузки ~${Math.ceil(fp.startFuel)} л не хватит на первый стинт (${kr(s0.laps)}) — первая дозаправка раньше плана.` };
+    } else if (tp) {
+        const life = tireLifeLaps(st);
+        if (isFinite(life) && life < fp.tankLaps - reserveN) {
+            warn = { err: false, html: `Стинты ограничены шинами: комплект держит ${kr(life)} при баке на ${kr(fp.tankLaps)} — стопов больше минимума по топливу.` };
+        } else if (!tp.stintLaps) {
+            warn = { err: false, html: `Износ ${fmtN(st.wear)} %/круг — шины «умирают» до порога ${st.minGrip} %. Меняйте комплекты.` };
         }
     }
-    // Примерные потери времени по каждому режиму: остановки × потеря на пит-стопе.
-    let modesHtml = '';
+    if (warn) html += `<div class="strat-warn${warn.err ? ' err' : ''}">${icon(warn.err ? 'circle-alert' : 'triangle-alert')}<span>${warn.html}</span></div>`;
+    // 6. Детали расчёта: режимы мини-таблицей + короткие пояснения в одну строку.
+    let details = '';
     if (modePlans.some(mp => mp.totalStops > 0)) {
-        modesHtml = `<div class="strat-modes"><div class="strat-modes-title">${icon('timer')} Потери на пит-стопах по режимам</div>`;
+        details += `<div class="strat-mini">
+            <div class="mrow head"><span>Режим</span><span>Стопы</span><span>Время</span><span>Δ</span></div>`;
         for (const mp of modePlans) {
             const cur = mp.mode === fp.mode;
-            const stopsTxt = mp.totalStops
-                ? `${mp.totalStops} ${getNoun(mp.totalStops, 'стоп', 'стопа', 'стопов')} · ~${fmtDelta(mp.totalPitTime)}`
-                : 'без стопов';
-            let dTxt = '';
-            if (!cur) {
-                const d = Math.round(mp.totalPitTime - fp.totalPitTime);
-                dTxt = d < 0 ? ` · быстрее на ${fmtDelta(-d)}` : d > 0 ? ` · дольше на ${fmtDelta(d)}` : '';
-            }
-            modesHtml += `<div class="strat-mode-row${cur ? ' cur' : ''}"><span>${MODE_NAMES[mp.mode]}${cur ? ' · текущий' : ''}</span><b>${stopsTxt}${dTxt}</b></div>`;
+            const d = Math.round(mp.raceTime - fp.raceTime);
+            const dTxt = cur ? '—' : (d < 0 ? `−${fmtDelta(-d)}` : d > 0 ? `+${fmtDelta(d)}` : '—');
+            details += `<div class="mrow${cur ? ' cur' : ''}"><span>${MODE_NAMES[mp.mode]}</span><span>${mp.totalStops}</span><span>${fmtRaceTime(mp.raceTime)}</span><span>${dTxt}</span></div>`;
         }
-        modesHtml += `</div>`;
+        details += `</div>`;
     }
-    // Шины: рекомендации (расчёт tp выполнен выше, перед таблицей).
-    if (tp) {
-        rows.push(chip('circle-dot', tp.stintLaps ? `Шины: до ${kr(tp.stintLaps)}` : 'Шины: износ быстрый'));
-        if (isFinite(tireLifeLaps(st)) && tireLifeLaps(st) < fp.tankLaps) {
-            lines += line('triangle-alert', `Ставки ограничены шинами: не больше ${kr(tireLifeLaps(st))} на комплекте при баке на ${kr(fp.tankLaps)} — стопов больше минимума по топливу.`);
-        }
-        if (!tp.stintLaps) {
-            lines += line('triangle-alert', `Износ ${fmtN(st.wear)} %/круг — шины «умирают» до порога ${st.minGrip} %. Уменьшите темп или меняйте комплекты.`);
-        } else if (tp.stintLaps >= fp.totalLaps) {
-            lines += line('circle-check', `<b>Шины без смен</b>: износ укладывается в дистанцию (порог ${st.minGrip} % достигается на ${tp.stintLaps}-м круге).`);
-        } else if (!tp.changeEveryStop) {
-            lines += line('refresh-cw', `<b>Шины меняйте не на каждом стопе</b>: комплект держит ${kr(tp.stintLaps)} — точки смен отмечены в плане выше. Комплектов на гонку: ${tp.sets}.`);
+    for (const p of fp.per) {
+        if (p.stops === 0) {
+            details += line('circle-check', `Заправьте ~${p.stints[0].fill} л${reserveN ? ` (запас ${reserveTxt})` : ''} — больше не нужно.`);
         } else {
-            lines += line('refresh-cw', `<b>Меняйте шины при каждой остановке</b>: держат ${kr(tp.stintLaps)} против ${fuelStint ? `${fuelStint} по топливу` : `топливного stint-а`}. Комплектов на гонку: ${tp.sets}.`);
+            const refills = p.stints.slice(1).map(s => `${s.fill} л`).join(' / ');
+            details += line('gauge', `Старт ~${p.stints[0].fill} л, доливы ${refills}${reserveN ? ` · запас ${reserveTxt}` : ''}.`);
+            if (fp.mode === 'aggressive') {
+                details += line('info', `«Агрессивно» — лишний стоп ради меньшего веса.`);
+            }
+            if (p.noStopPossible) {
+                details += line('sparkles', `Можно без остановок при расходе ≤ ${p.saveTarget.toFixed(2)} л/кр.`);
+            } else if (fp.mode !== 'save' && p.saveTarget && p.saveTarget > Number(st.fpl) * 0.9) {
+                details += line('info', `До отказа от стопа недалеко: цель ≤ ${p.saveTarget.toFixed(2)} л/кр.`);
+            }
         }
     }
-    // Второстепенный блок: потери по режимам, чипы-сводки, шины и граничные варианты.
-    const secondary = [
-        modesHtml,
-        rows.length ? `<div class="strat-chips">${rows.join('')}</div>` : '',
-        lines,
-    ].filter(Boolean).join('');
-    if (strategyView === 'simple') {
-        return `${viewToggle}<div class="strat-simple">${simpleLines}</div>`;
+    if (tp) {
+        if (tireChanges === 0) {
+            details += line('circle-check', `Шины без смен — порог ${st.minGrip} % достигается на ${tp.stintLaps}-м круге.`);
+        } else if (tireChanges === fp.totalStops) {
+            details += line('refresh-cw', `Шины на каждом стопе — держат ${kr(tp.stintLaps)}, комплектов ${tp.sets}.`);
+        } else {
+            details += line('refresh-cw', `Шины не на каждом стопе — ${tireChanges} из ${fp.totalStops}, комплектов ${tp.sets}.`);
+        }
+        const life = tireLifeLaps(st);
+        if (isFinite(life) && life < fp.tankLaps - reserveN) {
+            const nFuel = Math.max(1, Math.floor(fp.tank / fp.fpl) - reserveN);
+            const stopsFuel = Math.ceil(fp.totalLaps / nFuel) - 1;
+            const needLife = Math.ceil(fp.totalLaps / (stopsFuel + 1));
+            if (stopsFuel < fp.totalStops && needLife - life <= 2) {
+                details += line('sparkles', `${stopsFuel} стопа вместо ${fp.totalStops}: дотяньте шины до ${needLife} кр — экономия ~${fmtDelta(fp.pitLoss + TIRE_CHANGE_LOSS)} с.`);
+            }
+        }
     }
-    return `${viewToggle}${html}${tbl}${planLines ? `<div class="strat-plan">${planLines}</div>` : ''}${secondary ? `<div class="strat-secondary"><div class="strat-secondary-label">${icon('list-todo')} Детали расчёта</div>${secondary}</div>` : ''}`;
+    if (details) html += `<details class="strat-details"><summary>Детали расчёта${icon('chevron-down')}</summary><div class="strat-details-body">${details}</div></details>`;
+    return html;
 }
 
 function sessionCarOptions(session) {
@@ -653,28 +624,30 @@ function sessionStrategyHtml(session, trackLenStr) {
     const st = strategyOf(session, trackLenStr, strategyFallbackTank(session));
     const len = parseRaceLength(trackLenStr);
     const isHeat = len && len.kind === 'heat';
+    // Стартовое топливо показываем только для Fixed серий расписания.
+    const seriesInfo = session.kind === 'training' ? null : findSeriesForSession(session);
+    const seriesFixed = !!(seriesInfo && seriesInfo.fixed);
     const open = strategyOpenId !== Number(session.id); // по умолчанию раскрыт, id — для сворачивания
     const id = Number(session.id);
-    // Темп круга разбирается на «мин» и «сек» для удобного ввода
-    const lapSecs = parseLapTime(st.lapTime);
-    const lapMin = isFinite(lapSecs) && st.lapTime ? Math.floor(lapSecs / 60) : '';
-    const lapSec = isFinite(lapSecs) && st.lapTime ? Number((lapSecs - lapMin * 60).toFixed(1)) : '';
     const summary = open ? '' : (st.lapTime
         ? `${esc(st.lapTime)}${st.fpl !== '' ? ` · ${esc(String(st.fpl))} л/кр` : ''}`
         : 'круг и расход не заданы');
-    // Слайдер + число в связке: двигаете ползунок или вводите число — синхронно.
-    // Единая строка: подпись | ползунок | число. Заливка трека — через --fill.
-    const fill = (val, min, max) => {
-        const v = Math.min(max, Math.max(min, Number(val) || min));
-        return `--fill: ${(((v - min) / (max - min)) * 100).toFixed(1)}%;`;
-    };
-    const slider = (field, val, min, max, step, unit, label, title) => `
-        <label class="strat-row" title="${title}">
+    // Числовое поле с кнопками − / +: единица внутри поля, шаг как у прежнего слайдера.
+    const numField = (field, val, min, max, step, unit, label, title) => `
+        <label class="strat-num" title="${title}">
             <span class="strat-lbl">${label}</span>
-            <input type="range" min="${min}" max="${max}" step="${step}" value="${val === '' || val == null ? min : val}" style="${fill(val, min, max)}" oninput="onStrategyInput(${id}, '${field}', this.value, this)">
-            <span class="strat-input"><input type="number" inputmode="decimal" value="${val === '' || val == null ? '' : val}" step="${step}" min="${min}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, '${field}', this.value, this)"><i>${unit}</i></span>
+            <span class="num-ctl">
+                <button type="button" class="num-btn" aria-label="${label}: меньше" onclick="onStrategyStep(${id}, '${field}', -1, ${min}, ${max}, ${step}, this)">${icon('minus')}</button>
+                <span class="strat-input"><input type="number" inputmode="decimal" aria-label="${label}" value="${val === '' || val == null ? '' : val}" step="${step}" min="${min}" max="${max}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, '${field}', this.value, this)"><i>${unit}</i></span>
+                <button type="button" class="num-btn" aria-label="${label}: больше" onclick="onStrategyStep(${id}, '${field}', 1, ${min}, ${max}, ${step}, this)">${icon('plus')}</button>
+            </span>
         </label>`;
-    const modeBtn = (mode, label, title) => `<button type="button" class="strat-mode-btn${st.mode === mode ? ' on' : ''}" onclick="setStrategyMode(${id}, '${mode}')" title="${title}">${label}</button>`;
+    const seg = (label, items) => `
+        <label class="strat-num" title="${label}">
+            <span class="strat-lbl">${label}</span>
+            <span class="strat-seg" role="group" aria-label="${label}">${items}</span>
+        </label>`;
+    const segBtn = (on, onclick, text, title) => `<button type="button" class="strat-seg-btn${on ? ' on' : ''}" title="${title || ''}" onclick="${onclick}">${text}</button>`;
     return `
         <div class="sd-strategy" onclick="event.stopPropagation()">
             <button type="button" class="sd-strategy-head${open ? ' open' : ''}" onclick="toggleStrategyBlock(${id})" aria-expanded="${open}">
@@ -691,76 +664,46 @@ function sessionStrategyHtml(session, trackLenStr) {
                         <div class="strat-group-title">${icon('route')} Дистанция</div>
                         ${isHeat ? `
                         <div class="strat-heat">${icon('flame')} Хит-формат: ${len.heats.map(h => `${esc(h.name)} — ${h.laps} кр`).join(' · ')}. Считаем по сумме кругов; правьте поле, если нужно.</div>
-                        ${slider('laps', st.laps, 3, 200, 1, 'кр', 'Всего кругов', 'Всего кругов во всех частях')}` : `
-                        <label class="strat-row" title="${st.unit === 'time' ? 'Длительность гонки в минутах' : 'Кругов в гонке'}">
-                            <span class="strat-unit">
-                                <button type="button" class="strat-unit-btn${st.unit !== 'time' ? ' on' : ''}" onclick="setStrategyLenUnit(${id}, 'laps')">Круги</button>
-                                <button type="button" class="strat-unit-btn${st.unit === 'time' ? ' on' : ''}" onclick="setStrategyLenUnit(${id}, 'time')">Минуты</button>
-                            </span>
-                            ${st.unit === 'time'
-                                ? `<input type="range" min="5" max="240" step="5" value="${st.minutes || 5}" style="${fill(st.minutes, 5, 240)}" oninput="onStrategyInput(${id}, 'minutes', this.value, this)">`
-                                : `<input type="range" min="3" max="200" step="1" value="${st.laps || 3}" style="${fill(st.laps, 3, 200)}" oninput="onStrategyInput(${id}, 'laps', this.value, this)">`}
-                            <span class="strat-input">${st.unit === 'time'
-                                ? `<input type="number" inputmode="decimal" value="${st.minutes == null ? '' : st.minutes}" step="5" min="5" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, 'minutes', this.value, this)"><i>мин</i>`
-                                : `<input type="number" inputmode="decimal" value="${st.laps == null ? '' : st.laps}" step="1" min="3" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, 'laps', this.value, this)"><i>кр</i>`}</span>
-                        </label>`}
+                        ${numField('laps', st.laps, 3, 200, 1, 'кр', 'Всего кругов', 'Всего кругов во всех частях')}` : `
+                        ${seg('Единицы', segBtn(st.unit !== 'time', `setStrategyLenUnit(${id}, 'laps')`, 'Круги', 'Кругов в гонке') + segBtn(st.unit === 'time', `setStrategyLenUnit(${id}, 'time')`, 'Минуты', 'Длительность гонки в минутах'))}
+                        ${st.unit === 'time'
+                            ? numField('minutes', st.minutes, 5, 240, 5, 'мин', 'Дистанция', 'Длительность гонки в минутах')
+                            : numField('laps', st.laps, 3, 200, 1, 'кр', 'Дистанция', 'Кругов в гонке')}`}
                     </div>
                     <div class="strat-group">
-                        <div class="strat-group-title">${icon('gauge')} Топливо</div>
-                        <div class="strat-tyrehint src">${icon('info')} Ориентиры: GT3 — бак 100–120 л, расход 2.5–3.8 л/кр · прототипы — 75–95 л, 3.5–5.5 л/кр</div>
-                        <label class="strat-row" title="Средний круг в гонном темпе — минуты и секунды, например 1 мин 42.5 сек">
+                        <div class="strat-group-title help" title="Ориентиры: GT3 — бак 100–120 л, расход 2.5–3.8 л/кр · прототипы — 75–95 л, 3.5–5.5 л/кр">${icon('gauge')} Топливо</div>
+                        <label class="strat-num" title="Средний круг в гонном темпе, например 2:00.000">
                             <span class="strat-lbl">Темп круга</span>
-                            <span class="strat-lap-parts">
-                                <span class="strat-input lap"><input type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="1" value="${lapMin === '' ? '' : lapMin}" onclick="event.stopPropagation()" oninput="onStrategyLapPart(${id}, 'm', this.value, this)"><i>мин</i></span>
-                                <span class="strat-input lap"><input type="number" inputmode="decimal" min="0" max="599" step="0.1" placeholder="42.5" value="${lapSec === '' ? '' : lapSec}" onclick="event.stopPropagation()" oninput="onStrategyLapPart(${id}, 's', this.value, this)"><i>сек</i></span>
+                            <span class="num-ctl">
+                                <span class="strat-input"><input type="text" inputmode="decimal" aria-label="Темп круга" placeholder="2:00.000" value="${st.lapTime ? esc(st.lapTime) : ''}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, 'lapTime', this.value, this)"></span>
                             </span>
-                            <span></span>
                         </label>
-                        ${slider('fpl', st.fpl, 0.5, 8, 0.05, 'л/кр', 'Расход', 'Расход топлива на круг, литров — из HUD/MFD после 3–5 чистых кругов в тренировке')}
-                        ${slider('tank', st.tank, 10, 150, 1, 'л', 'Бак', 'Бак, литров — в iRacing: Гараж → вкладка Fuel. Значение запомнится для машины')}
-                        ${slider('reserve', st.reserve, 0, 5, 1, 'кр', 'Запас', 'Запас сверх дистанции: формейшн-круг, сейфти-кар, круг охлаждения, разброс расхода. Спринт — 1 круг, длинные гонки — 2–3. 0 — без запаса')}
-                        ${slider('pitLoss', st.pitLoss, 10, 60, 1, 'с', 'Пит-стоп', 'Потеря на пит-стопе: въезд + стоп + выезд')}
-                        <label class="strat-row" title="Как распределять stint'ы и топливо">
-                            <span class="strat-lbl">Режим</span>
-                            <span class="strat-mode">
-                                ${modeBtn('balanced', 'Сбалансированно', 'Как есть: по вашим темпу и расходу')}
-                                ${modeBtn('save', 'Экономия', 'Экономия: расход −3%, круг +2% — меньше стопов')}
-                                ${modeBtn('aggressive', 'Агрессивно', 'Агрессивно: расход +3%, круг −2% — машина легче, стопов больше')}
-                            </span>
-                            <span></span>
-                        </label>
+                        ${numField('fpl', st.fpl, 0.5, 8, 0.05, 'л/кр', 'Расход', 'Расход топлива на круг, литров — из HUD/MFD после 3–5 чистых кругов в тренировке')}
+                        ${numField('tank', st.tank, 10, 150, 1, 'л', 'Бак', 'Бак, литров — в iRacing: Гараж → вкладка Fuel. Значение запомнится для машины')}
+                        ${seriesFixed ? numField('startFuel', st.startFuel, 0, Math.max(10, Math.ceil(Number(st.tank) || 110)), 1, 'л', 'Старт', 'Стартовая загрузка для Fixed серии: обычно меньше полного бака, чтобы машина была легче. Значение запомнится для серии') : ''}
+                        ${numField('reserve', st.reserve, 0, 5, 1, 'кр', 'Запас', 'Запас сверх дистанции: формейшн-круг, сейфти-кар, круг охлаждения, разброс расхода. Спринт — 1 круг, длинные гонки — 2–3. 0 — без запаса')}
+                        ${numField('pitLoss', st.pitLoss, 10, 60, 1, 'с', 'Пит-стоп', 'Потеря на заправочном стопе: въезд + стоп + выезд. Смена шин добавляет ещё ~10 с (оценка — уточните по своей машине)')}
+                        ${seg('Режим',
+                            segBtn(st.mode === 'balanced', `setStrategyMode(${id}, 'balanced')`, 'Сбалансированно', 'Как есть: по вашим темпу и расходу')
+                            + segBtn(st.mode === 'save', `setStrategyMode(${id}, 'save')`, 'Экономия', 'Экономия: расход −3%, круг +2% — меньше стопов')
+                            + segBtn(st.mode === 'aggressive', `setStrategyMode(${id}, 'aggressive')`, 'Агрессивно', 'Агрессивно: расход +3%, круг −2% — машина легче, стопов больше'))}
                     </div>
                     <div class="strat-group">
                         <div class="strat-group-title">${icon('circle-dot')} Шины <small>необязательно</small></div>
-                        <label class="strat-row" title="Как задавать износ и порог шин">
-                            <span class="strat-lbl">Ввод</span>
-                            <span class="strat-mode">
-                                <button type="button" class="strat-mode-btn${strategyTireForm === 'simple' ? ' on' : ''}" onclick="setStrategyTireForm('simple')">Просто</button>
-                                <button type="button" class="strat-mode-btn${strategyTireForm === 'exact' ? ' on' : ''}" onclick="setStrategyTireForm('exact')">Точно</button>
-                            </span>
-                            <span></span>
-                        </label>
+                        ${seg('Ввод',
+                            segBtn(strategyTireForm === 'simple', `setStrategyTireForm('simple')`, 'Просто', 'Пресеты словами')
+                            + segBtn(strategyTireForm === 'exact', `setStrategyTireForm('exact')`, 'Точно', 'Точные значения ползунками'))}
                         ${strategyTireForm === 'simple' ? `
-                        <div class="strat-row" title="Насколько быстро деградируют шины">
-                            <span class="strat-lbl">Износ</span>
-                            <span class="strat-presets">
-                                ${tirePresetBtn(id, st, 'wear', 0.4, 'Слабый')}
-                                ${tirePresetBtn(id, st, 'wear', 0.8, 'Средний')}
-                                ${tirePresetBtn(id, st, 'wear', 1.6, 'Сильный')}
-                            </span>
-                            <span></span>
-                        </div>
-                        <div class="strat-row" title="Когда меняете комплект">
-                            <span class="strat-lbl">Меняю</span>
-                            <span class="strat-presets">
-                                ${tirePresetBtn(id, st, 'minGrip', 70, 'До упора')}
-                                ${tirePresetBtn(id, st, 'minGrip', 80, 'С запасом')}
-                                ${tirePresetBtn(id, st, 'minGrip', 90, 'Пораньше')}
-                            </span>
-                            <span></span>
-                        </div>` : `
-                        ${slider('wear', st.wear, 0, 3, 0.05, '%/кр', 'Износ', 'Сколько процентов сцепления шины теряют за каждый круг')}
-                        ${slider('minGrip', st.minGrip, 50, 100, 1, '%', 'Ездить до', 'Порог сцепления: пока выше — комплект жив, ниже — пора менять')}`}
+                        ${seg('Износ',
+                            segBtn(Math.abs(Number(st.wear) - 0.4) < 0.051, `setStrategyPreset(${id}, 'wear', 0.4)`, 'Слабый', 'Износ 0.4 %/круг')
+                            + segBtn(Math.abs(Number(st.wear) - 0.8) < 0.051, `setStrategyPreset(${id}, 'wear', 0.8)`, 'Средний', 'Износ 0.8 %/круг')
+                            + segBtn(Math.abs(Number(st.wear) - 1.6) < 0.051, `setStrategyPreset(${id}, 'wear', 1.6)`, 'Сильный', 'Износ 1.6 %/круг'))}
+                        ${seg('Меняю',
+                            segBtn(Math.abs(Number(st.minGrip) - 70) < 0.051, `setStrategyPreset(${id}, 'minGrip', 70)`, 'До упора', 'Ездить до 70 % сцепления')
+                            + segBtn(Math.abs(Number(st.minGrip) - 80) < 0.051, `setStrategyPreset(${id}, 'minGrip', 80)`, 'С запасом', 'Ездить до 80 % сцепления')
+                            + segBtn(Math.abs(Number(st.minGrip) - 90) < 0.051, `setStrategyPreset(${id}, 'minGrip', 90)`, 'Пораньше', 'Ездить до 90 % сцепления'))}` : `
+                        ${numField('wear', st.wear, 0, 3, 0.05, '%/кр', 'Износ', 'Сколько процентов сцепления шины теряют за каждый круг')}
+                        ${numField('minGrip', st.minGrip, 50, 100, 1, '%', 'Ездить до', 'Порог сцепления: пока выше — комплект жив, ниже — пора менять')}`}
                         <div id="stratTire-${id}">${tireLifeHint(st.wear, st.minGrip, raceLapsOf(strategyLen(session, trackLenStr), st.lapTime))}</div>
                     </div>
                 </div>
@@ -810,21 +753,7 @@ function raceLapsOf(len, lapTimeStr) {
     return null;
 }
 
-// Кнопка-пресет формы шин: подсвечена, если текущее значение совпадает.
-function tirePresetBtn(id, st, field, val, label) {
-    const cur = Number(st[field]);
-    const on = isFinite(cur) && Math.abs(cur - val) < 0.051;
-    return `<button type="button" class="strat-preset${on ? ' on' : ''}" onclick="setStrategyPreset(${id}, '${field}', ${val})">${label}</button>`;
-}
-
-// Сменить вид расчёта стратегии: с цифрами или упрощённый.
-export function setStrategyView(view) {
-    if (view !== 'full' && view !== 'simple') return;
-    strategyView = view;
-    rerenderPreservingView();
-}
-
-// Сменить форму блока «Шины»: пресеты словами или точные ползунки.
+// Сменить форму блока «Шины»: пресеты словами или точные значения.
 export function setStrategyTireForm(form, ev) {
     if (ev) ev.stopPropagation();
     if (form !== 'simple' && form !== 'exact') return;
@@ -880,13 +809,34 @@ export function onStrategyInput(id, field, value, el) {
     // Ручная правка дистанции фиксирует единицы (для хитов — считаем как круги)
     if (field === 'laps') sess.strategy.unit = sess.strategy.unit === 'time' ? 'time' : 'laps';
     if (field === 'minutes') sess.strategy.unit = 'time';
+    // Глобальная память: бак — по машине, стартовое топливо — по Fixed серии.
+    if (field === 'tank') {
+        const n = Number(v);
+        if (sess.car && isFinite(n) && n > 0) {
+            tankMemory[sess.car] = n;
+            saveTankMemory(tankMemory);
+        }
+    }
+    if (field === 'startFuel') {
+        const key = startFuelKey(sess);
+        if (key) {
+            const n = Number(v);
+            if (isFinite(n) && n > 0) {
+                startFuelMemory[key] = n;
+                sess.strategy.startFuel = n;
+            } else {
+                delete startFuelMemory[key];
+                sess.strategy.startFuel = '';
+            }
+            saveStartFuelMemory(startFuelMemory);
+        }
+    }
     saveSessions();
-    // Синхронизация пары слайдер/число: обновляем соседний ввод и заливку трека.
+    // Синхронизация соседних вводов строки (для полей из нескольких инпутов).
     if (el) {
-        const row = el.closest('.strat-row');
+        const row = el.closest('.strat-num, .strat-row');
         if (row) row.querySelectorAll('input').forEach(i => {
             if (i !== el) i.value = v;
-            updateRangeFill(i);
         });
     }
     // Живой пересчёт подсказки «хватит ли комплекта»
@@ -903,42 +853,21 @@ export function onStrategyInput(id, field, value, el) {
     if (res) res.innerHTML = strategyResultsHtml(sess, trackLenStr);
 }
 
-// Ввод темпа круга частями: 'm' — минуты, 's' — секунды.
-// Храним общее время в session.strategy.lapTime ('m:ss.t'), поля синхронизируются.
-export function onStrategyLapPart(id, part, value, el) {
+// Шаг числового поля кнопками − / +: кламп по min/max, дальше общая логика ввода
+// (сохранение, глобальная память бака/старта, живой пересчёт).
+export function onStrategyStep(id, field, dir, min, max, step, el) {
     const sess = store.sessions.find(x => Number(x.id) === Number(id));
     if (!sess) return;
     if (!sess.strategy) sess.strategy = {};
-    const cur = parseLapTime(sess.strategy.lapTime);
-    const secs = isFinite(cur) ? cur : 0;
-    let m = Math.floor(secs / 60);
-    let s = Number((secs - m * 60).toFixed(1));
-    const num = parseFloat(String(value).replace(',', '.'));
-    if (part === 'm') m = isFinite(num) ? Math.max(0, Math.min(59, Math.floor(num))) : 0;
-    else s = isFinite(num) ? Math.max(0, Math.min(599, num)) : 0;
-    const total = m * 60 + s;
-    sess.strategy.lapTime = total > 0 ? fmtLapTime(total) : '';
-    saveSessions();
-    // Синхронизация соседнего поля пары без перерисовки
+    const minN = Number(min), maxN = Number(max), stepN = Number(step) || 1;
+    const cur = Number(String(sess.strategy[field] ?? '').replace(',', '.'));
+    const base = isFinite(cur) ? cur : (dir > 0 ? minN : maxN);
+    const v = Math.round(Math.min(maxN, Math.max(minN, base + dir * stepN)) * 1000) / 1000;
+    onStrategyInput(id, field, String(v), null);
     if (el) {
-        const row = el.closest('.strat-row');
-        if (row) {
-            const inputs = row.querySelectorAll('.strat-lap-parts input');
-            const other = inputs[0] === el ? inputs[1] : inputs[0];
-            if (other) {
-                const oSecs = parseLapTime(sess.strategy.lapTime) || 0;
-                if (part === 'm') other.value = oSecs ? Number((oSecs - Math.floor(oSecs / 60) * 60).toFixed(1)) : '';
-                else other.value = oSecs ? Math.floor(oSecs / 60) : '';
-            }
-        }
+        const row = el.closest('.strat-num');
+        if (row) row.querySelectorAll('input').forEach(i => { i.value = String(v); });
     }
-    const trackLenStr = (() => {
-        const s = findSeriesForSession(sess);
-        const t = s && sess.week ? (s.tracks || []).find(x => x.week === sess.week) : null;
-        return t ? t.length : '';
-    })();
-    const res = document.getElementById(`stratRes-${Number(id)}`);
-    if (res) res.innerHTML = strategyResultsHtml(sess, trackLenStr);
 }
 
 // Массовые операции: компактный чекбокс «Выбрать все» в шапке плана.

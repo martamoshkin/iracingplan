@@ -1,28 +1,42 @@
 # Project Rules (iracing_planner)
 
-## Context budget
-Context is limited to 24k tokens. Never read a whole file unless it is small and you are about to edit it.
-
 ## Code discovery
-1. Find symbols with `codebase-memory_search_graph`.
-2. Read only the needed block with `codebase-memory_get_code_snippet`.
-3. Check callers/callees with `codebase-memory_trace_path` before changing a signature.
-4. Use `codebase-memory_get_architecture` only when the task needs the project layout.
-5. If the project is not indexed, run `codebase-memory_index_repository` once.
-6. If the graph finds nothing (HTML, CSS, JSON, strings), use `grep`, then `read` with `offset` and `limit` (max 100 lines).
+- Find code with `codebase-memory_search_graph`, then read it with `codebase-memory_get_code_snippet`. Never guess symbol names.
+- Use `grep` and `read` when the graph finds nothing (HTML, CSS, JSON, strings).
+- Read as much as the task needs, but do not re-read what is already in context.
+- Check callers with `codebase-memory_trace_path` before changing a signature.
+- Index the project only if it is not indexed or new code is missing from the graph.
 
 ## Editing
-Make small targeted edits, one file at a time. Verify after editing.
+- Make focused edits and follow the existing code style.
+- Verify changes with tests or a build when available.
+- If the same step fails twice, explain the problem and ask.
 
 ## Output
-Be brief. Do not repeat tool output. Do only what was asked.
+- Be concise. Do not print whole files or repeat tool output.
+- Finish with what changed and anything not verified.
+- Do only what was asked.
 
-## Token saving
-- No preamble, no summaries, no restating the task.
-- Never print file contents or full diffs in replies. Report changed file names and one line each.
-- Before `read` or `grep`, check whether the needed code is already in context. Do not re-read it.
-- Limit `codebase-memory_search_graph` to 10 results.
-- Narrow `grep` by path and file type.
-- Filter shell output: `git diff --stat` first, `| tail -30` for tests and builds.
-- Never open `node_modules`, `dist`, lock files, minified files, logs or data dumps.
-- If a command or edit fails twice, stop and ask.
+## Noise
+- Skip `node_modules`, `dist`, lock and minified files.
+- Keep shell output short, but read full errors.
+
+## Project
+Static single-page iRacing training planner: HTML, CSS, vanilla ES modules. No backend, no build step, no npm. Hosted on GitHub Pages. Entry: `js/main.js`. UI text is in Russian.
+
+## Structure and rules
+- `js/core`, `domain`, `services`, `components`, `features`; styles in `css/` by area.
+- `features` may use `components`, `services`, `domain`, `core`. `components` never import `features`. `core` imports no other layer.
+- Inline handlers (`onclick`, `oninput`) must be registered in `js/main.js` via `Object.assign(window, ...)`. When renaming or removing a function, `grep` for its name in HTML strings too.
+- No inline styles or scripts in `index.html`. Icons: use `icon()` from `js/core/icons.js`.
+- `localStorage` keys are versioned. Do not change stored formats without migration; keep v1 import working.
+
+## Do not
+- Do not read `schedule.json` whole (large generated file) or edit it by hand; it comes from `fetch_schedule.py`.
+- Do not add dependencies, frameworks or a backend.
+- Never log or commit the Todoist token.
+
+## Commands
+- Run: `python3 -m http.server 8080` (ES modules do not work over `file://`)
+- Update schedule: `python3 fetch_schedule.py` (needs internet)
+- Syntax check: `node --check <file.js>` (if Node is installed)

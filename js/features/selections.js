@@ -14,7 +14,7 @@ import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { isIsoDate, todayIso } from '../core/utils.js';
 import { renderSessions, ensureSessionVisible } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
-import { uiConfirm } from '../components/dialog.js';
+import { uiConfirm, uiAlert } from '../components/dialog.js';
 
 export function toggleRecDetails(i) {
     const rec = store.recommendationView[i];
@@ -153,11 +153,17 @@ export async function chooseRecommendation(i) {
 
     // Конкретная дата выбрана в фильтре подбора и подходит этой трассе —
     // сразу добавляем заезд в план, не заставляя жать «Добавить» в форме.
+    // Если дата не подходит (прошла или вне недели этапа) — объясняем, а не молчим.
     const track = getCurrentTrack();
     const recDate = state.recDate;
-    if (recDate && isIsoDate(recDate) && track && !trackWeekError(recDate, track)) {
-        await quickAddFromRec(series, track, recDate);
-        dateInput.value = recDate;
+    if (recDate && isIsoDate(recDate) && track) {
+        const err = trackWeekError(recDate, track);
+        if (!err) {
+            await quickAddFromRec(series, track, recDate);
+            dateInput.value = recDate;
+        } else {
+            await uiAlert(err, { title: 'Нельзя добавить заезд' });
+        }
     }
 
     closePicker();

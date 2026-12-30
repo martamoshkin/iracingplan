@@ -11,7 +11,7 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots, toggleStrategyBlock, setStrategyLenUnit, setStrategyMode, onStrategyInput, onStrategyLapPart } from './components/sessions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {
@@ -161,6 +161,7 @@ Object.assign(window, {
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
     removeSessionGroup, toggleCompletedGroup, bulkToggleGroup,
     toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots,
+    toggleStrategyBlock, setStrategyLenUnit, setStrategyMode, onStrategyInput, onStrategyLapPart,
     toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,
     // stats

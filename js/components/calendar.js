@@ -27,11 +27,13 @@ function iracingWeekStart(iso) {
     return d;
 }
 
-function formatWeekLabel(weekStart) {
+// Подпись недели с типографическим выделением чисел, месяцев и года.
+function formatWeekLabelHtml(weekStart) {
     const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
-    const left = `${weekStart.getDate()} ${MONTH_GEN[weekStart.getMonth()]}`;
-    const right = `${weekEnd.getDate()} ${MONTH_GEN[weekEnd.getMonth()]}`;
-    return `${left} – ${right} ${weekEnd.getFullYear()}`;
+    const day = d => `<b class="cal-range-day">${d.getDate()}</b>`;
+    const mon = d => `<span class="cal-range-mon">${MONTH_GEN[d.getMonth()]}</span>`;
+    return `${day(weekStart)} ${mon(weekStart)}<span class="cal-range-sep">–</span>` +
+        `${day(weekEnd)} ${mon(weekEnd)}<span class="cal-range-year">${weekEnd.getFullYear()}</span>`;
 }
 
 // Дата, от которой строится недельный вид.
@@ -180,16 +182,20 @@ export function renderCalendar() {
         const ws = iracingWeekStart(weekAnchorIso()) || new Date(year, month, 1);
         const wn = recWeekForDate(weekAnchorIso());
         calMonthLabel.innerHTML =
-            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}<span class="cal-week-dates">${esc(formatWeekLabel(ws))}</span>`;
+            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}<span class="cal-week-dates">${formatWeekLabelHtml(ws)}</span>`;
     } else if (view === 'day') {
         const iso = dayAnchorIso();
         const d = parseIsoLocal(iso);
         const wn = recWeekForDate(iso);
         calMonthLabel.innerHTML = `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}` +
             (isNaN(d.getTime()) ? `<span class="cal-week-dates">${esc(iso)}</span>`
-                : `<span class="cal-week-dates">${esc(`${d.getDate()} ${MONTH_GEN[d.getMonth()]} ${d.getFullYear()}, ${WEEKDAY_FULL[d.getDay()]}`)}</span>`);
+                : `<span class="cal-week-dates"><b class="cal-range-day">${d.getDate()}</b> ` +
+                  `<span class="cal-range-mon">${MONTH_GEN[d.getMonth()]}</span>` +
+                  `<span class="cal-range-year">${d.getFullYear()}</span>` +
+                  `<span class="cal-range-wd">${WEEKDAY_FULL[d.getDay()]}</span></span>`);
     } else {
-        calMonthLabel.textContent = `${MONTH_NOM[month]} ${year}`;
+        calMonthLabel.innerHTML = `<span class="cal-month-name">${MONTH_NOM[month]}</span>` +
+            `<span class="cal-month-year">${year}</span>`;
     }
 
     const sessions = store.sessions;

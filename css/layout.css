@@ -49,7 +49,7 @@ body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: cente
 .season-badge.stats-season {
     margin-left: auto;
     background: none; border: none; padding: 0 0.3rem;
-    font-size: 0.8rem; color: var(--cyan); opacity: 0.9;
+    font-size: 0.92rem; color: var(--cyan); opacity: 0.9;
     white-space: nowrap;
 }
 .header-title { min-width: 0; }
@@ -168,21 +168,21 @@ body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: cente
 .stats-bar { cursor: pointer; }
 .stats-toggle {
     display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
-    font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
     letter-spacing: 0.3px;
     padding: 0.36rem 0.2rem;
     color: var(--text-main);
     transition: all 0.15s ease;
 }
-.stats-toggle > .ico { width: 15px; height: 15px; color: var(--cyan); }
-.stats-toggle .stats-chevron { width: 13px; height: 13px; color: var(--text-muted); transition: transform 0.18s ease; }
+.stats-toggle > .ico { width: 17px; height: 17px; color: var(--cyan); }
+.stats-toggle .stats-chevron { width: 14px; height: 14px; color: var(--text-muted); transition: transform 0.18s ease; }
 .stats-panel.open .stats-toggle .stats-chevron { transform: rotate(180deg); }
 .stats-bar:hover .stats-toggle { color: var(--cyan); }
 .stats-brief {
     display: flex; flex-wrap: wrap; align-items: center;
     flex: 1 1 auto;
     gap: 0.2rem 0.4rem;
-    font-size: 0.82rem; color: var(--text-muted); min-width: 0;
+    font-size: 0.95rem; color: var(--text-muted); min-width: 0;
 }
 .stats-brief .sb-item { display: inline-flex; align-items: baseline; justify-content: center; flex: 1 1 auto; gap: 0.28rem; white-space: nowrap; }
 .stats-brief .sb-item b { color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -221,8 +221,8 @@ body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: cente
 }
 .stat-card.clickable:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .stat-label {
-    font-size: 0.7rem; color: var(--text-muted); font-weight: 600;
+    font-size: 0.86rem; color: var(--text-muted); font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.35;
 }
-.stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 700; margin-top: 0.4rem; line-height: 1.1; }
-.stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem; line-height: 1.35; }
+.stat-value { font-family: 'Orbitron', sans-serif; font-size: 2.15rem; font-weight: 700; margin-top: 0.4rem; line-height: 1.1; }
+.stat-sub { font-size: 0.95rem; color: var(--text-muted); margin-top: 0.32rem; line-height: 1.35; }

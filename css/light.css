@@ -357,3 +357,22 @@ body.light .dp-day.locked {    color: #71717a;
     background-color: rgba(113, 113, 122, 0.04);
     background-image: repeating-linear-gradient(-45deg, rgba(113, 113, 122, 0.09) 0 4px, transparent 4px 8px);
 }
+
+/* ── Даты в календаре: светлая тема ────────────────────────────── */
+body.light .cal-week-num {
+    color: #0e7490;
+    background: linear-gradient(180deg, rgba(8, 145, 178, 0.13), rgba(8, 145, 178, 0.05));
+    border-color: rgba(8, 145, 178, 0.35);
+}
+body.light .cal-daynum { background: rgba(0, 0, 0, 0.04); }
+body.light .cal-cell.other .cal-daynum { background: transparent; }
+body.light .cal-cell.weekend .cal-daynum { color: #dc2626; }
+body.light .cal-cell:hover .cal-daynum { border-color: rgba(0, 0, 0, 0.15); }
+body.light .cal-cell.locked:not(.today):not(.selected) .cal-daynum { background: transparent; }
+body.light .cal-cell.today .cal-daynum,
+body.light .cal-agenda-day.today .ca-num { color: #fff; }
+body.light .cal-today-tag { color: #0e7490; background: rgba(8, 145, 178, 0.1); border-color: rgba(8, 145, 178, 0.28); }
+body.light .ca-day { background: linear-gradient(180deg, rgba(0, 0, 0, 0.035), rgba(0, 0, 0, 0)); }
+body.light .cal-agenda-day.locked .ca-num { background: transparent; box-shadow: none; }
+body.light .cal-agenda-day.today.locked .ca-num { background: var(--cyan); }
+body.light .cal-agenda-day.selected.locked .ca-num { background: var(--accent); }

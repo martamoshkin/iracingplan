@@ -10,7 +10,7 @@ import { getTrackBase } from '../domain/garage.js';
 import { saveUiState, saveCalendarOpen, saveCalendarView } from '../services/storage.js';
 import { refreshTimeslots } from './timeslots.js';
 
-// Понедельник недели, содержащей указанную ISO-дату.
+// Понедельник недели, содержащей указанную ISO-дату (сетка месячного вида).
 function mondayOf(iso) {
     const d = parseIsoLocal(iso);
     if (isNaN(d.getTime())) return null;
@@ -18,11 +18,20 @@ function mondayOf(iso) {
     return d;
 }
 
-function formatWeekLabel(monday) {
-    const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-    const left = `${monday.getDate()} ${MONTH_GEN[monday.getMonth()]}`;
-    const right = `${sunday.getDate()} ${MONTH_GEN[sunday.getMonth()]}`;
-    return `${left} – ${right} ${sunday.getFullYear()}`;
+// iRacing-неделя: со вторника по понедельник включительно
+// (этапы сезона стартуют во вторник; вт = 0, ..., пн = 6).
+function iracingWeekStart(iso) {
+    const d = parseIsoLocal(iso);
+    if (isNaN(d.getTime())) return null;
+    d.setDate(d.getDate() - (d.getDay() + 5) % 7);
+    return d;
+}
+
+function formatWeekLabel(weekStart) {
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+    const left = `${weekStart.getDate()} ${MONTH_GEN[weekStart.getMonth()]}`;
+    const right = `${weekEnd.getDate()} ${MONTH_GEN[weekEnd.getMonth()]}`;
+    return `${left} – ${right} ${weekEnd.getFullYear()}`;
 }
 
 // Дата, от которой строится недельный вид.
@@ -168,10 +177,10 @@ export function renderCalendar() {
     const { year, month } = cursor;
     const calMonthLabel = document.getElementById('calMonthLabel');
     if (view === 'week') {
-        const mon = mondayOf(weekAnchorIso()) || new Date(year, month, 1);
+        const ws = iracingWeekStart(weekAnchorIso()) || new Date(year, month, 1);
         const wn = recWeekForDate(weekAnchorIso());
         calMonthLabel.innerHTML =
-            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}<span class="cal-week-dates">${esc(formatWeekLabel(mon))}</span>`;
+            `${wn ? `<span class="cal-week-num">Неделя ${wn}</span>` : ''}<span class="cal-week-dates">${esc(formatWeekLabel(ws))}</span>`;
     } else if (view === 'day') {
         const iso = dayAnchorIso();
         const d = parseIsoLocal(iso);
@@ -237,12 +246,12 @@ export function renderCalendar() {
     // Диапазон отображаемых дней: месяц, неделя или один день.
     let start, days;
     const today = todayIso();
-    // Текущая неделя (с сегодня) — зелёная; неделя выбранного этапа — жёлтый пунктир.
+    // Текущая iRacing-неделя (вт–пн) — зелёная; неделя выбранного этапа — жёлтый пунктир.
     // Этап (серия+трасса) добавляется только в свою неделю, тренировки — где угодно.
-    const curMon = mondayOf(today);
+    const curMon = iracingWeekStart(today);
     const curSun = new Date(curMon); curSun.setDate(curMon.getDate() + 6);
     const inCurrentWeek = iso => iso >= isoLocal(curMon) && iso <= isoLocal(curSun);
-    const trackMon = (availTrack && isIsoDate(availTrack.date)) ? mondayOf(availTrack.date) : null;
+    const trackMon = (availTrack && isIsoDate(availTrack.date)) ? iracingWeekStart(availTrack.date) : null;
     const trackSun = trackMon ? new Date(trackMon) : null;
     if (trackSun) trackSun.setDate(trackMon.getDate() + 6);
     const trackIsCurrentWeek = trackMon && isoLocal(trackMon) === isoLocal(curMon);
@@ -252,7 +261,7 @@ export function renderCalendar() {
     const wdRow = document.querySelector('#calBody .cal-weekdays');
     grid.classList.remove('agenda', 'dayview');
     if (view === 'week') {
-        start = mondayOf(weekAnchorIso());
+        start = iracingWeekStart(weekAnchorIso());
         if (!start) start = new Date(year, month, 1);
         days = 7;
         grid.classList.add('agenda');

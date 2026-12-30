@@ -1,17 +1,28 @@
-# Project Rules & Tool Usage (iracing_planner)
+# Project Rules (iracing_planner)
 
-## Context Budget & Code Discovery (CRITICAL)
-Your context window is strictly limited to 24k tokens. NEVER read full source files unless explicitly asked to edit a specific small file.
+## Context budget
+Context is limited to 24k tokens. Never read a whole file unless it is small and you are about to edit it.
 
-1. **Always start with the code graph (`codebase-memory`):**
-   - Use `get_architecture` first to understand the project layout.
-   - Use `search_graph` to locate functions, classes, or variables by name/pattern.
-   - Use `trace_call_path` to see how components interact.
-   - Use `get_code_snippet` to read ONLY the exact function or block you need.
-2. **Avoid full-file reads:**
-   - Do NOT run `find`, `Glob`, or `Read` on entire `.js`, `.py`, or `.css` files for exploration.
-   - Only use `Read` with explicit `offset` and `limit` (max 100 lines) when inspecting configs (`json`, `html`) or lines missed by the index.
-3. **Editing workflow:**
-   - Locate target via `search_graph` -> inspect via `get_code_snippet` -> apply targeted `Edit` -> verify.
-4. **Keep reasoning concise:**
-   - Do not repeat tool outputs in your thoughts. Act immediately after getting graph results.
+## Code discovery
+1. Find symbols with `codebase-memory_search_graph`.
+2. Read only the needed block with `codebase-memory_get_code_snippet`.
+3. Check callers/callees with `codebase-memory_trace_path` before changing a signature.
+4. Use `codebase-memory_get_architecture` only when the task needs the project layout.
+5. If the project is not indexed, run `codebase-memory_index_repository` once.
+6. If the graph finds nothing (HTML, CSS, JSON, strings), use `grep`, then `read` with `offset` and `limit` (max 100 lines).
+
+## Editing
+Make small targeted edits, one file at a time. Verify after editing.
+
+## Output
+Be brief. Do not repeat tool output. Do only what was asked.
+
+## Token saving
+- No preamble, no summaries, no restating the task.
+- Never print file contents or full diffs in replies. Report changed file names and one line each.
+- Before `read` or `grep`, check whether the needed code is already in context. Do not re-read it.
+- Limit `codebase-memory_search_graph` to 10 results.
+- Narrow `grep` by path and file type.
+- Filter shell output: `git diff --stat` first, `| tail -30` for tests and builds.
+- Never open `node_modules`, `dist`, lock files, minified files, logs or data dumps.
+- If a command or edit fails twice, stop and ask.

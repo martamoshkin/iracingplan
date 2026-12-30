@@ -1,13 +1,11 @@
 {
-  "$schema": "https://opencode.ai",
+  "$schema": "https://opencode.ai/config.json",
+  "model": "lmstudio/google/gemma-4-26b-a4b-qat",
   "providers": {
     "lmstudio": {
       "models": {
         "google/gemma-4-26b-a4b-qat": {
-          "limit": {
-            "context": 24000,
-            "output": 4096
-          }
+          "limit": { "context": 24000, "output": 4096 }
         }
       }
     }
@@ -16,50 +14,57 @@
     "auto": true,
     "background": false,
     "buffer": "25%",
-    "keep": {
-      "tokens": 6000
-    }
+    "keep": { "tokens": 4000 }
   },
-  "tool_output": {
-    "max_lines": 400,
-    "max_bytes": 16384
-  },
-  "agent": {
+  "tool_output": { "max_lines": 200, "max_bytes": 8192 },
+  "permissions": [
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "codebase-memory_query_graph", "resource": "*", "effect": "deny" },
+    { "action": "codebase-memory_get_graph_schema", "resource": "*", "effect": "deny" },
+    { "action": "codebase-memory_manage_adr", "resource": "*", "effect": "deny" },
+    { "action": "codebase-memory_ingest_traces", "resource": "*", "effect": "deny" },
+    { "action": "codebase-memory_delete_project", "resource": "*", "effect": "deny" }
+  ],
+  "agents": {
     "plan": {
-      "permission": {
-        "edit": "deny",
-        "bash": "ask"
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "ask" }
+      ]
     }
   },
   "mcp": {
-    "openaiDeveloperDocs": {
-      "type": "remote",
-      "url": "https://openai.com",
-      "oauth": false,
-      "enabled": false
-    },
-    "codebase-memory": {
-      "type": "local",
-      "command": ["codebase-memory-mcp"],
-      "enabled": true,
-      "environment": {
-        "CBM_LOG_LEVEL": "warn",
-        "CBM_MEM_BUDGET_MB": "512",
-        "CBM_WORKERS": "2"
+    "servers": {
+      "codebase-memory": {
+        "type": "local",
+        "command": ["codebase-memory-mcp"],
+        "codemode": false,
+        "environment": {
+          "CBM_LOG_LEVEL": "warn",
+          "CBM_MEM_BUDGET_MB": "512",
+          "CBM_WORKERS": "2"
+        },
+        "timeout": { "catalog": 60000, "execution": 300000 }
       },
-      "timeout": 60000
-    },
-    "yandex_cloud_docs": {
-      "type": "remote",
-      "url": "https://yandex.net",
-      "oauth": false,
-      "enabled": false
-    },
-    "shadcn": {
-      "type": "local",
-      "command": ["pnpm", "dlx", "shadcn@4.24.1", "mcp"],
-      "enabled": false
+      "openaiDeveloperDocs": {
+        "type": "remote",
+        "url": "https://openai.com",
+        "oauth": false,
+        "disabled": true
+      },
+      "yandex_cloud_docs": {
+        "type": "remote",
+        "url": "https://yandex.net",
+        "oauth": false,
+        "disabled": true
+      },
+      "shadcn": {
+        "type": "local",
+        "command": ["pnpm", "dlx", "shadcn@4.24.1", "mcp"],
+        "disabled": true
+      }
     }
   }
 }

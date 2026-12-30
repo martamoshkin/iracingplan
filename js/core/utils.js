@@ -81,13 +81,13 @@ export function isTrackWeekPast(iso) {
 }
 
 // Неделя закрыта для добавления, только если она полностью прошла
-// (её понедельник раньше понедельника текущей недели). Текущая неделя — активна.
+// (iRacing-неделя вт–пн: её вторник раньше вторника текущей недели). Текущая неделя — активна.
 export function isTrackWeekClosed(iso) {
     const d = parseIsoLocal(iso);
     const t = parseIsoLocal(todayIso());
     if (isNaN(d.getTime()) || isNaN(t.getTime())) return false;
-    const monday = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate() - (x.getDay() + 6) % 7);
-    return monday(d) < monday(t);
+    const weekStart = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 5) % 7));
+    return weekStart(d) < weekStart(t);
 }
 
 // День уже в прошлом (ISO-строки вида YYYY-MM-DD сравниваются лексикографически).

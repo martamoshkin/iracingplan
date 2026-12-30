@@ -166,8 +166,10 @@ function strategyResultsHtml(session, trackLenStr) {
     const fp = fuelPlan(len, { ...st, lapTime });
     if (!fp) return `<div class="strat-hint">Не удалось рассчитать — проверьте дистанцию, круг и расход.</div>`;
     const fmtN = n => { const x = Number(n); return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+    const fmtDelta = s => { s = Math.round(s); return Math.abs(s) >= 60 ? fmtRaceTime(Math.abs(s)) : `${Math.abs(s)} с`; };
     const kr = n => `${n} ${getNoun(n, 'круг', 'круга', 'кругов')}`;
-    const modeLabel = { balanced: 'Сбалансированно', save: 'Экономия', aggressive: 'Агрессивно' }[fp.mode] || '';
+    const MODE_NAMES = { balanced: 'Сбалансированно', save: 'Экономия', aggressive: 'Агрессивно' };
+    const modeLabel = MODE_NAMES[fp.mode] || '';
     const reserveN = Math.max(0, Math.floor(Number(fp.reserve) || 0));
     const reserveTxt = reserveN ? `+${reserveN} ${getNoun(reserveN, 'круг', 'круга', 'кругов')}` : '';
     // Крупные цифры результата
@@ -226,6 +228,23 @@ function strategyResultsHtml(session, trackLenStr) {
                 lines += line('info', `До отказа от стопа недалеко: цель по расходу <b>≤ ${p.saveTarget.toFixed(2)} л/круг</b> (сейчас ${fmtN(st.fpl)}).`);
             }
         }
+    }
+    // Потеря на пит-стопах и сравнение режимов: где выигрываем по времени.
+    if (fp.totalStops > 0) {
+        lines += line('timer', `Потеря на пит-стопах: <b>~${fmtDelta(fp.totalStops * fp.pitLoss)}</b> (${fp.totalStops} × ${fp.pitLoss} с).`);
+    }
+    const modeName = MODE_NAMES;
+    const seenStops = new Set([fp.totalStops]);
+    for (const m of ['save', 'balanced', 'aggressive']) {
+        if (m === fp.mode) continue;
+        const alt = fuelPlan(len, { ...st, lapTime, mode: m });
+        if (!alt || seenStops.has(alt.totalStops)) continue; // тот же план стопов — не дублируем
+        seenStops.add(alt.totalStops);
+        const d = Math.round(alt.raceTime - fp.raceTime);
+        const stopsTxt = `${alt.totalStops} ${getNoun(alt.totalStops, 'стоп', 'стопа', 'стопов')}`;
+        lines += d < 0
+            ? line('sparkles', `${modeName[m]}: ${stopsTxt} — <b>быстрее на ${fmtDelta(-d)}</b>.`)
+            : line('info', `${modeName[m]}: ${stopsTxt} — дольше на ${fmtDelta(d)}.`);
     }
     // Шины: stint по износу против stint'а по топливу.
     const fuelStint = fp.per.length === 1 ? fp.per[0].stintLaps : null;

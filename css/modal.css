@@ -493,39 +493,59 @@
 .learned-card button, .learned-card .pill-toggle, .learned-card .know-control { cursor: pointer; }
 .learned-card.focus { border-color: rgba(239, 68, 68, 0.35); }
 .learned-card-top { display: flex; flex-direction: column; min-width: 0; }
-.learned-card-head { display: flex; flex-direction: column; padding: 1rem 1.1rem 0; min-width: 0; }
+.learned-card-head { display: flex; flex-direction: column; padding: 1rem 1.1rem 0.85rem; min-width: 0; }
 .learned-card .card-img { aspect-ratio: 16 / 7; }
 .learned-card .card-body { padding: 0 1.1rem 1.1rem; }
-.learned-card .card-badges { gap: 0.4rem; margin-bottom: 0.6rem; min-height: 0; }
-.learned-card .card-badge { font-size: 0.82rem; padding: 0.22rem 0.55rem; }
+.learned-card .card-title {
+    font-size: 1.1rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.1px;
+    min-height: 0; margin: 0;
+}
+.learned-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.6rem; }
+.learned-card .card-badge { font-size: 0.76rem; padding: 0.2rem 0.5rem; border-radius: 6px; margin-bottom: 0; }
+.learned-cats { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.8rem; }
+.learned-card .learned-cats .card-badge { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.48rem; letter-spacing: 0.1px; }
 .card-badge.badge-focus { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-.learned-card .card-title { font-size: 1.04rem; line-height: 1.35; min-height: 0; margin-bottom: 0.1rem; }
 .learned-usage, .learned-step {
     display: flex;
     align-items: flex-start;
     gap: 0.45rem;
     font-size: 0.87rem;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--text-muted);
-    margin-top: 0.5rem;
+    margin-top: 0.65rem;
 }
-.learned-usage .ico, .learned-step .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.18rem; }
-.learned-card .learned-step { margin-bottom: 0.85rem; }
+.learned-usage .ico, .learned-step .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.22rem; }
+.learned-card .learned-usage-row { margin-top: 0.65rem; }
+.learned-card .learned-step { margin-top: 0.7rem; margin-bottom: 0.45rem; }
+.learned-info-label { color: var(--text-main); font-weight: 700; }
+.learned-week {
+    display: inline-flex; align-items: baseline; gap: 0.28em;
+    padding: 0.04em 0.4em; border-radius: 5px;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    color: #67e8f9; font-weight: 700; white-space: nowrap;
+}
+.learned-week-date { font-weight: 500; opacity: 0.85; }
 .learned-focus-line {
     display: flex;
     align-items: flex-start;
     gap: 0.45rem;
-    margin-top: 0.6rem;
-    padding: 0.5rem 0.65rem;
+    margin-top: 0;
+    margin-bottom: 0.2rem;
+    padding: 0.65rem 0.75rem;
     border-radius: 9px;
-    background: rgba(239, 68, 68, 0.08);
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.04));
     border: 1px solid rgba(239, 68, 68, 0.18);
+    border-left: 3px solid rgba(249, 115, 22, 0.75);
     font-size: 0.87rem;
-    line-height: 1.45;
+    line-height: 1.5;
     color: #fca5a5;
 }
-.learned-focus-line .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.18rem; color: #fb923c; }
-.learned-focus-line b { color: #fecaca; }
+.learned-cats + .learned-focus-line { margin-top: 0.6rem; }
+.learned-focus-line:first-child { margin-top: 0; }
+.learned-focus-line .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.22rem; color: #fb923c; }
+.learned-focus-line b { color: #fecace; }
+.learned-focus-line .learned-info-label { color: #fecdd3; }
 
 /* Строка использования + кнопка «Подробности» (серии сезона).
    Кнопка всегда в правом верхнем углу строки, позиция не «прыгает»:
@@ -692,10 +712,19 @@
 .ld-series-empty { font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 0.5rem; }
 .learned-card .card-toggles {
     margin-top: auto;
-    padding-top: 0.7rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--border);
-    gap: 0.5rem;
+    gap: 0.55rem;
     align-items: center;
+}
+.learned-card .card-toggles::before {
+    content: 'Изученность трассы';
+    flex-basis: 100%;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
 }
 .learned-card .card-toggles .know-control { margin-top: 0; padding-top: 0; border-top: none; gap: 0.55rem; }
 .learned-card .card-toggles .pill-toggle { font-size: 0.8rem; padding: 0.32rem 0.6rem; }
@@ -707,7 +736,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 0.85rem;
+    margin-top: 0.9rem;
 }
 .learned-actions .btn-mini {
     flex: 1 1 auto;
@@ -717,6 +746,14 @@
     gap: 0.3rem;
     border-radius: 8px;
     white-space: nowrap;
+}
+.learned-actions .btn-mini.primary { flex: 1 1 120px; }
+.learned-actions .btn-mini.learned-reset {
+    flex: 0 0 auto; margin-left: auto;
+    background: transparent; border-color: transparent; color: var(--text-muted);
+}
+.learned-actions .btn-mini.learned-reset:hover {
+    border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.08);
 }
 .learned-actions .btn-mini .ico { width: 15px; height: 15px; }
 .lfp-actions .btn-mini .ico { width: 14px; height: 14px; }

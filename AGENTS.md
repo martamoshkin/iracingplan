@@ -3,6 +3,7 @@
 ## Code discovery
 - Find code with `codebase-memory_search_graph`, then read it with `codebase-memory_get_code_snippet`. Never guess symbol names.
 - Use `grep` and `read` when the graph finds nothing (HTML, CSS, JSON, strings).
+- Search with the built-in `grep` tool, not `grep` or `rg` in the shell.
 - Read as much as the task needs, but do not re-read what is already in context.
 - Check callers with `codebase-memory_trace_path` before changing a signature.
 - Index the project only if it is not indexed or new code is missing from the graph.

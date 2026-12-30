@@ -13,6 +13,7 @@ import { renderSessions, renderBulkBar, revealSessionDetails, toggleSessionDetai
 import { applyGoalBlock, renderGoalChips, updateGoalSummary, closePlanForm } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
+import { uiAlert, uiConfirm } from '../components/dialog.js';
 
 // Реэкспорт: клик по заезду в календаре раскрывает подробности в плане.
 export { revealSessionDetails, planShowMore };
@@ -23,9 +24,9 @@ export function sessionCardClick(id, ev) {
     toggleSessionDetails(id);
 }
 
-export function addSession() {
+export async function addSession() {
     if (!dateInput.value) {
-        alert('Пожалуйста, выберите дату.');
+        await uiAlert('Пожалуйста, выберите дату.', { title: 'Добавление заезда' });
         return;
     }
 
@@ -34,7 +35,7 @@ export function addSession() {
         const car = getTrainingCar();
         const track = getTrainingTrack();
         if (!car || !track) {
-            alert('Выберите машину и трассу из гаража.');
+            await uiAlert('Выберите машину и трассу из гаража.', { title: 'Добавление заезда' });
             return;
         }
         session = {
@@ -57,18 +58,21 @@ export function addSession() {
         const track = getCurrentTrack();
 
         if (!series || !car || !track) {
-            alert('Выберите категорию, серию, машину и трассу.');
+            await uiAlert('Выберите категорию, серию, машину и трассу.', { title: 'Добавление заезда' });
             return;
         }
         const dateError = trackWeekError(dateInput.value, track);
         if (dateError) {
-            alert(dateError);
+            await uiAlert(dateError, { title: 'Нельзя добавить заезд' });
             return;
         }
 
         const licInfo = getLicenseInfo(series);
         if (!licInfo.ok) {
-            const proceed = confirm(`Серия «${series.series}» требует лицензию ${licenseRequiredText(licInfo.required)}, а у вас ${licenseRequiredText(licInfo.user)}. Добавить заезд всё равно?`);
+            const proceed = await uiConfirm(
+                `Серия «${series.series}» требует лицензию ${licenseRequiredText(licInfo.required)}, а у вас ${licenseRequiredText(licInfo.user)}. Добавить заезд всё равно?`,
+                { title: 'Недостаточная лицензия', confirmLabel: 'Добавить заезд' }
+            );
             if (!proceed) return;
         }
 
@@ -229,10 +233,14 @@ export function bulkClearSelection() {
     updateBulkUi();
 }
 
-export function bulkDelete() {
+export async function bulkDelete() {
     const ids = [...state.bulkSelected];
     if (!ids.length) return;
-    if (!confirm(`Удалить выбранные заезды (${ids.length})?`)) return;
+    const ok = await uiConfirm(
+        `Удалить выбранные заезды (${ids.length})?`,
+        { title: 'Удаление заездов', confirmLabel: 'Удалить', danger: true }
+    );
+    if (!ok) return;
     store.sessions = store.sessions.filter(s => !state.bulkSelected.has(s.id));
     state.bulkSelected = new Set();
     saveSessions();

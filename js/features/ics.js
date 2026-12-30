@@ -2,6 +2,7 @@
 import { store } from '../core/store.js';
 import { sessionGoalText } from '../core/config.js';
 import { parseIsoLocal, isoLocal, pad2 } from '../core/utils.js';
+import { uiAlert } from '../components/dialog.js';
 
 export function buildIcsEventLines(x, stamp) {
     const esc2 = t => String(t == null ? '' : t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -48,8 +49,11 @@ export function buildIcsEventLines(x, stamp) {
     return lines.reduce((acc, l) => acc.concat(fold(l)), []);
 }
 
-export function downloadIcs(list, filename) {
-    if (!list.length) { alert('Нет запланированных сессий для экспорта.'); return; }
+export async function downloadIcs(list, filename) {
+    if (!list.length) {
+        await uiAlert('Нет запланированных сессий для экспорта.', { title: 'Экспорт .ics' });
+        return;
+    }
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const lines = [
         'BEGIN:VCALENDAR',

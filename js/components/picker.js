@@ -44,6 +44,29 @@ import {
 import { renderGarageTab } from './garage.js';
 import { renderRecommendationsTab } from './recommendations.js';
 
+// Типографика строк в карточке трассы: экранируем текст и подсвечиваем неделю сезона.
+function highlightTrackWeek(text) {
+    return esc(text)
+        .replace(/неделя\s+(\d+)\s*\(([^)]+)\)/gi,
+            `<span class="learned-week">неделя $1 <span class="learned-week-date">$2</span></span>`)
+        .replace(/неделя\s+(\d+)/gi, '<span class="learned-week">неделя $1</span>')
+        .replace(/эта неделя/gi, '<span class="learned-week">эта неделя</span>');
+}
+
+function learnedUsageHtml(text) {
+    return String(text).split(' • ').map((part, i) => {
+        const h = highlightTrackWeek(part);
+        return i === 0 && /^\d+\s/.test(part) ? `<b class="learned-info-label">${h}</b>` : h;
+    }).join(' • ');
+}
+
+function learnedStepHtml(text) {
+    const s = String(text);
+    const i = s.indexOf(':');
+    if (i < 0) return esc(s);
+    return `<b class="learned-info-label">${esc(s.slice(0, i + 1))}</b> ${esc(s.slice(i + 1).trim())}`;
+}
+
 export function openPicker(type, opts) {
     if (!store.scheduleData) return;
     if (!type || !PICKER_TITLES[type]) return;
@@ -876,7 +899,7 @@ export function renderPicker(preserveScroll) {
                 </div>`;
             }
             const focusLine = pr.focus
-                ? `<div class="learned-focus-line">${icon('flame')} <span><b>Стоит прокачать:</b> ${esc(focusReasonText(pr))}</span></div>`
+                ? `<div class="learned-focus-line">${icon('flame')} <span><b class="learned-info-label">Стоит прокачать:</b> ${highlightTrackWeek(focusReasonText(pr))}</span></div>`
                 : '';
             const actions = [];
             if (lvl < 4) {
@@ -886,29 +909,28 @@ export function renderPicker(preserveScroll) {
                 actions.push(`<button type="button" class="btn-mini" onclick="startTrainingFromTrack(${idx})">${icon('wrench')} Тренировка</button>`);
             }
             if (lvl > 0) {
-                actions.push(`<button type="button" class="btn-mini" onclick="resetTrackLevelByGlobalIndex(${idx})" title="Сбросить изученность трассы">${icon('x')} Сбросить</button>`);
+                actions.push(`<button type="button" class="btn-mini learned-reset" onclick="resetTrackLevelByGlobalIndex(${idx})" title="Сбросить изученность трассы">${icon('x')} Сбросить</button>`);
             }
+            const catsHtml = categoryBadgesHtml(t.cats);
             html += `
                 <div class="card static-card learned-card${pr.focus ? ' focus' : ''}${detailsOpen ? ' details-open' : ''}" onclick="learnedCardClick(event, ${idx})" title="Нажмите, чтобы открыть серии сезона">
                     <div class="learned-card-top">
                         ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
                         <div class="learned-card-head">
-                            <div class="card-badges">
+                            <div class="card-title">${esc(t.base)}</div>
+                            <div class="learned-status-row">
                                 ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
                                 ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} ${esc(cur.chip)}</span>` : '<span class="card-badge badge-muted">Не изучена</span>'}
-                                ${pr.focus ? `<span class="card-badge badge-focus">${icon('flame')} Стоит прокачать</span>` : ''}
-                                ${categoryBadgesHtml(t.cats)}
                             </div>
-                            <div class="card-title">${esc(t.base)}</div>
                             <div class="learned-usage-row">
-                                <div class="learned-usage">${icon('calendar')} ${esc(trackUsageText(pr.usage))}</div>
-                                <button type="button" class="learned-more-btn${detailsOpen ? ' open' : ''}" onclick="toggleLearnedDetails(${idx})" aria-expanded="${detailsOpen}" title="${detailsOpen ? 'Скрыть серии сезона' : 'Показать серии сезона, где встречается трасса'}">${detailsOpen ? 'Скрыть' : 'Подробности'} ${icon('chevron-down')}</button>
+                                <div class="learned-usage">${icon('calendar')} <span>${learnedUsageHtml(trackUsageText(pr.usage))}</span></div>
                             </div>
                         </div>
                     </div>
                     <div class="card-body">
+                        ${catsHtml ? `<div class="learned-cats">${catsHtml}</div>` : ''}
                         ${focusLine}
-                        <div class="learned-step">${icon('target')} ${esc(nextStepText(lvl))}</div>
+                        <div class="learned-step">${icon('target')} <span>${learnedStepHtml(nextStepText(lvl))}</span></div>
                         <div class="card-toggles">
                             ${f.scope === 'all' && !t.free ? `<button class="pill-toggle ${owned ? 'on' : ''}" onclick="toggleOwnedTrackByGlobalIndex(${idx})" title="Нажмите, чтобы изменить">${owned ? icon('check') + ' В гараже' : icon('plus') + ' В гараж'}</button>` : ''}
                             ${knowledgeControlHtml(t.base, 'global', idx)}

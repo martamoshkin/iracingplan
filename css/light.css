@@ -135,6 +135,7 @@ body.light .sess-chip.done,
 body.light .sess-chip.open,
 body.light .sd-chip.ok,
 body.light .stats-brief .sb-item.ok b,
+body.light .stats-brief .sb-item.ok .sb-ico,
 body.light .know-current.k3,
 body.light .know-step.on.k3 {
     color: #15803d;
@@ -198,6 +199,9 @@ body.light .dp-day.weekend:not(.selected) {
 }
 body.light .learned-focus-line b { color: #b91c1c; }
 body.light .learned-focus-line .ico { color: #c2410c; }
+body.light .learned-week {
+    color: #0e7490; background: rgba(8, 145, 178, 0.1); border-color: rgba(8, 145, 178, 0.28);
+}
 
 /* Инлайн-цвета из JS (лицензии, категории) */
 body.light [style*="#f43f5e"] { color: #e11d48 !important; }

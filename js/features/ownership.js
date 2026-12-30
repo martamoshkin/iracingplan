@@ -10,6 +10,7 @@ import { renderSessions } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 import { renderPicker } from '../components/picker.js';
+import { uiConfirm } from '../components/dialog.js';
 
 export function toggleOwnedCarByName(name) {
     if (store.freeCars.has(name)) return;
@@ -106,7 +107,7 @@ export function resetTrackLevelByGlobalIndex(idx) {
 }
 
 // Массовые действия по показанным (отфильтрованным) трассам.
-export function bulkLearnedAction(action) {
+export async function bulkLearnedAction(action) {
     const rows = learnedTracksView();
     if (!rows.length) return;
     if (action === 'raise') {
@@ -115,7 +116,11 @@ export function bulkLearnedAction(action) {
             showToast('Уже уверенно', 'Среди показанных нет трасс ниже уровня «Уверенно»');
             return;
         }
-        if (!confirm(`Поднять до «Уверенно» ${targets.length} ${getNoun(targets.length, 'трассу', 'трассы', 'трасс')}?`)) return;
+        const ok = await uiConfirm(
+            `Поднять до «Уверенно» ${targets.length} ${getNoun(targets.length, 'трассу', 'трассы', 'трасс')}?`,
+            { title: 'Повысить изученность', confirmLabel: 'Поднять' }
+        );
+        if (!ok) return;
         targets.forEach(r => store.trackKnowledge.set(r.t.base, 3));
         afterUserDataChange();
         showToast('Изученность обновлена', `Поднято до «Уверенно»: ${targets.length}`);
@@ -125,7 +130,11 @@ export function bulkLearnedAction(action) {
             showToast('Нечего сбрасывать', 'Среди показанных нет изученных трасс');
             return;
         }
-        if (!confirm(`Сбросить изученность у ${targets.length} ${getNoun(targets.length, 'трассы', 'трасс', 'трасс')}?`)) return;
+        const ok = await uiConfirm(
+            `Сбросить изученность у ${targets.length} ${getNoun(targets.length, 'трассы', 'трасс', 'трасс')}?`,
+            { title: 'Сбросить изученность', confirmLabel: 'Сбросить', danger: true }
+        );
+        if (!ok) return;
         targets.forEach(r => store.trackKnowledge.delete(r.t.base));
         afterUserDataChange();
         showToast('Изученность сброшена', `Сброшено трасс: ${targets.length}`);

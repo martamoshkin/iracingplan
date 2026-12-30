@@ -12,6 +12,7 @@ import { renderSessions } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 import { renderPicker } from '../components/picker.js';
+import { uiAlert, uiConfirm } from '../components/dialog.js';
 
 export function exportPlanJson() {
     const knowledge = {};
@@ -129,18 +130,35 @@ export async function importPlanJson(event) {
             });
         }
 
-        const parts = [];
-        if (isFull) {
-            parts.push(`сессий: ${imported.length}`);
-            if (nextOwnedCars) parts.push(`авто: ${nextOwnedCars.size}`);
-            if (nextOwnedTracks) parts.push(`трасс: ${nextOwnedTracks.size}`);
-            if (nextKnowledge) parts.push(`с уровнем знания: ${nextKnowledge.size}`);
-        }
         if (isFull || store.sessions.length || imported.length) {
-            const question = isFull
-                ? `Импортировать полное состояние (${parts.join(', ')})? Текущие план и настройки гаража будут заменены.`
-                : `Импортировать ${imported.length} ${getNoun(imported.length, 'сессию', 'сессии', 'сессий')}? Текущий план (${store.sessions.length}) будет заменён.`;
-            if (!confirm(question)) return;
+            let ok;
+            if (isFull) {
+                const stats = [
+                    ['Сессий', imported.length],
+                    ['Авто', nextOwnedCars ? nextOwnedCars.size : null],
+                    ['Трасс', nextOwnedTracks ? nextOwnedTracks.size : null],
+                    ['С уровнем знания', nextKnowledge ? nextKnowledge.size : null]
+                ].filter(([, v]) => v !== null);
+                const summaryHtml = stats.map(([label, value]) =>
+                    `<div class="ui-dialog-summary-item"><span>${label}</span><b>${value}</b></div>`
+                ).join('');
+                const html = `<p class="ui-dialog-text">Что будет импортировано из файла:</p>` +
+                    `<div class="ui-dialog-summary">${summaryHtml}</div>` +
+                    `<div class="ui-dialog-warning">Текущие план и настройки гаража будут заменены.</div>`;
+                ok = await uiConfirm('', {
+                    title: 'Импорт полного состояния',
+                    html,
+                    confirmLabel: 'Импортировать',
+                    danger: true
+                });
+            } else {
+                const question = `Импортировать ${imported.length} ${getNoun(imported.length, 'сессию', 'сессии', 'сессий')}? Текущий план (${store.sessions.length}) будет заменён.`;
+                ok = await uiConfirm(question, {
+                    title: 'Импорт плана',
+                    confirmLabel: 'Импортировать'
+                });
+            }
+            if (!ok) return;
         }
 
         // Применяем настройки
@@ -181,7 +199,9 @@ export async function importPlanJson(event) {
             showToast('План загружен из JSON', `${imported.length} ${getNoun(imported.length, 'сессия', 'сессии', 'сессий')}${skippedNote}`);
         }
     } catch (e) {
-        alert('Не удалось импортировать данные: ' + (e && e.message ? e.message : e));
+        await uiAlert('Не удалось импортировать данные: ' + (e && e.message ? e.message : e), {
+            title: 'Ошибка импорта', danger: true
+        });
     } finally {
         if (input) input.value = '';
     }

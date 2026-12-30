@@ -4,6 +4,7 @@ import { calApplyDay } from '../components/calendar.js';
 import { openPicker } from '../components/picker.js';
 import { getCurrentTrack, trackWeekError } from '../domain/schedule.js';
 import { addSession, revealSessionDetails } from './sessions.js';
+import { uiAlert } from '../components/dialog.js';
 
 // Клик по дню календаря: выбираем дату и сразу открываем «Что могу катать» для её недели.
 export function calSelectDay(iso) {
@@ -11,11 +12,11 @@ export function calSelectDay(iso) {
     openPicker('recommend', { date: iso });
 }
 
-export function calAddOnDay(iso, ev) {
+export async function calAddOnDay(iso, ev) {
     if (ev) ev.stopPropagation();
     const err = trackWeekError(iso, getCurrentTrack());
     if (err) {
-        alert(err);
+        await uiAlert(err, { title: 'Нельзя добавить заезд' });
         return;
     }
     calApplyDay(iso);
@@ -23,11 +24,11 @@ export function calAddOnDay(iso, ev) {
 }
 
 // Добавить заезд в конкретный таймслот из дневного вида календаря.
-export function calAddAtTime(iso, time, ev) {
+export async function calAddAtTime(iso, time, ev) {
     if (ev) ev.stopPropagation();
     const err = trackWeekError(iso, getCurrentTrack());
     if (err) {
-        alert(err);
+        await uiAlert(err, { title: 'Нельзя добавить заезд' });
         return;
     }
     state.time = time;

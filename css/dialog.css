@@ -1,0 +1,150 @@
+/* Кастомные диалоги подтверждения и уведомления */
+.ui-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.16s ease;
+}
+.ui-dialog-overlay.show { opacity: 1; }
+.ui-dialog-overlay:not(.show) { pointer-events: none; }
+
+.ui-dialog {
+    width: min(440px, 100%);
+    padding: 1.2rem 1.25rem 1.1rem;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #1c1c22, #141418);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+    color: var(--text-main);
+    transform: translateY(10px) scale(0.97);
+    transition: transform 0.18s ease;
+}
+.ui-dialog-overlay.show .ui-dialog { transform: translateY(0) scale(1); }
+
+.ui-dialog-header { display: flex; align-items: flex-start; gap: 0.85rem; min-width: 0; }
+.ui-dialog-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    color: var(--cyan);
+}
+.ui-dialog-icon .ico { width: 20px; height: 20px; }
+.ui-dialog.danger .ui-dialog-icon {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.32);
+    color: var(--accent);
+}
+.ui-dialog-content { min-width: 0; padding-top: 0.1rem; }
+.ui-dialog-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.1px;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+.ui-dialog-text {
+    margin-top: 0.32rem;
+    font-size: 0.89rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.ui-dialog-body { margin-top: 0.45rem; }
+.ui-dialog-body .ui-dialog-text { margin-top: 0; margin-bottom: 0.45rem; }
+.ui-dialog-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+}
+.ui-dialog-summary-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.ui-dialog-summary-item b {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.ui-dialog-warning {
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+    font-size: 0.83rem;
+    line-height: 1.45;
+}
+.ui-dialog-note {
+    margin-top: 0.55rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.ui-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+    flex-wrap: wrap;
+}
+.ui-dialog-btn {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.55rem 1.05rem;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.ui-dialog-btn:hover { border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); }
+.ui-dialog-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ui-dialog-btn.primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28);
+}
+.ui-dialog-btn.primary:hover { background: #dc2626; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4); }
+.ui-dialog-btn.primary:focus-visible { outline-color: var(--accent); }
+
+body.light .ui-dialog {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+body.light .ui-dialog-summary-item { background: #f4f4f5; }
+body.light .ui-dialog-warning { color: #b91c1c; background: rgba(220, 38, 38, 0.07); }
+body.light .ui-dialog-btn { background: #f4f4f5; }
+body.light .ui-dialog-btn:hover { background: #e9e9ec; border-color: rgba(0, 0, 0, 0.2); }
+body.light .ui-dialog-btn.primary { background: var(--accent); color: #fff; }
+body.light .ui-dialog-btn.primary:hover { background: #b91c1c; }

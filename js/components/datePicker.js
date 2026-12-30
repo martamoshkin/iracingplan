@@ -11,6 +11,7 @@ import { getCurrentTrack } from '../domain/schedule.js';
 const wrap = document.getElementById('dateWrap');
 const picker = document.getElementById('datePicker');
 let cursor = null; // { year, month } — отображаемый месяц
+let restrictDays = true; // ограничения недели этапа только для сайдбара; из календаря доступны все дни
 
 // Кастомный календарь берёт поле на себя только если разметка попапа на месте.
 // Иначе поле остаётся нативным (например, при закэшированном старом JS).
@@ -98,7 +99,7 @@ function renderDatePicker() {
         const iso = isoLocal(d);
         const wd = d.getDay();
         const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
-        const blockedReason = dayBlocked(iso);
+        const blockedReason = restrictDays ? dayBlocked(iso) : '';
         const locked = !!blockedReason;
         const cls = ['dp-day',
             d.getMonth() !== month ? 'other' : '',
@@ -124,12 +125,35 @@ function renderDatePicker() {
         <div class="dp-grid">${days}</div>
         <div class="dp-foot">
             <span class="dp-legend"><i class="dp-dot"></i> есть заезд</span>
-            <button type="button" class="dp-legend-btn" ${dayBlocked(today) ? `disabled title="${esc(dayBlocked(today))}"` : ''} onclick="dpSelect('${today}')">Сегодня</button>
+            <button type="button" class="dp-legend-btn" ${restrictDays && dayBlocked(today) ? `disabled title="${esc(dayBlocked(today))}"` : ''} onclick="dpSelect('${today}')">Сегодня</button>
         </div>`;
+}
+
+// Пикер живёт в body: поле даты может быть внутри скрытой панели формы
+// (например, в компактном сайдбаре), и тогда пикер из чипа календаря не виден.
+function mountPicker() {
+    if (picker.parentElement !== document.body) document.body.appendChild(picker);
+}
+
+function positionPicker(anchorRect, width) {
+    const w = width || 290;
+    let left = Math.max(8, Math.min(anchorRect.left, window.innerWidth - w - 8));
+    let top = anchorRect.bottom + 8;
+    picker.classList.add('fixed');
+    picker.style.width = w + 'px';
+    picker.style.left = left + 'px';
+    picker.style.top = top + 'px';
+    picker.hidden = false;
+    // Если снизу не помещается — открываем над якорем.
+    const h = picker.offsetHeight;
+    if (h && top + h > window.innerHeight - 8) {
+        picker.style.top = Math.max(8, anchorRect.top - h - 8) + 'px';
+    }
 }
 
 export function openDatePicker() {
     if (!wrap || !picker) return;
+    restrictDays = true;
     chipAnchor = null;
     cursor = cursorFromDate();
     // Если выбранная дата не подходит к комбинации серия+трасса (вне недели этапа,
@@ -147,19 +171,11 @@ export function openDatePicker() {
         }
     }
     renderDatePicker();
-    // В компактном сайдбаре попап шире полоски: позиционируем фиксированно у поля.
-    if (document.body.classList.contains('sb-compact')) {
-        picker.classList.add('fixed');
-        const r = dateInput.getBoundingClientRect();
-        const w = 290;
-        picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-        picker.style.top = (r.bottom + 8) + 'px';
-    } else {
-        picker.classList.remove('fixed');
-        picker.style.left = '';
-        picker.style.top = '';
-    }
-    picker.hidden = false;
+    mountPicker();
+    const r = dateInput.getBoundingClientRect();
+    // В компактном сайдбаре попап шире полоски: фиксированная ширина 290px.
+    const w = document.body.classList.contains('sb-compact') ? 290 : Math.max(220, r.width);
+    positionPicker(r, w);
     wrap.classList.add('open');
 }
 
@@ -168,6 +184,7 @@ let chipAnchor = null;
 // Открыть пикер у чипа выбранной даты в шапке календаря.
 export function openDatePickerForChip(chipEl) {
     if (!wrap || !picker || !chipEl) return;
+    restrictDays = false;
     chipAnchor = chipEl;
     const sel = store.calendarSelected;
     if (sel && isIsoDate(sel)) {
@@ -177,12 +194,8 @@ export function openDatePickerForChip(chipEl) {
         cursor = cursorFromDate();
     }
     renderDatePicker();
-    picker.classList.add('fixed');
-    const r = chipEl.getBoundingClientRect();
-    const w = 290;
-    picker.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-    picker.style.top = (r.bottom + 8) + 'px';
-    picker.hidden = false;
+    mountPicker();
+    positionPicker(chipEl.getBoundingClientRect(), 290);
     wrap.classList.add('open');
 }
 window.dpOpenForChip = openDatePickerForChip;
@@ -210,7 +223,7 @@ window.dpTodayMonth = () => {
     renderDatePicker();
 };
 window.dpSelect = (iso) => {
-    if (dayBlocked(iso)) return; // страховка: прямой вызов с недоступной датой
+    if (restrictDays && dayBlocked(iso)) return; // страховка: прямой вызов с недоступной датой
     dateInput.value = iso;
     dateInput.dispatchEvent(new Event('change'));
     cursor = cursorFromDate();
@@ -227,7 +240,7 @@ dateInput.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
     // e.target.isConnected: клик по кнопке пикера перерисовывает его содержимое,
     // кнопка удаляется из DOM и без этой проверки клик считается «мимо».
-    if (!picker.hidden && e.target.isConnected && !wrap.contains(e.target) && !(chipAnchor && chipAnchor.contains(e.target))) closeDatePicker();
+    if (!picker.hidden && e.target.isConnected && !wrap.contains(e.target) && !picker.contains(e.target) && !(chipAnchor && chipAnchor.contains(e.target))) closeDatePicker();
 });
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !picker.hidden) closeDatePicker();

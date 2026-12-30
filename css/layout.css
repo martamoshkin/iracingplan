@@ -184,7 +184,9 @@ body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: cente
     gap: 0.2rem 0.4rem;
     font-size: 0.95rem; color: var(--text-muted); min-width: 0;
 }
-.stats-brief .sb-item { display: inline-flex; align-items: baseline; justify-content: center; flex: 1 1 auto; gap: 0.28rem; white-space: nowrap; }
+.stats-brief .sb-item { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; gap: 0.28rem; white-space: nowrap; }
+.stats-brief .sb-item .sb-ico { width: 15px; height: 15px; flex-shrink: 0; color: var(--cyan); opacity: 0.9; }
+.stats-brief .sb-item.ok .sb-ico { color: #4ade80; }
 .stats-brief .sb-item b { color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stats-brief .sb-item.ok b { color: #4ade80; }
 .stats-body { border-top: 1px solid var(--border); padding: 0.6rem 0.65rem 0.65rem; }

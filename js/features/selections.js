@@ -14,6 +14,7 @@ import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { isIsoDate, todayIso } from '../core/utils.js';
 import { renderSessions, ensureSessionVisible } from '../components/sessions.js';
 import { updateStats } from '../components/stats.js';
+import { uiConfirm } from '../components/dialog.js';
 
 export function toggleRecDetails(i) {
     const rec = store.recommendationView[i];
@@ -109,7 +110,7 @@ export function startTrainingFromTrack(idx) {
     showToast('Тренировка трассы', 'Выберите машину и дату — затем «Добавить в план»');
 }
 
-export function chooseRecommendation(i) {
+export async function chooseRecommendation(i) {
     const rec = store.recommendationView[i];
     if (!rec) return;
     state.category = rec.category;
@@ -147,7 +148,7 @@ export function chooseRecommendation(i) {
     const track = getCurrentTrack();
     const recDate = state.recDate;
     if (recDate && isIsoDate(recDate) && track && !trackWeekError(recDate, track)) {
-        quickAddFromRec(series, track, recDate);
+        await quickAddFromRec(series, track, recDate);
         dateInput.value = recDate;
     }
 
@@ -160,12 +161,15 @@ export function chooseRecommendation(i) {
 }
 
 // Прямое добавление заезда из подбора по выбранной дате.
-function quickAddFromRec(series, track, iso) {
+async function quickAddFromRec(series, track, iso) {
     const car = getCurrentCar();
     if (!car) return;
     const licInfo = getLicenseInfo(series);
     if (!licInfo.ok) {
-        const proceed = confirm(`Серия «${series.series}» требует лицензию ${licenseRequiredText(licInfo.required)}, а у вас ${licenseRequiredText(licInfo.user)}. Добавить заезд всё равно?`);
+        const proceed = await uiConfirm(
+            `Серия «${series.series}» требует лицензию ${licenseRequiredText(licInfo.required)}, а у вас ${licenseRequiredText(licInfo.user)}. Добавить заезд всё равно?`,
+            { title: 'Недостаточная лицензия', confirmLabel: 'Добавить заезд' }
+        );
         if (!proceed) return;
     }
     // Время: ближайший слот серии на эту дату (сейчас, если дата — сегодня).

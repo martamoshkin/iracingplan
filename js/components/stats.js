@@ -1,6 +1,7 @@
 // Сворачиваемый блок статистики в шапке основной области: сводка в строке и плитки при раскрытии.
 import { store } from '../core/store.js';
 import { getNoun } from '../core/utils.js';
+import { icon } from '../core/icons.js';
 import { seriesAvailability } from '../domain/garage.js';
 import { saveStatsOpen } from '../services/storage.js';
 
@@ -82,12 +83,12 @@ export function updateStats() {
     const brief = document.getElementById('statsBrief');
     if (brief) {
         brief.innerHTML = [
-            `<span class="sb-item">Сессий <b>${sessions.length}</b></span>`,
-            `<span class="sb-item${done ? ' ok' : ''}">Прогресс <b>${progress}%</b></span>`,
-            `<span class="sb-item">Трасс <b>${ownedTracks}</b></span>`,
-            `<span class="sb-item${learnedOwned ? ' ok' : ''}">Изучено <b>${learnedOwned}/${ownedTracks}</b></span>`,
-            `<span class="sb-item">Машин <b>${ownedCars}</b></span>`,
-            `<span class="sb-item">Серий <b>${available}</b></span>`
+            `<span class="sb-item">${icon('flag', 'sb-ico')}Сессий <b>${sessions.length}</b></span>`,
+            `<span class="sb-item${done ? ' ok' : ''}">${icon('gauge', 'sb-ico')}Прогресс <b>${progress}%</b></span>`,
+            `<span class="sb-item">${icon('route', 'sb-ico')}Трасс <b>${ownedTracks}</b></span>`,
+            `<span class="sb-item${learnedOwned ? ' ok' : ''}">${icon('graduation-cap', 'sb-ico')}Изучено <b>${learnedOwned}/${ownedTracks}</b></span>`,
+            `<span class="sb-item">${icon('car', 'sb-ico')}Машин <b>${ownedCars}</b></span>`,
+            `<span class="sb-item">${icon('trophy', 'sb-ico')}Серий <b>${available}</b></span>`
         ].join('');
     }
 }

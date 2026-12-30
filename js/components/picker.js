@@ -1065,16 +1065,21 @@ export function renderPicker(preserveScroll) {
             const learned = learnedTracks.has(base);
             const selected = idx === state.trackIndex ? ' selected' : '';
             html += `
-                <div class="card static-card${selected}" role="button" tabindex="0"
+                <div class="card static-card track-card${selected}" role="button" tabindex="0"
                      onclick="selectTrack(${idx})"
                      onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrack(${idx});}">
-                    ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
+                    <div class="track-card-media">
+                        ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
+                        <span class="track-week-chip">Неделя ${t.week}</span>
+                    </div>
                     <div class="card-body">
-                        <span class="card-badge">Неделя ${t.week} • ${esc(formatDate(t.date))}</span>
                         <div class="card-title">${esc(t.track)}</div>
-                        <div class="card-sub">${esc(t.length)}</div>
-                        <div class="card-badges" style="margin-top:0.5rem">
-                            ${t.free ? '<span class="card-badge badge-free">Входит в подписку</span>' : (owned ? '<span class="card-badge badge-owned">Куплена</span>' : '<span class="card-badge badge-muted">Не куплена</span>')}
+                        <div class="track-card-meta">
+                            <span class="track-meta-item">${icon('calendar')} ${esc(formatDate(t.date))}</span>
+                            ${t.length ? `<span class="track-meta-item">${icon('route')} ${esc(t.length)}</span>` : ''}
+                        </div>
+                        <div class="card-badges track-card-badges">
+                            ${t.free ? `<span class="card-badge badge-free">${icon('sparkles')} Входит в подписку</span>` : (owned ? `<span class="card-badge badge-owned">${icon('check')} Куплена</span>` : `<span class="card-badge badge-muted">${icon('lock')} Не куплена</span>`)}
                             ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} Изучена</span>` : ''}
                         </div>
                         <div class="card-toggles">

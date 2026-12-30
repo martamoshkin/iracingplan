@@ -1,8 +1,8 @@
 // Сохранение пользовательских данных в localStorage: гараж, лицензии, план, UI.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, THEME_KEY, PLAN_MODE_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LEARNED_SERIES_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER } from '../core/config.js';
-import { getCurrentSeries, getCurrentCar, getCurrentTrack } from '../domain/schedule.js';
+import { TRACK_KNOWLEDGE_KEY, UI_STATE_KEY, FILTER_PANELS_KEY, STATS_OPEN_KEY, TIME_OPEN_KEY, CAL_OPEN_KEY, CAL_VIEW_KEY, SB_COMPACT_KEY, THEME_KEY, PLAN_MODE_KEY, GOAL_OPEN_KEY, REC_FILTERS_KEY, LEARNED_FILTERS_KEY, LEARNED_FOCUS_KEY, LEARNED_SERIES_KEY, LICENSE_DISCIPLINES, LICENSE_ORDER, DEFAULT_CATEGORY } from '../core/config.js';
+import { getCurrentSeries, getCurrentCar, getCurrentTrack, pickDefaultTrackIndex, defaultDateForTrack } from '../domain/schedule.js';
 
 export function loadSet(key) {
     try {
@@ -359,7 +359,9 @@ export function applyImportedUiState(ui) {
     const cats = Object.keys((store.scheduleData && store.scheduleData.categories) || {});
     if (!cats.length) return false;
     if (typeof ui.category === 'string' && cats.includes(ui.category)) state.category = ui.category;
-    if (!cats.includes(state.category)) state.category = cats[0];
+    if (!cats.includes(state.category)) {
+        state.category = cats.includes(DEFAULT_CATEGORY) ? DEFAULT_CATEGORY : cats[0];
+    }
 
     const list = store.scheduleData.categories[state.category] || [];
     let si = 0;
@@ -377,10 +379,12 @@ export function applyImportedUiState(ui) {
         }
         state.carIndex = ci;
         let ti = 0;
+        let weekFound = false;
         if (ui.trackWeek != null) {
             const found = series.tracks.findIndex(t => t.week === Number(ui.trackWeek));
-            if (found >= 0) ti = found;
+            if (found >= 0) { ti = found; weekFound = true; }
         }
+        if (!weekFound) ti = pickDefaultTrackIndex(series);
         state.trackIndex = ti;
     }
     state.time = /^\d{2}:\d{2}$/.test(String(ui.time || '')) ? String(ui.time) : '';
@@ -394,10 +398,11 @@ export function applyImportedUiState(ui) {
         store.calendarCursor = { year: p[0], month: p[1] - 1 };
     } else {
         const tr = getCurrentTrack();
-        if (tr && tr.date) {
-            dateInput.value = tr.date;
-            store.calendarSelected = tr.date;
-            const p = tr.date.split('-').map(Number);
+        const defDate = defaultDateForTrack(tr);
+        dateInput.value = defDate;
+        store.calendarSelected = defDate || null;
+        if (defDate) {
+            const p = defDate.split('-').map(Number);
             store.calendarCursor = { year: p[0], month: p[1] - 1 };
         }
     }

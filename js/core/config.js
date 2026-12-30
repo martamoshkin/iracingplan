@@ -17,6 +17,8 @@ const CATEGORY_META = {
     "UNRANKED": { icon: "flag", color: "#71717a", label: "Без лицензии" }
 };
 
+const DEFAULT_CATEGORY = "SPORTS CAR";
+
 const PICKER_TITLES = {
     category: "Выберите категорию",
     series: "Выберите серию",
@@ -112,6 +114,7 @@ export {
     PLACEHOLDER_CAR,
     PLACEHOLDER_TRACK,
     CATEGORY_META,
+    DEFAULT_CATEGORY,
     PICKER_TITLES,
     GOAL_TYPES,
     goalTypeMeta,

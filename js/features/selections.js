@@ -1,13 +1,13 @@
 // Выбор категории, серии, машины, трассы и применение рекомендации.
 import { store, state } from '../core/store.js';
 import { dateInput } from '../core/dom.js';
-import { closePicker, renderPicker } from '../components/picker.js';
+import { openPicker, closePicker, renderPicker } from '../components/picker.js';
 import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../components/sidebar.js';
 import { refreshTimeslots } from '../components/timeslots.js';
 import { renderCalendar, calGoToTrackWeek } from '../components/calendar.js';
 import { showToast } from '../components/toast.js';
 import { saveUiState, saveSessions } from '../services/storage.js';
-import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate, trackWeekError } from '../domain/schedule.js';
+import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate, trackWeekError, pickDefaultTrackIndex } from '../domain/schedule.js';
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { recKey } from '../domain/recommendations.js';
 import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
@@ -30,7 +30,8 @@ export function selectCategoryByIndex(idx) {
     state.category = names[idx];
     state.seriesIndex = 0;
     state.carIndex = 0;
-    state.trackIndex = 0;
+    const firstSeries = (store.scheduleData.categories[state.category] || [])[0];
+    state.trackIndex = pickDefaultTrackIndex(firstSeries);
     state.time = '';
     syncDateToTrack();
     closePicker();
@@ -42,13 +43,17 @@ export function selectCategoryByIndex(idx) {
 export function selectSeries(idx) {
     state.seriesIndex = idx;
     state.carIndex = 0;
-    state.trackIndex = 0;
+    const series = getCurrentSeries();
+    state.trackIndex = pickDefaultTrackIndex(series);
     state.time = '';
     syncDateToTrack();
     closePicker();
     refreshSelectors();
     renderCalendar();
     saveUiState();
+    // Сразу предлагаем выбрать трассу (неделю), затем машину.
+    if (series && series.tracks && series.tracks.length) openPicker('track');
+    else if (series && series.cars && series.cars.length) openPicker('car');
 }
 
 export function selectCar(idx) {
@@ -66,6 +71,9 @@ export function selectTrack(idx) {
     refreshSelectors();
     renderCalendar();
     saveUiState();
+    // После выбора трассы сразу открываем выбор машины.
+    const series = getCurrentSeries();
+    if (series && series.cars && series.cars.length) openPicker('car');
 }
 
 // Тренировка трассы: выбор машины из гаража.

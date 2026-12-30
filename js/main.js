@@ -1,9 +1,10 @@
 // Точка входа приложения: инициализация, подписка на события и глобальные обработчики для inline-разметки.
 import { store, state } from './core/store.js';
+import { DEFAULT_CATEGORY } from './core/config.js';
 import { dateInput } from './core/dom.js';
 import { loadData, enrichData } from './services/scheduleData.js';
 import { loadUserData, loadUiState, loadSessions, saveLicenses, loadFilterPanels, loadStatsOpen, loadTimeOpen, loadGoalOpen, loadCalendarOpen, loadCalendarView, loadSidebarCompact, loadTheme, loadPlanMode } from './services/storage.js';
-import { getCurrentTrack } from './domain/schedule.js';
+import { getCurrentTrack, pickDefaultTrackIndex, defaultDateForTrack } from './domain/schedule.js';
 import { getTrackBase } from './domain/garage.js';
 
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, applyTheme, toggleTheme, applyPlanFormMode, togglePlanFormMode, openPlanForm, closePlanForm, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
@@ -59,7 +60,8 @@ async function init() {
     const cats = Object.keys(store.scheduleData.categories);
     const saved = loadUiState();
     if (cats.length) {
-        const cat = (saved && cats.includes(saved.category)) ? saved.category : cats[0];
+        const fallbackCat = cats.includes(DEFAULT_CATEGORY) ? DEFAULT_CATEGORY : cats[0];
+        const cat = (saved && cats.includes(saved.category)) ? saved.category : fallbackCat;
         state.category = cat;
         const list = store.scheduleData.categories[cat] || [];
         let si = 0;
@@ -77,10 +79,12 @@ async function init() {
             }
             state.carIndex = ci;
             let ti = 0;
+            let savedWeekFound = false;
             if (saved && saved.trackWeek != null) {
                 const found = series.tracks.findIndex(t => t.week === saved.trackWeek);
-                if (found >= 0) ti = found;
+                if (found >= 0) { ti = found; savedWeekFound = true; }
             }
+            if (!savedWeekFound) ti = pickDefaultTrackIndex(series);
             state.trackIndex = ti;
         }
         if (saved && typeof saved.time === 'string') state.time = saved.time;
@@ -92,7 +96,8 @@ async function init() {
         if (saved && saved.date) dateInput.value = saved.date;
         if (!dateInput.value) {
             const tr = getCurrentTrack();
-            if (tr && tr.date) dateInput.value = tr.date;
+            const defDate = defaultDateForTrack(tr);
+            if (defDate) dateInput.value = defDate;
         }
     }
     if (saved && saved.date) {

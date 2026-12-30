@@ -1,7 +1,7 @@
 // Расписание серий: таймслоты, текущий выбор и визуальные данные сессии.
 import { store, state } from '../core/store.js';
 import { DAY_JS, DAY_RU, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
-import { pad2, getNoun, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange } from '../core/utils.js';
+import { pad2, getNoun, todayIso, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange } from '../core/utils.js';
 import { getTrackBase } from './garage.js';
 
 export function getSeriesTimeslots(series) {
@@ -131,6 +131,24 @@ export function getCurrentCar() {
 export function getCurrentTrack() {
     const s = getCurrentSeries();
     return s && s.tracks[state.trackIndex] ? s.tracks[state.trackIndex] : null;
+}
+
+// Неделя серии по умолчанию: текущая, иначе ближайшая будущая.
+// -1 — сезон завершён (прошедшую неделю автоматически не подставляем).
+export function pickDefaultTrackIndex(series, today = todayIso()) {
+    const tracks = (series && series.tracks) || [];
+    if (!tracks.length) return 0;
+    let idx = tracks.findIndex(t => isIsoDate(t.date) && isDateInTrackWeek(today, t));
+    if (idx >= 0) return idx;
+    idx = tracks.findIndex(t => isIsoDate(t.date) && t.date > today);
+    if (idx >= 0) return idx;
+    return -1;
+}
+
+// Дата по умолчанию для выбранной недели — её начало (дата старта этапа).
+export function defaultDateForTrack(track) {
+    if (!track || !isIsoDate(track.date)) return '';
+    return track.date;
 }
 
 // Машина и трасса для режима «Тренировка трассы» (выбор из гаража).

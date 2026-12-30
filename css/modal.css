@@ -339,6 +339,56 @@
     margin-top: auto; /* прижаты к низу карточки */
     padding-top: 0.55rem;
 }
+/* Карточка трассы в модалке выбора: неделя на превью, дата и длина строкой */
+.track-card .track-card-media { position: relative; }
+.track-card .card-img { aspect-ratio: 16 / 8; }
+.track-week-chip {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 99px;
+    background: rgba(15, 15, 18, 0.72);
+    color: #ffffff;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.track-card .card-body { padding: 0.85rem 0.95rem 1rem; }
+.track-card .card-title { font-size: 1rem; font-weight: 700; line-height: 1.28; min-height: 2.56em; }
+.track-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+}
+.track-meta-item { display: inline-flex; align-items: center; gap: 0.3rem; }
+.track-meta-item .ico { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.8; }
+.track-card .track-card-badges {
+    min-height: 0;
+    margin: 0.55rem 0 0.35rem;
+    gap: 0.3rem;
+}
+.track-card .track-card-badges .card-badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+}
+.track-card .card-toggles {
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border);
+    gap: 0.5rem;
+    align-items: center;
+}
+.track-card .card-toggles .know-control { margin-top: 0; padding-top: 0; border-top: none; }
 .pill-toggle {
     display: inline-flex; align-items: center; gap: 0.3rem;
     font-family: inherit;

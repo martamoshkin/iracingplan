@@ -89,7 +89,12 @@ body.light .sd-prep-item.warn { border-color: rgba(217, 119, 6, 0.35); backgroun
 body.light .sd-prep-item.warn .sd-prep-text b { color: #b45309; }
 
 /* ── Баннер «Можно добавить» ───────────────────────────────────── */
-body.light .calendar-avail { background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+body.light .calendar-avail {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.08), #ffffff 55%);
+    border-color: rgba(22, 163, 74, 0.28);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+body.light .calendar-avail:not([hidden]) + .calendar-top { border-top-color: rgba(15, 23, 42, 0.12); }
 body.light .cal-avail-label { color: #16a34a; }
 body.light .calendar-avail b { color: #166534; }
 body.light .cal-avail-link { color: #15803d; border-color: rgba(22, 163, 74, 0.4); }
@@ -277,6 +282,32 @@ body.light .filter-summary-sep { color: rgba(0, 0, 0, 0.3); }
 
 /* ── Превью карточек: светлая подложка вместо тёмной ───────────── */
 body.light .card-img { background: #e8eaef; }
+
+/* ── Карточки в модалках: белая подложка и мягкие бейджи ───────── */
+body.light .card { background: #ffffff; }
+body.light .card:hover { background: #ffffff; border-color: rgba(220, 38, 38, 0.5); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09), 0 8px 22px rgba(15, 23, 42, 0.09); }
+body.light .card.static-card:hover { background: #ffffff; border-color: rgba(0, 0, 0, 0.22); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 3px 10px rgba(15, 23, 42, 0.06); }
+body.light .card.selected,
+body.light .card.static-card.selected,
+body.light .card.static-card.selected:hover { background: #fff6f6; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+body.light .track-week-chip {
+    background: rgba(255, 255, 255, 0.94);
+    color: #18181b;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+}
+body.light .card-badge:not(.badge-owned):not(.badge-free):not(.badge-learned):not(.badge-warn):not(.badge-fixed):not(.badge-open) {
+    background: rgba(220, 38, 38, 0.1);
+}
+body.light .card-badge.badge-owned,
+body.light .card-badge.badge-open { background: rgba(22, 163, 74, 0.12); }
+body.light .badge-free,
+body.light .badge-fixed,
+body.light .card-badge.badge-planned { background: rgba(14, 116, 144, 0.1); }
+body.light .badge-learned { background: rgba(126, 34, 206, 0.1); }
+body.light .badge-warn { background: rgba(180, 83, 9, 0.12); }
+body.light .badge-muted { background: #f1f3f7; color: #52525b; }
+body.light .know-current { background: #f1f3f7; }
 body.light .rec-media-series { border-color: rgba(0, 0, 0, 0.12); }
 body.light .ld-series-img { background: #e8eaef; border-color: rgba(0, 0, 0, 0.1); }
 

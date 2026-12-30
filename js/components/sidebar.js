@@ -15,7 +15,7 @@ import {
 } from '../domain/garage.js';
 import {
     getCurrentSeries, getCurrentCar, getCurrentTrack, getSeriesImage,
-    getTrainingCar, getTrainingTrack
+    getTrainingCar, getTrainingTrack, defaultDateForTrack
 } from '../domain/schedule.js';
 import { refreshTimeslots } from './timeslots.js';
 
@@ -100,11 +100,13 @@ export function refreshSelectors(opts) {
         }
     } else {
         trackPreview.innerHTML = icon('route');
-        document.getElementById('trackLabel').textContent = training ? 'Выберите трассу из гаража' : '—';
+        document.getElementById('trackLabel').textContent = training
+            ? 'Выберите трассу из гаража'
+            : (series ? 'Выберите неделю сезона' : '—');
     }
 
     if (!training && track && track.date && !dateInput.value) {
-        dateInput.value = track.date;
+        dateInput.value = defaultDateForTrack(track);
     }
     if (series && dateInput.value) {
         refreshTimeslots({ autoPick });
@@ -144,10 +146,18 @@ export function ensureTrainingDefaults() {
 export function syncDateToTrack() {
     const track = getCurrentTrack();
     if (track && track.date) {
-        dateInput.value = track.date;
-        store.calendarSelected = track.date;
-        const p = track.date.split('-').map(Number);
-        if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
+        const iso = defaultDateForTrack(track);
+        dateInput.value = iso;
+        if (iso) {
+            store.calendarSelected = iso;
+            const p = iso.split('-').map(Number);
+            if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
+        } else {
+            store.calendarSelected = null;
+        }
+    } else {
+        dateInput.value = '';
+        store.calendarSelected = null;
     }
     state.time = '';
     updatePlanAutoSummary();

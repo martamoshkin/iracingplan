@@ -468,3 +468,46 @@ export function saveStartFuelMemory(map) {
         localStorage.setItem('iracing_startfuel_v1', JSON.stringify(map || {}));
     } catch (e) { /* ignore */ }
 }
+
+// Память стратегии по паре «машина + трасса»: { 'машина::трасса': { lapTime, fpl, tank } }.
+export function loadStrategyMemory() {
+    try {
+        const raw = localStorage.getItem('iracing_strategy_v1');
+        const parsed = raw ? JSON.parse(raw) : null;
+        const out = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.entries(parsed).forEach(([key, v]) => {
+                if (key && v && typeof v === 'object' && !Array.isArray(v)) out[key] = v;
+            });
+        }
+        return out;
+    } catch (e) { return {}; }
+}
+
+export function saveStrategyMemory(map) {
+    try {
+        localStorage.setItem('iracing_strategy_v1', JSON.stringify(map || {}));
+    } catch (e) { /* ignore */ }
+}
+
+// BoP-лимит бака по сериям: { 'категория::серия': % от полного бака }.
+export function loadTankLimitMemory() {
+    try {
+        const raw = localStorage.getItem('iracing_tanklimit_v1');
+        const parsed = raw ? JSON.parse(raw) : null;
+        const out = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.entries(parsed).forEach(([key, v]) => {
+                const n = Number(v);
+                if (key && isFinite(n) && n >= 10 && n <= 100) out[key] = n;
+            });
+        }
+        return out;
+    } catch (e) { return {}; }
+}
+
+export function saveTankLimitMemory(map) {
+    try {
+        localStorage.setItem('iracing_tanklimit_v1', JSON.stringify(map || {}));
+    } catch (e) { /* ignore */ }
+}

@@ -33,14 +33,6 @@ export function parseLapTime(str) {
     return (m[1] ? parseInt(m[1], 10) * 60 : 0) + parseFloat(m[2]);
 }
 
-// Секунды → '1:42.5'
-export function fmtLapTime(sec) {
-    if (!isFinite(sec) || sec <= 0) return '';
-    const m = Math.floor(sec / 60);
-    const s = sec - m * 60;
-    return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
-}
-
 // Секунды → '1:04:12' | '6:50:55' | '12:30'
 export function fmtRaceTime(sec) {
     if (!isFinite(sec) || sec <= 0) return '—';
@@ -53,100 +45,72 @@ export function fmtRaceTime(sec) {
     return h ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
 }
 
-// Маска ввода темпа: приводит ввод к виду m:ss.t. Используется как fallback
-// (программная нормализация), в UI темп вводится парой полей «мин/сек».
-export function formatLapTimeMask(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    // Готовая дробная форма секунд: '102.5' → '1:42.5'
-    if (/^\d+[.,]\d$/.test(s)) {
-        const v = parseFloat(s.replace(',', '.'));
-        return isFinite(v) && v > 0 ? fmtLapTime(v) : '';
-    }
-    if (s.includes(':')) {
-        // Посимвольная санитизация формы 'm:ss.t' — без дописывания нулей,
-        // иначе курсор «съедает» вводимые цифры.
-        let stage = 'm'; // m → s → t
-        const d = { m: '', s: '', t: '' };
-        for (const ch of s) {
-            if (ch >= '0' && ch <= '9') {
-                if (stage === 'm') { if (d.m.length < 2) { d.m += ch; if (d.m.length === 2) stage = 's'; } }
-                else if (stage === 's') { if (d.s.length < 2) { d.s += ch; if (d.s.length === 2) stage = 't'; } }
-                else if (d.t.length < 1) d.t += ch;
-            } else if (ch === ':' && stage === 'm') stage = 's';
-            else if ((ch === '.' || ch === ',') && stage !== 't') stage = 't';
-            else break; // посторонний символ — остальное отбрасываем
-        }
-        const mm = d.m.replace(/^0+(?=\d)/, '') || '0';
-        return `${mm}:${d.s}${stage === 't' ? '.' + d.t : ''}`;
-    }
-    if (/[.,]/.test(s)) return s.replace(/[^0-9.,]/g, ''); // ещё набирают — не трогаем
-    // Только цифры: позиции [минуты][сек1][сек2][десятые]
-    const d = s.replace(/\D/g, '');
-    if (!d) return '';
-    if (d.length <= 2) return d; // пользователь ещё набирает секунды
-    const t = d.length >= 4 ? d[d.length - 1] : null;
-    const ss = d.slice(d.length - 3, d.length - 1);
-    const mm = d.slice(0, d.length - 3).replace(/^0+(?=\d)/, '') || '0';
-    return `${mm}:${ss.padStart(2, '0')}${t !== null ? '.' + t : ''}`;
-}
-
 const DEFAULT_RESERVE_LAPS = 1; // запас топлива по умолчанию: +1 круг
 // Смена комплекта колёс добавляет ко времени пит-стопа сверх заправки.
 export const TIRE_CHANGE_LOSS = 10;
 
-// Разбивка гонки на stint'ы по режиму стратегии.
-// stintMax — максимальная длина stint'а (бак минус запас или ресурс шин).
-// 'balanced' — равные stint'ы, минимум остановок;
-// 'save' — максимальные stint'ы по лимиту, минимум стопов;
-// 'aggressive' — на один стоп больше, машина легче.
-export function distributeStints(laps, stintMax, mode) {
+// Разбивка гонки на стинты: минимум остановок, равномерная разбивка.
+// firstCap — отдельный лимит первого стинта (Fixed: стартовое топливо).
+export function distributeStints(laps, stintMax, firstCap) {
     if (!(laps > 0)) return [];
-    if (laps <= stintMax) return [laps];
-    let stints;
-    if (mode === 'aggressive') {
-        stints = Math.ceil(laps / stintMax) + 1;
-    } else {
-        stints = Math.ceil(laps / stintMax);
-    }
-    if (mode === 'save') {
-        const arr = Array(stints).fill(stintMax);
-        arr[stints - 1] = laps - stintMax * (stints - 1);
-        if (arr[stints - 1] <= 0) { arr.pop(); arr[arr.length - 1] = stintMax; }
+    const cap1 = Math.max(1, Math.min(Number(firstCap) || stintMax, stintMax));
+    if (laps <= cap1) return [laps];
+    if (cap1 < stintMax) {
+        // Первый стинт ограничен (Fixed): добираем минимумом стинтов по stintMax.
+        const rest = laps - cap1;
+        const stints = 1 + Math.ceil(rest / stintMax);
+        const base = Math.floor(rest / (stints - 1));
+        let rem = rest - base * (stints - 1);
+        const arr = [cap1];
+        for (let i = 1; i < stints; i++, rem--) arr.push(base + (rem > 0 ? 1 : 0));
         return arr;
     }
+    const stints = Math.ceil(laps / stintMax);
     const base = Math.floor(laps / stints);
-    const arr = Array(stints).fill(base);
     let rem = laps - base * stints;
-    for (let i = 0; i < stints && rem > 0; i++, rem--) arr[i] += 1;
+    const arr = [];
+    for (let i = 0; i < stints; i++, rem--) arr.push(base + (rem > 0 ? 1 : 0));
     return arr;
 }
 
 // Расчёт топлива.
 // len: {kind:'laps'|'time'|'heat', ...}
-// inp: {lapTime (сек), fpl, tank, mode, pitLoss (сек), reserve (кругов запаса),
-//       tireLife (кругов жизни комплекта — для отметок смены шин и их времени),
-//       startFuel (стартовая загрузка для Fixed серий: стинт 1 стартует с неё)}
-// Возвращает null, если данных не хватает.
+// inp: {lapTime (сек), fpl, tank, tankPct (BoP-лимит бака, %), mode, pitLoss (сек, лейн),
+//       refuelRate (л/с; не задана — заправка учтена в лейне), pitTires ('together'|'sequential'),
+//       reserve (кругов запаса), tireLife (кругов жизни комплекта),
+//       startFuel (стартовая загрузка Fixed: ограничивает первый стинт)}
+// Модель: запас заливается один раз и переносится между стинтами;
+// стинт n = min(floor(V/c − r), T); Fixed: первый стинт ограничен стартовым топливом;
+// гонка по времени — круги считаются итерациями с учётом стопов.
+// Числа внутри — дробные, округление только при выводе.
 export function fuelPlan(len, inp) {
     const lapTime = Number(inp.lapTime);
     const fpl = Number(inp.fpl);
-    const tank = Number(inp.tank);
     const pitLoss = Number(inp.pitLoss) || 0;
     const mode = inp.mode || 'balanced';
+    // BoP-лимит бака серии, % от полного (100 — без ограничения).
+    const pctIn = Number(inp.tankPct);
+    const tankPct = isFinite(pctIn) && pctIn > 0 ? Math.min(100, pctIn) : 100;
+    const tank = Number(inp.tank) * tankPct / 100;
+    // Скорость залива, л/с. Не задана — время заправки уже учтено в пит-лейне.
+    const rate = Number(inp.refuelRate);
+    const refuelRate = isFinite(rate) && rate > 0 ? rate : 0;
+    // Шины на стопе: параллельно заправке (стоп по более долгой операции) или по очереди.
+    const pitTires = inp.pitTires === 'sequential' ? 'sequential' : 'together';
     // Запас: пусто/не задано → +1 круг; 0 — без запаса.
     const reserve = (inp.reserve == null || inp.reserve === '')
         ? DEFAULT_RESERVE_LAPS
         : Math.max(0, Math.floor(Number(inp.reserve) || 0));
     // Жизнь комплекта: Infinity — шины не считаем (износ не задан).
     const tireLife = Number(inp.tireLife) > 0 ? Math.floor(Number(inp.tireLife)) : Infinity;
-    // Стартовая загрузка (Fixed серии): первый стинт стартует не с полного бака.
-    const startFuelIn = Number(inp.startFuel);
-    const fixedStart = isFinite(startFuelIn) && startFuelIn > 0 ? Math.min(tank, startFuelIn) : null;
+    // Стартовая загрузка Fixed: первый стинт ограничен ею.
+    const s0 = Number(inp.startFuel);
+    const fixedStart = isFinite(s0) && s0 > 0 ? Math.min(tank, s0) : null;
     if (!len || !isFinite(lapTime) || lapTime <= 0 || !isFinite(fpl) || fpl <= 0 || !isFinite(tank) || tank <= 0) return null;
 
     // Режимы моделируют стиль езды: экономия — медленнее и экономнее,
-    // агрессивно — быстрее и прожорливее.
+    // агрессивно — быстрее и прожорливее. Разбивка stint'ов у всех одна —
+    // с минимальным числом остановок.
     const MODE_ADJ = {
         balanced: { fpl: 1, lap: 1 },
         save: { fpl: 0.97, lap: 1.02 },
@@ -156,86 +120,118 @@ export function fuelPlan(len, inp) {
     const fplEff = fpl * adj.fpl;
     const lapTimeEff = lapTime * adj.lap;
 
-    let parts = []; // [{ name, laps }]
-    if (len.kind === 'laps') parts = [{ name: 'Гонка', laps: len.laps }];
-    // Таймовая гонка: круги округляем вверх — частичный круг тоже тратит топливо
-    else if (len.kind === 'time') parts = [{ name: 'Гонка', laps: Math.ceil(len.minutes * 60 / lapTimeEff) }];
-    else parts = len.heats.map(h => ({ ...h }));
-    if (!parts.length || parts.some(p => !(p.laps > 0))) return null;
+    // Дробное число кругов на баке; округляем только при выводе.
+    const tankLaps = tank / fplEff;
+    // Максимальный стинт: n = min(floor(V/c − r), T).
+    const stintMax = Math.max(1, Math.min(
+        Math.floor(tankLaps - reserve),
+        isFinite(tireLife) ? Math.floor(tireLife) : Math.floor(tankLaps - reserve),
+    ));
+    // Fixed: первый стинт ограничен стартовой загрузкой (остаток ≥ r*c на финише).
+    const firstCap = fixedStart != null ? Math.max(1, Math.floor(fixedStart / fplEff - reserve)) : stintMax;
 
-    const tankLaps = Math.floor(tank / fplEff); // кругов на полном баке
-    if (!(tankLaps > 0)) return null;
-    // Максимальный стинт: бак минус запас (запас нужен в конце стинта) и ресурс шин — что меньше.
-    // n = min( floor(V/c − r), T )
-    const stintMax = Math.max(1, Math.min(tankLaps - reserve, isFinite(tireLife) ? Math.floor(tireLife) : tankLaps - reserve));
-
-    const per = parts.map(p => {
-        const stintLapsArr = distributeStints(p.laps, stintMax, mode);
-        const stops = stintLapsArr.length - 1;
+    // Симуляция топлива одного разбиения. Запас заливается один раз,
+    // неиспользованный переходит дальше: долив = max(0, c·(круги_след + r) − остаток).
+    const simStints = (laps) => {
+        const arr = distributeStints(laps, stintMax, firstCap);
         let cum = 0;
-        // Симуляция топлива: запас заливается один раз, неиспользованный переходит дальше.
-        // Старт: min(V, c·(n₁ + r)) или заданная загрузка; долив: max(0, c·(n_след + r) − остаток).
-        // Если стартовая загрузка меньше нужного — недолив компенсируется на первом стопе.
         let leftover = 0;
         let tireAge = 0;
-        const stints = stintLapsArr.map((laps, i) => {
+        return arr.map((lapsI, i) => {
             const from = cum + 1;
-            cum += laps;
-            const changeTires = i > 0 && (tireAge + laps > tireLife);
-            const needStart = (laps + reserve) * fplEff;
+            cum += lapsI;
+            const changeTires = i > 0 && (tireAge + lapsI > tireLife);
+            const needStart = (lapsI + reserve) * fplEff;
             const startFuel = i === 0
                 ? (fixedStart != null ? fixedStart : Math.min(tank, needStart))
                 : leftover + Math.max(0, needStart - leftover);
             const refill = i === 0 ? 0 : Math.max(0, needStart - leftover);
-            leftover = startFuel - laps * fplEff;
-            const pitTime = i > 0 ? pitLoss + (changeTires ? TIRE_CHANGE_LOSS : 0) : 0;
-            tireAge = changeTires ? laps : tireAge + laps;
+            leftover = startFuel - lapsI * fplEff;
+            // Стоп = пит-лейн + заправка (долив / скорость залива) и/или шины.
+            const fuelTime = refuelRate > 0 ? refill / refuelRate : 0;
+            const tireTime = changeTires ? TIRE_CHANGE_LOSS : 0;
+            const pitTime = i > 0
+                ? pitLoss + (pitTires === 'sequential' ? fuelTime + tireTime : Math.max(fuelTime, tireTime))
+                : 0;
+            tireAge = changeTires ? lapsI : tireAge + lapsI;
             return {
-                laps,
+                laps: lapsI,
                 from,
                 to: cum,
                 changeTires,
                 pitTime,
-                fill: Math.ceil(i === 0 ? startFuel : refill),
-                endFuel: Math.ceil(leftover),
+                fill: startFuel,   // топливо на старте стинта (дробное)
+                refill,            // долив на стопе перед стинтом (дробное)
+                endFuel: leftover, // остаток на финише стинта (дробное)
             };
         });
-        const pitTimeTotal = stints.reduce((a, s) => a + s.pitTime, 0);
-        // Цель по расходу, чтобы убрать один стоп: стинтов станет stops,
-        // длина каждого ceil(L/S); на каждом нужно (длина + запас) топлива.
-        const saveTarget = stops > 0 ? tank / (Math.ceil(p.laps / stops) + reserve) : null;
+    };
+
+    let parts = []; // [{ name, laps }]
+    if (len.kind === 'laps') parts = [{ name: 'Гонка', laps: len.laps }];
+    else if (len.kind === 'time') {
+        // Таймовая гонка: круги с учётом стопов — итерациями, пока гонка
+        // не уложится в отведённое время (ещё круг не успеваем).
+        const target = len.minutes * 60;
+        let laps = Math.max(1, Math.ceil(target / lapTimeEff));
+        for (let i = 0; i < 12; i++) {
+            const st = simStints(laps);
+            const race = laps * lapTimeEff + st.reduce((a, s) => a + s.pitTime, 0);
+            let next = laps;
+            if (race + lapTimeEff <= target) next = laps + 1;
+            else if (race > target) next = Math.max(1, laps - 1);
+            if (next === laps) break;
+            laps = next;
+        }
+        parts = [{ name: 'Гонка', laps }];
+    }
+    else parts = len.heats.map(h => ({ ...h }));
+    if (!parts.length || parts.some(p => !(p.laps > 0))) return null;
+
+    const per = parts.map(p => {
+        const stints = simStints(p.laps);
+        const stops = stints.length - 1;
+        // Комплектов шин = смены + 1 (по фактическому возрасту комплекта).
+        const sets = stints.filter(s => s.changeTires).length + 1;
         return {
             name: p.name, laps: p.laps, need: p.laps * fplEff, stops, stints,
             stintLaps: stints[0] ? stints[0].laps : 0,
             fill: stints[0] ? stints[0].fill : 0,
-            midFill: stints[1] ? stints[1].fill : null,
-            saveTarget: isFinite(saveTarget) ? saveTarget : null,
-            noStopPossible: stops === 1 && saveTarget < fplEff,
-            pitTimeTotal,
+            sets,
+            // Цель по расходу, чтобы убрать один стоп: стинтов станет stops,
+            // длина каждого ceil(L/S); на каждом нужно (длина + запас) топлива.
+            saveTarget: stops > 0 ? tank / (Math.ceil(p.laps / stops) + reserve) : null,
+            pitTimeTotal: stints.reduce((a, s) => a + s.pitTime, 0),
         };
     });
     const totalLaps = per.reduce((a, p) => a + p.laps, 0);
     const totalFuel = per.reduce((a, p) => a + p.need, 0);
     const totalStops = per.reduce((a, p) => a + p.stops, 0);
     const totalPitTime = per.reduce((a, p) => a + p.pitTimeTotal, 0);
+    const totalSets = per.reduce((a, p) => a + p.sets, 0);
     const raceTime = totalLaps * lapTimeEff + totalPitTime;
-    // Окно первого пит-стопа: от max(1, L − S·n) до n (раньше — не дотянем до финиша
-    // на оставшихся стинтах, позже — упрёмся в лимит стинта); идеально — ровное деление.
+    // Окно первого пит-стопа: от max(1, L − S·n) до min(n, L−1);
+    // идеально — ровное деление по баку.
     let pitWindow = null;
     const first = per.find(p => p.stops > 0);
     if (first) {
         const ideal = first.stints[0].to;
+        const to = Math.min(stintMax, Math.max(1, first.laps - 1));
         pitWindow = {
             from: Math.max(1, first.laps - first.stops * stintMax),
-            to: Math.min(stintMax, first.laps),
+            to,
             ideal,
         };
         if (pitWindow.from > pitWindow.to) pitWindow = { from: ideal, to: ideal, ideal };
     }
-    return { lapTime: lapTimeEff, fpl: fplEff, tank, tankLaps, stintMax, pitLoss, mode, reserve, startFuel: fixedStart, per, totalLaps, totalFuel, totalStops, totalPitTime, raceTime, pitWindow };
+    return {
+        lapTime: lapTimeEff, fpl: fplEff, tank, tankPct, tankLaps,
+        stintMax, firstCap, pitLoss, refuelRate, pitTires, mode, reserve,
+        per, totalLaps, totalFuel, totalStops, totalSets, totalPitTime, raceTime, pitWindow,
+    };
 }
 
-// Расчёт шин. fuelStintLaps — длина stint'а по топливу (для сравнения).
+// Расчёт шин. fuelStintLaps — длина стинта по топливу (для сравнения).
 // inp: { wear (%/круг), minGrip (%) }
 export function tirePlan(raceLaps, inp, fuelStintLaps) {
     const wear = Number(inp && inp.wear);
@@ -248,7 +244,7 @@ export function tirePlan(raceLaps, inp, fuelStintLaps) {
         return { stintLaps: 0, sets: Infinity, changeEveryStop: true };
     }
     const sets = Math.ceil(raceLaps / stintLaps);
-    // Шины живут дольше топливного stint'а — менять при остановках не нужно.
+    // Шины живут дольше топливного стинта — менять при остановках не нужно.
     const outlastFuel = isFinite(fuelStintLaps) && fuelStintLaps > 0 && stintLaps >= fuelStintLaps;
     return { stintLaps, sets, changeEveryStop: !outlastFuel && stintLaps < raceLaps };
 }

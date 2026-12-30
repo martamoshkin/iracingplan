@@ -471,7 +471,9 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 .num-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
 .num-btn:active { color: var(--cyan); }
 .num-btn .ico { width: 14px; height: 14px; }
-.num-ctl .strat-input { width: 88px; border-radius: 0; border-left: none; border-right: none; }
+.num-ctl .strat-input { width: 112px; border-radius: 0; border-left: none; border-right: none; }
+/* Поле без кнопок − / + (темп круга): обычная рамка, ширина как у полей с кнопками */
+.strat-num > .strat-input { width: 112px; }
 .strat-input {
     display: flex; align-items: stretch; min-width: 0;
     background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: var(--strat-r);
@@ -479,7 +481,7 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 }
 .strat-input:focus-within { border-color: var(--cyan); }
 .strat-input input {
-    font-family: inherit; font-size: var(--strat-fs-m); font-weight: 650; color: var(--text-main);
+    font-family: inherit; font-size: 1rem; font-weight: 650; color: var(--text-main);
     background: transparent; border: none; padding: 0.3rem 0.5rem;
     width: 100%; min-width: 0; font-variant-numeric: tabular-nums;
 }
@@ -548,7 +550,7 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 /* 4. Таблица стинтов: «Стинт» узкая, «Круги» прижаты к ней, числа справа */
 .strat-grid { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .strat-gr {
-    display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+    display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto auto;
     gap: 1rem; align-items: baseline;
     padding: 0.35rem 0;
     border-bottom: 1px solid var(--border);
@@ -590,8 +592,8 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 /* Режимы в деталях — мини-таблица */
 .strat-mini { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .strat-mini .mrow {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
-    gap: 1rem; align-items: baseline;
+    display: grid; grid-template-columns: minmax(0, 1fr) 3.25rem 4.25rem 3rem;
+    gap: 0.75rem; align-items: baseline;
     padding: 0.3rem 0; border-bottom: 1px solid var(--border);
     font-size: var(--strat-fs-m);
 }
@@ -609,6 +611,18 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 }
 .strat-note .ico { width: 15px; height: 15px; flex-shrink: 0; margin-top: 0.15rem; }
 .strat-hint { font-size: var(--strat-fs-m); color: var(--text-muted); line-height: 1.5; }
+/* Кнопка «Скопировать план» текстом */
+.strat-actions { display: flex; justify-content: flex-end; }
+.strat-copy {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-family: inherit; font-size: var(--strat-fs-s); font-weight: 600;
+    color: var(--text-muted); background: transparent;
+    border: 1px solid var(--border); border-radius: var(--strat-r);
+    padding: 0.3rem 0.7rem; cursor: pointer;
+    transition: color 0.14s ease, background 0.14s ease;
+}
+.strat-copy:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.05); }
+.strat-copy .ico { width: 13px; height: 13px; }
 /* Настройки слева, результат справа; до 900px — в одну колонку, результат сверху */
 @media (max-width: 900px) {
     .sd-strategy-body { grid-template-columns: 1fr; }

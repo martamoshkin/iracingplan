@@ -439,13 +439,13 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 }
 .strat-group { display: flex; flex-direction: column; gap: 0.5rem; }
 .strat-group-title {
-    display: flex; align-items: center; gap: 0.45rem;
-    font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
     color: var(--text-main);
-    padding-bottom: 0.4rem;
+    padding-bottom: 0.45rem;
     border-bottom: 1px solid var(--border);
 }
-.strat-group-title .ico { width: 15px; height: 15px; color: var(--cyan); }
+.strat-group-title .ico { width: 17px; height: 17px; color: var(--cyan); }
 .strat-group-title small { font-size: 0.68rem; font-weight: 500; text-transform: none; letter-spacing: 0.2px; color: var(--text-muted); }
 .strat-fields { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .strat-field {
@@ -460,15 +460,15 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 }
 .strat-input:focus-within { border-color: var(--cyan); }
 .strat-input input {
-    font-family: inherit; font-size: 0.88rem; font-weight: 650; color: var(--text-main);
-    background: transparent; border: none; padding: 0.34rem 0.5rem;
+    font-family: inherit; font-size: 1.05rem; font-weight: 650; color: var(--text-main);
+    background: transparent; border: none; padding: 0.38rem 0.55rem;
     width: 100%; min-width: 0; font-variant-numeric: tabular-nums;
 }
 .strat-input input:focus { outline: none; }
 .strat-input input::placeholder { color: var(--text-muted); opacity: 0.55; }
 .strat-input i, .strat-input .strat-suffix {
-    font-style: normal; font-size: 0.7rem; font-weight: 600; color: var(--text-muted);
-    display: inline-flex; align-items: center; padding: 0 0.5rem 0 0.15rem;
+    font-style: normal; font-size: 0.78rem; font-weight: 600; color: var(--text-muted);
+    display: inline-flex; align-items: center; padding: 0 0.55rem 0 0.15rem;
     white-space: nowrap; flex-shrink: 0;
 }
 .strat-len-row { display: flex; align-items: flex-end; gap: 0.5rem; flex-wrap: wrap; }
@@ -483,6 +483,28 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 .strat-unit-btn + .strat-unit-btn { border-left: 1px solid var(--border); }
 .strat-unit-btn:hover { color: var(--text-main); }
 .strat-unit-btn.on { background: rgba(6, 182, 212, 0.14); color: var(--cyan); }
+/* Переключатель вида расчёта: с цифрами / просто */
+.strat-view { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+.strat-view-btn {
+    font-family: inherit; font-size: 0.74rem; font-weight: 600;
+    padding: 0.32rem 0.65rem; border: none; cursor: pointer;
+    background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
+    transition: all 0.14s ease; white-space: nowrap;
+}
+.strat-view-btn + .strat-view-btn { border-left: 1px solid var(--border); }
+.strat-view-btn:hover { color: var(--text-main); }
+.strat-view-btn.on { background: rgba(6, 182, 212, 0.14); color: var(--cyan); }
+.strat-simple { display: flex; flex-direction: column; gap: 0.6rem; }
+/* Пресеты формы шин */
+.strat-presets { display: flex; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
+.strat-preset {
+    font-family: inherit; font-size: 0.82rem; font-weight: 600;
+    padding: 0.35rem 0.75rem; border-radius: 99px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border);
+    color: var(--text-muted); transition: all 0.14s ease; white-space: nowrap;
+}
+.strat-preset:hover { color: var(--text-main); }
+.strat-preset.on { background: rgba(6, 182, 212, 0.14); border-color: rgba(34, 211, 238, 0.4); color: var(--cyan); }
 .strat-heat {
     display: flex; align-items: flex-start; gap: 0.4rem;
     font-size: 0.78rem; line-height: 1.45; color: var(--text-muted);
@@ -490,13 +512,21 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
     background: rgba(245, 158, 11, 0.07); border: 1px solid rgba(245, 158, 11, 0.3);
 }
 .strat-heat .ico { width: 13px; height: 13px; flex-shrink: 0; margin-top: 0.18rem; color: #fbbf24; }
+/* Подсказка о жизни комплекта в блоке «Шины» */
+.strat-tyrehint {
+    display: flex; align-items: flex-start; gap: 0.4rem;
+    font-size: 0.82rem; line-height: 1.45; color: var(--text-muted);
+}
+.strat-tyrehint .ico { width: 13px; height: 13px; flex-shrink: 0; margin-top: 0.15rem; color: var(--cyan); }
+.strat-tyrehint b { color: var(--text-main); font-weight: 650; }
+.strat-tyrehint.src { opacity: 0.85; }
 /* Единая строка настройки: подпись | ползунок | число */
 .strat-row {
-    display: grid; grid-template-columns: 118px minmax(0, 1fr) 92px;
-    gap: 0.55rem; align-items: center; min-width: 0;
+    display: grid; grid-template-columns: 132px minmax(0, 1fr) 104px;
+    gap: 0.6rem; align-items: center; min-width: 0;
 }
 .strat-lbl {
-    font-size: 0.82rem; font-weight: 600; color: var(--text-main);
+    font-size: 0.95rem; font-weight: 650; color: var(--text-main);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .strat-row input[type="range"] {
@@ -546,7 +576,8 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
     padding: 0.65rem 0.4rem; border-radius: 9px;
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
 }
-.strat-stat small { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+.strat-stat small { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.35em; }
+.strat-stat small .ico { width: 13px; height: 13px; }
 .strat-stat b { font-size: 1.45rem; font-weight: 750; color: var(--text-main); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .strat-stat.accent { background: rgba(6, 182, 212, 0.08); border-color: rgba(34, 211, 238, 0.3); }
 .strat-stat.accent b { color: var(--cyan); }
@@ -568,6 +599,44 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 .strat-window-row b { font-variant-numeric: tabular-nums; }
 .strat-window-row .ideal { font-size: 0.88rem; color: var(--text-muted); }
 .strat-window-row .ideal b { color: var(--cyan); }
+/* Потери времени по режимам стратегии */
+.strat-modes { display: flex; flex-direction: column; gap: 0.3rem; }
+.strat-modes-title {
+    display: flex; align-items: center; gap: 0.35rem;
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.4px; color: var(--text-muted); padding-left: 0.1rem;
+}
+.strat-modes-title .ico { width: 13px; height: 13px; color: var(--cyan); }
+.strat-mode-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;
+    font-size: 0.86rem; color: var(--text-muted);
+    padding: 0.4rem 0.6rem; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+}
+.strat-mode-row span { white-space: nowrap; }
+.strat-mode-row b { color: var(--text-main); font-weight: 650; font-variant-numeric: tabular-nums; }
+.strat-mode-row.cur { border-color: rgba(34, 211, 238, 0.3); background: rgba(6, 182, 212, 0.07); }
+.strat-mode-row.cur span { color: var(--text-main); font-weight: 650; }
+/* Таймлайн гонки: stint'ы, окно стопа, идеальная точка */
+.strat-timeline { margin: 0.2rem 0 0.1rem; --tl-first: rgba(34, 211, 238, 0.5); --tl-a: rgba(34, 211, 238, 0.32); --tl-b: rgba(34, 211, 238, 0.2); }
+.tl-track { position: relative; height: 14px; border-radius: 4px; }
+.tl-track .tl-window {
+    position: absolute; top: -3px; bottom: -3px;
+    border: 1px solid rgba(34, 211, 238, 0.8); border-radius: 5px;
+    background: rgba(34, 211, 238, 0.1); pointer-events: none;
+}
+.tl-track .tl-ideal {
+    position: absolute; top: -5px; bottom: -5px; width: 2px;
+    background: var(--cyan); border-radius: 1px; pointer-events: none;
+}
+.tl-marks { position: relative; height: 15px; margin-top: 4px; font-size: 0.66rem; color: var(--text-muted); }
+.tl-mark { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.tl-mark.start { left: 0; transform: none; }
+.tl-mark.fin { left: auto; right: 0; transform: none; }
+.tl-mark.stop { color: var(--accent); font-weight: 650; }
+body.light .strat-timeline { --tl-first: rgba(8, 145, 178, 0.5); --tl-a: rgba(8, 145, 178, 0.32); --tl-b: rgba(8, 145, 178, 0.2); }
+body.light .tl-track .tl-window { border-color: rgba(8, 145, 178, 0.8); background: rgba(8, 145, 178, 0.08); }
+body.light .tl-track .tl-ideal { background: #0e7490; }
 /* Режим стратегии */
 .strat-mode { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .strat-mode-btn {
@@ -588,10 +657,19 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 }
 .strat-thead .ico { width: 12px; height: 12px; }
 .strat-tr {
-    display: grid; grid-template-columns: 34px 1fr auto auto; gap: 0.65rem; align-items: center;
+    display: grid; grid-template-columns: 34px 1fr auto; gap: 0.65rem; align-items: center;
     padding: 0.6rem 0.65rem; border-radius: 8px;
     background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
     font-variant-numeric: tabular-nums;
+    position: relative; overflow: hidden;
+}
+/* Заправка бака на stint'е: подсветка слева шириной fill/tank */
+.strat-tr::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0;
+    width: var(--fuel, 0%);
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.1), rgba(34, 211, 238, 0.16));
+    border-right: 2px solid rgba(34, 211, 238, 0.35);
+    pointer-events: none;
 }
 .strat-tn {
     width: 24px; height: 24px; border-radius: 7px;
@@ -599,18 +677,36 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
     background: rgba(6, 182, 212, 0.15); color: var(--cyan);
     font-size: 0.82rem; font-weight: 700;
 }
-.strat-laps { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.strat-laps { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .strat-laps b { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
 .strat-laps small { font-size: 0.78rem; color: var(--text-muted); }
-.strat-fuel { font-size: 0.95rem; font-weight: 650; color: var(--text-main); white-space: nowrap; }
-.strat-fuel small { font-weight: 500; font-size: 0.74rem; color: var(--text-muted); margin-left: 3px; cursor: help; }
-.strat-cum { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
-.strat-pit {
-    display: flex; align-items: center; gap: 0.35rem;
-    font-size: 0.82rem; color: var(--text-muted);
-    padding: 0.22rem 0.35rem 0.05rem 1.4rem;
+/* Значок смены шин на stint'е */
+.strat-tire {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(34, 211, 238, 0.15); color: var(--cyan);
+    cursor: help;
 }
-.strat-pit .ico { width: 12px; height: 12px; color: var(--accent); }
+.strat-tire .ico { width: 13px; height: 13px; }
+.strat-fuel { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 0.95rem; color: var(--text-main); white-space: nowrap; }
+.strat-fuel b { font-weight: 650; }
+.strat-fuel small { font-weight: 500; font-size: 0.7rem; color: var(--text-muted); cursor: help; }
+.strat-pit {
+    display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+    font-size: 0.85rem; color: var(--text-muted);
+    padding: 0.35rem 0;
+}
+.strat-pit::before, .strat-pit::after {
+    content: ''; flex: 1; height: 1px;
+    background: repeating-linear-gradient(90deg, var(--border) 0 5px, transparent 5px 10px);
+}
+.strat-pit .ico { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; }
+.strat-pit.change { color: var(--text-main); font-weight: 650; }
+.strat-pit.change .ico { color: var(--cyan); }
+body.light .strat-tr::before {
+    background: linear-gradient(90deg, rgba(8, 145, 178, 0.07), rgba(8, 145, 178, 0.12));
+    border-right-color: rgba(8, 145, 178, 0.35);
+}
 .strat-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .strat-chip {
     display: inline-flex; align-items: center; gap: 0.35em;
@@ -629,6 +725,23 @@ body.light .sd-menu-chip { background: rgba(0, 0, 0, 0.02); }
 .strat-line-text { min-width: 0; }
 .strat-line .ico { width: 16px; height: 16px; flex-shrink: 0; margin-top: 0.18rem; color: var(--cyan); }
 .strat-line-text b { color: var(--text-main); font-weight: 650; }
+/* Ключевой план заправки — под таблицей stint'ов */
+.strat-plan { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Второстепенные детали: отделены разделителем, приглушены */
+.strat-secondary {
+    margin-top: 0.4rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.7rem;
+}
+.strat-secondary-label {
+    display: flex; align-items: center; gap: 0.35rem;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--text-muted);
+}
+.strat-secondary-label .ico { width: 12px; height: 12px; color: var(--text-muted); }
+.strat-secondary .strat-chip { font-size: 0.82rem; padding: 0.3rem 0.65rem; opacity: 0.92; }
+.strat-secondary .strat-line { font-size: 0.88rem; color: var(--text-muted); }
 .strat-note {
     display: flex; align-items: flex-start; gap: 0.4rem;
     font-size: 0.9rem; line-height: 1.5; color: var(--text-muted);
@@ -644,11 +757,18 @@ body.light .strat-input input::placeholder { color: #9ca3af; }
 body.light .strat-chip { background: #ffffff; }
 body.light .strat-unit-btn { background: #ffffff; }
 body.light .strat-unit-btn.on { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
+body.light .strat-view-btn { background: #ffffff; }
+body.light .strat-view-btn.on { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
+body.light .strat-tire { background: rgba(8, 145, 178, 0.12); color: #0e7490; }
+body.light .strat-preset { background: #ffffff; }
+body.light .strat-preset.on { background: rgba(8, 145, 178, 0.12); border-color: rgba(8, 145, 178, 0.4); color: #0e7490; }
 body.light .strat-chip .ico, body.light .strat-line .ico, body.light .strat-group-title .ico { color: #0e7490; }
 body.light .strat-chip.ok { border-color: rgba(22, 163, 74, 0.45); background: rgba(22, 163, 74, 0.08); }
 body.light .strat-chip.ok .ico { color: #15803d; }
 body.light .strat-note { background: rgba(22, 163, 74, 0.06); border-color: rgba(22, 163, 74, 0.3); }
 body.light .strat-note .ico { color: #15803d; }
+body.light .strat-mode-row { background: #ffffff; }
+body.light .strat-mode-row.cur { background: rgba(8, 145, 178, 0.06); border-color: rgba(8, 145, 178, 0.3); }
 body.light .strat-heat { background: rgba(217, 119, 6, 0.06); border-color: rgba(217, 119, 6, 0.3); }
 body.light .strat-heat .ico { color: #b45309; }
 body.light .strat-seg { background: rgba(8, 145, 178, 0.08); border-color: rgba(8, 145, 178, 0.3); }

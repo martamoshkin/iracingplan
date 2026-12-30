@@ -184,6 +184,10 @@ function strategyResultsHtml(session, trackLenStr) {
     if (!isFinite(lapTime) || !(Number(st.fpl) > 0)) {
         return `<div class="strat-hint">${icon('info')} Заполните «Темп» и «Расход» ниже — расчёт стопов, топлива и шин появится здесь.</div>`;
     }
+    // Темп меньше 10 с на круг невозможен: почти наверняка ввели «2» вместо «2:00».
+    if (lapTime < 10) {
+        return `<div class="strat-warn err">${icon('circle-alert')}<span>Темп «${esc(st.lapTime)}» — это ${lapTime} с на круг, так не бывает. Введите время круга в формате «мин:сек.доли», например 2:06.0.</span></div>`;
+    }
     // Валидация ввода: бак (с учётом BoP-лимита) должен покрывать хотя бы круг с запасом.
     const pct = Math.min(100, Math.max(0, Number(st.tankPct) || 100));
     const tankEff = Number(st.tank) * pct / 100;

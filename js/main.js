@@ -11,7 +11,8 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots, toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, setStrategyPitTires, setStrategyTireForm, setStrategyPreset, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, copyStrategyPlan } from './components/sessions.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions.js';
+import { toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, setStrategyPitTires, setStrategyTireForm, setStrategyPreset, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, copyStrategyPlan } from './components/strategyActions.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {

@@ -51,6 +51,7 @@ js/
     storage.js        чтение/запись localStorage
   components/
     sidebar.js, stats.js, timeslots.js, calendar.js, sessions.js,
+    strategyModel.js, strategyView.js, strategyActions.js,
     toast.js, recommendations.js, garage.js, picker.js
   features/
     selections.js, sessions.js, calendarActions.js, ownership.js,

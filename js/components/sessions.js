@@ -11,7 +11,7 @@ import { fitBadgesHtml } from './recommendations.js';
 import { parseRaceLength, parseLapTime, fmtRaceTime, fuelPlan, tirePlan, isSprintRace, TIRE_CHANGE_LOSS } from '../domain/raceStrategy.js';
 import { carTankLiters } from '../domain/carSpecs.js';
 import { renderCalendar } from './calendar.js';
-import { saveSessions, loadTankMemory, saveTankMemory, loadStartFuelMemory, saveStartFuelMemory, loadStrategyMemory, saveStrategyMemory, loadTankLimitMemory, saveTankLimitMemory } from '../services/storage.js';
+import { saveSessions, loadTankMemory, saveTankMemory, loadStartFuelMemory, saveStartFuelMemory, loadStrategyMemory, saveStrategyMemory, loadTankLimitMemory, saveTankLimitMemory, loadLenMemory, saveLenMemory } from '../services/storage.js';
 import { showToast } from './toast.js';
 
 // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
@@ -96,6 +96,8 @@ let slotPicks = null; // Set выбранных времён в меню тай�
 // ── Стратегия заезда: топливо и шины ─────────────────────────────
 let strategyOpenId = null; // id сессии с раскрытым блоком стратегии
 let strategyTireForm = 'simple'; // форма шин: 'simple' — пресеты словами, 'exact' — точные значения
+const strategyLenEditIds = new Set(); // id сессий с раскрытым редактором дистанции
+const strategyExtraOpenIds = new Set(); // id сессий с раскрытыми «Ещё настройками»
 const STRATEGY_DEFAULTS = { lapTime: '', fpl: '', tank: 110, reserve: 1, wear: 0.8, minGrip: 80, mode: 'balanced', pitLoss: 25, refuelRate: 2.5, pitTires: 'together', tankPct: 100 };
 
 // Глобальная память: баки машин (правки поля «Бак») и стартовое топливо Fixed серий.
@@ -104,6 +106,15 @@ let startFuelMemory = loadStartFuelMemory();
 // Память темпа/расхода/бака по паре «машина + трасса» и BoP-лимит бака по сериям.
 let strategyMemory = loadStrategyMemory();
 let tankLimitMemory = loadTankLimitMemory();
+// Память дистанции по серии и трассе: правка пользователя перекрывает календарь.
+let lenMemory = loadLenMemory();
+
+// Fixed-серия расписания (стартовое топливо задаётся серией).
+function isFixedSeries(session) {
+    if (!session || session.kind === 'training') return false;
+    const s = findSeriesForSession(session);
+    return !!(s && s.fixed);
+}
 
 // Ключ памяти стартового топлива: 'категория::серия' (только заезды серии).
 function startFuelKey(session) {
@@ -111,7 +122,77 @@ function startFuelKey(session) {
     return `${session.category || ''}::${session.series}`;
 }
 
-// Дистанция из правок пользователя, иначе — из данных недели серии.
+// Ключ памяти дистанции: 'категория::серия::трасса' (только заезды серии).
+function lenKey(session) {
+    if (!session || session.kind === 'training' || !session.series || !session.track) return null;
+    return `${session.category || ''}::${session.series}::${session.track}`;
+}
+
+// Запомненная дистанция для пары «серия + трасса».
+function rememberedLen(session) {
+    const key = lenKey(session);
+    const m = key ? lenMemory[key] : null;
+    if (!m) return null;
+    if (m.unit === 'time' && Number(m.minutes) > 0) return { kind: 'time', minutes: Number(m.minutes) };
+    if (Number(m.laps) > 0) return { kind: 'laps', laps: Number(m.laps) };
+    return null;
+}
+
+// Откуда взята текущая дистанция: правка поля, память или календарь.
+function lenSource(session) {
+    const st = session.strategy || {};
+    if ((st.unit === 'time' && Number(st.minutes) > 0) || (st.unit === 'laps' && Number(st.laps) > 0)) return 'edited';
+    return rememberedLen(session) ? 'remembered' : 'calendar';
+}
+
+// Текст дистанции для компактной строки и чеклиста.
+function fmtLen(len) {
+    if (!len) return '';
+    if (len.kind === 'time') return `${len.minutes} мин`;
+    if (len.kind === 'laps') return `${len.laps} ${getNoun(len.laps, 'круг', 'круга', 'кругов')}`;
+    if (len.kind === 'heat') {
+        const total = len.heats.reduce((a, h) => a + h.laps, 0);
+        return `${len.heats.map(h => `${h.name}:${h.laps}`).join(' · ')} (${total} ${getNoun(total, 'круг', 'круга', 'кругов')})`;
+    }
+    return '';
+}
+
+// Темп круга: раскладываем секунды на «минуты : секунды.доли» для двух полей ввода.
+function fmtLapSec(sec) {
+    const rounded = Math.round(sec * 1000) / 1000;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(3).replace(/0+$/, '');
+}
+function lapTimeParts(str) {
+    const t = parseLapTime(str);
+    if (!isFinite(t) || t < 0) return { min: '', sec: '' };
+    const m = Math.floor(t / 60);
+    return { min: String(m), sec: fmtLapSec(t - m * 60) };
+}
+// Собираем части обратно в каноничный формат «M:SS.mmm».
+// Секунды 60+ нормализуются: 0 и 83.456 → 1:23.456.
+function makeLapTime(minRaw, secRaw) {
+    const minTxt = String(minRaw ?? '').trim();
+    const secTxt = String(secRaw ?? '').trim().replace(',', '.');
+    if (!minTxt && !secTxt) return '';
+    const m = minTxt === '' ? 0 : Number(minTxt);
+    const s = secTxt === '' ? 0 : Number(secTxt);
+    if (!isFinite(m) || !isFinite(s) || m < 0 || s < 0) return '';
+    const total = Math.round((m * 60 + s) * 1000) / 1000;
+    if (!(total > 0)) return '';
+    const mm = Math.floor(total / 60);
+    const ss = total - mm * 60;
+    return `${mm}:${ss.toFixed(3).padStart(6, '0')}`;
+}
+function cleanLapPart(part, value) {
+    const s = String(value ?? '').replace(',', '.');
+    if (part === 'min') return s.replace(/\D/g, '').slice(0, 2);
+    let out = s.replace(/[^\d.]/g, '');
+    const dot = out.indexOf('.');
+    if (dot >= 0) out = out.slice(0, dot + 1) + out.slice(dot + 1).replace(/\./g, '');
+    return out.slice(0, 6);
+}
+
+// Дистанция из правок пользователя, иначе — из памяти серии/трассы, иначе — из календаря.
 function strategyLen(session, trackLenStr) {
     const st = session.strategy || {};
     if (st.unit === 'time') {
@@ -122,21 +203,32 @@ function strategyLen(session, trackLenStr) {
         const l = Number(st.laps);
         if (l > 0) return { kind: 'laps', laps: l };
     }
+    const rem = rememberedLen(session);
+    if (rem) return rem;
     return parseRaceLength(trackLenStr);
 }
 
 // Настройки стратегии сессии: сохранённые + дефолты из длины заезда и бака машины.
 // Бак: правка пользователя → память «машина+трасса» → глобальная память машины → таблица → 110 л.
 // Темп/расход: правка → память «машина+трасса». Старт/лимит бака: правка → память серии.
+// Стартовое топливо учитывается только для Fixed-серий, у Open старт — полный бак.
 function strategyOf(session, trackLenStr, fallbackTank) {
     const st = { ...STRATEGY_DEFAULTS, ...(session.strategy || {}) };
     const len = parseRaceLength(trackLenStr);
-    if (!st.unit) st.unit = len ? (len.kind === 'time' ? 'time' : len.kind === 'heat' ? 'heat' : 'laps') : 'laps';
+    const rem = rememberedLen(session);
+    if (!st.unit) {
+        if (rem) st.unit = rem.kind === 'time' ? 'time' : 'laps';
+        else st.unit = len ? (len.kind === 'time' ? 'time' : len.kind === 'heat' ? 'heat' : 'laps') : 'laps';
+    }
     if (st.laps == null) {
+        if (rem && rem.kind === 'laps') st.laps = rem.laps;
         if (len && len.kind === 'laps') st.laps = len.laps;
         if (len && len.kind === 'heat') st.laps = len.heats.reduce((a, h) => a + h.laps, 0);
     }
-    if (st.minutes == null && len && len.kind === 'time') st.minutes = len.minutes;
+    if (st.minutes == null) {
+        if (rem && rem.kind === 'time') st.minutes = rem.minutes;
+        if (len && len.kind === 'time') st.minutes = len.minutes;
+    }
     // Память по паре «машина + трасса».
     const pairKey = session.car && session.track ? `${session.car}::${session.track}` : null;
     const pair = pairKey ? strategyMemory[pairKey] : null;
@@ -150,10 +242,16 @@ function strategyOf(session, trackLenStr, fallbackTank) {
         st.tank = fallbackTank;
     }
     const sfKey = startFuelKey(session);
-    if (session.strategy && session.strategy.startFuel != null && session.strategy.startFuel !== '') {
-        st.startFuel = Number(session.strategy.startFuel);
-    } else if (sfKey != null && startFuelMemory[sfKey] != null) {
-        st.startFuel = startFuelMemory[sfKey];
+    const fixed = isFixedSeries(session);
+    if (fixed) {
+        if (session.strategy && session.strategy.startFuel != null && session.strategy.startFuel !== '') {
+            st.startFuel = Number(session.strategy.startFuel);
+        } else if (sfKey != null && startFuelMemory[sfKey] != null) {
+            st.startFuel = startFuelMemory[sfKey];
+        }
+    } else {
+        // Open-заезды стартуют с полным баком: старое/скопированное значение не применяем.
+        st.startFuel = '';
     }
     // BoP-лимит бака серии: правка → память серии.
     if (session.strategy && session.strategy.tankPct != null && session.strategy.tankPct !== '') {
@@ -171,22 +269,77 @@ function strategyFallbackTank(session) {
     return carTankLiters(session.car);
 }
 
+// Пустое состояние правой колонки: чеклист обязательных полей + призрак будущего плана.
+function strategyEmptyHtml(session, st, len, trackLenStr) {
+    const id = Number(session.id);
+    const lapRaw = String(st.lapTime ?? '').trim();
+    const lapVal = parseLapTime(st.lapTime);
+    const lapOk = isFinite(lapVal) && lapVal > 0;
+    const fplOk = Number(st.fpl) > 0;
+    const distOk = !!len;
+    const src = lenSource(session);
+    const distField = st.unit === 'time' ? 'minutes' : 'laps';
+    const srcTxt = src === 'calendar' ? 'из календаря' : 'изменено';
+    const chk = (ok, field, name, val) => `
+        <button type="button" class="strat-chk${ok ? ' ok' : ' need'}" onclick="focusStrategyField(${id}, '${field}', event)" title="${ok ? 'Перейти к полю' : 'Заполнить поле'}">
+            <span class="chk-ico">${icon(ok ? 'circle-check' : 'circle')}</span>
+            <span class="chk-name">${name}</span>
+            <span class="chk-val">${val}</span>
+        </button>`;
+    const distVal = distOk ? `${esc(fmtLen(len))} · ${srcTxt}` : 'не задана';
+    const lapValTxt = lapOk ? esc(lapRaw) : (lapRaw ? 'неверный формат' : 'нужно заполнить');
+    const fplVal = fplOk ? `${esc(String(st.fpl))} л/кр` : 'нужно заполнить';
+    const factGhost = '<span><i class="lbl"></i><i class="val"></i></span>'.repeat(5);
+    return `
+        <div class="strat-empty">
+            <div class="strat-empty-head">
+                <div class="strat-empty-title">${icon('sparkles')} План появится здесь</div>
+                <div class="strat-empty-sub">Заполните недостающие поля — рассчитаем питы, топливо и шины.</div>
+            </div>
+            <div class="strat-check">
+                ${chk(distOk, distField, 'Дистанция', distVal)}
+                ${chk(lapOk, 'lapTime', 'Темп круга', lapValTxt)}
+                ${chk(fplOk, 'fpl', 'Расход', fplVal)}
+            </div>
+            <div class="strat-empty-preview" aria-hidden="true">
+                <div class="sep-hero"><i></i><i></i><i></i></div>
+                <div class="sep-facts">${factGhost}</div>
+                <div class="sep-track"></div>
+                <div class="sep-rows"><span></span><span></span></div>
+            </div>
+            <div class="strat-empty-help">${icon('info')}<span>Темп — лучший круг в гонном темпе. Расход — из HUD/MFD после 3–5 чистых кругов.</span></div>
+        </div>`;
+}
+
+// Спринт: полноценный план без заправки и смены шин — не зависит от темпа и расхода.
+function sprintPlanHtml(len) {
+    const facts = [
+        ['Дистанция', fmtLen(len)],
+        ['Стопы', '0'],
+        ['Топливо', 'полный бак'],
+        ['Шины', 'на всю дистанцию'],
+    ];
+    return `
+        <div class="strat-hero">Без пит-стопа</div>
+        <div class="strat-window-cap">Спринт · остановки не нужны</div>
+        <div class="strat-facts">${facts.map(([k, v]) => `<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
+        <div class="strat-note">${icon('zap')}<span>Спринт: старт с полным баком, шин хватает на всю дистанцию — остановки не планируются.</span></div>`;
+}
+
 // Строка-результат/рекомендация расчёта стратегии.
 function strategyResultsHtml(session, trackLenStr) {
     const st = strategyOf(session, trackLenStr, strategyFallbackTank(session));
     const len = strategyLen(session, trackLenStr);
     const line = (ic, html) => `<div class="strat-dl">${icon(ic)}<span>${html}</span></div>`;
-    if (!len) return `<div class="strat-hint">Укажите дистанцию заезда — круги или минуты.</div>`;
-    if (isSprintRace(len)) {
-        return `<div class="strat-note">${icon('zap')} Спринт: старт с полным баком, шин хватает на всю дистанцию — остановки не планируются.</div>`;
-    }
+    if (!len) return strategyEmptyHtml(session, st, null, trackLenStr);
+    if (isSprintRace(len)) return sprintPlanHtml(len);
     const lapTime = parseLapTime(st.lapTime);
     if (!isFinite(lapTime) || !(Number(st.fpl) > 0)) {
-        return `<div class="strat-hint">${icon('info')} Заполните «Темп» и «Расход» ниже — расчёт стопов, топлива и шин появится здесь.</div>`;
+        return strategyEmptyHtml(session, st, len, trackLenStr);
     }
-    // Темп меньше 10 с на круг невозможен: почти наверняка ввели «2» вместо «2:00».
+    // Темп меньше 10 с на круг невозможен: почти наверняка перепутаны секунды и доли.
     if (lapTime < 10) {
-        return `<div class="strat-warn err">${icon('circle-alert')}<span>Темп «${esc(st.lapTime)}» — это ${lapTime} с на круг, так не бывает. Введите время круга в формате «мин:сек.доли», например 2:06.0.</span></div>`;
+        return `<div class="strat-warn err">${icon('circle-alert')}<span>Темп «${esc(st.lapTime)}» — это ${lapTime} с на круг, так не бывает. Введите минуты и секунды, например 2 и 06.0.</span></div>`;
     }
     // Валидация ввода: бак (с учётом BoP-лимита) должен покрывать хотя бы круг с запасом.
     const pct = Math.min(100, Math.max(0, Number(st.tankPct) || 100));
@@ -195,6 +348,14 @@ function strategyResultsHtml(session, trackLenStr) {
     if (!(tankEff > 0) || tankEff / Number(st.fpl) < 1 + reserveN0) {
         const need = (1 + reserveN0) * Number(st.fpl);
         return `<div class="strat-warn err">${icon('circle-alert')}<span>Бака не хватит даже на круг с запасом: нужно ~${need.toFixed(1)} л, в баке ${Math.floor(tankEff)} л. Проверьте бак, лимит серии и расход.</span></div>`;
+    }
+    const startFuel = isFixedSeries(session) ? Number(st.startFuel) : NaN;
+    if (isFinite(startFuel) && startFuel > 0) {
+        const startEff = Math.min(startFuel, tankEff);
+        if (startEff / Number(st.fpl) < 1 + reserveN0) {
+            const need = (1 + reserveN0) * Number(st.fpl);
+            return `<div class="strat-warn err">${icon('circle-alert')}<span>Стартового топлива Fixed-серии не хватит даже на круг с запасом: нужно ~${need.toFixed(1)} л, на старте ${Math.floor(startEff)} л. Проверьте поле «Старт», бак и расход.</span></div>`;
+        }
     }
     const fp = fuelPlan(len, { ...st, lapTime, tireLife: tireLifeLaps(st) });
     if (!fp) return `<div class="strat-hint">Не удалось рассчитать — проверьте дистанцию, круг и расход.</div>`;
@@ -328,11 +489,12 @@ function strategyResultsHtml(session, trackLenStr) {
                 details += line('info', `«Агрессивно» — меньше веса, больше расход.`);
             }
             // Целевой расход: показываем, только если он реально убирает стоп
-            // (0.9·c ≤ цель < c и с учётом лимита шин стопов станет меньше).
+            // (0.9·c ≤ цель < c и с учётом лимита шин и стартового топлива Fixed стопов станет меньше).
             if (p.saveTarget && p.saveTarget < fp.fpl && p.saveTarget >= fp.fpl * 0.9) {
-                const life = tireLifeLaps(st);
-                const nT = Math.min(Math.floor(fp.tank / p.saveTarget - reserveN), isFinite(life) ? life : Infinity);
-                const stopsT = nT > 0 ? Math.ceil(p.laps / nT) - 1 : p.stops;
+                const trial = fuelPlan(len, { ...st, mode: 'balanced', fpl: p.saveTarget, lapTime, tireLife: tireLifeLaps(st) });
+                const idx = fp.per.indexOf(p);
+                const trialPart = trial && trial.per[idx];
+                const stopsT = trialPart ? trialPart.stops : p.stops;
                 if (stopsT < p.stops) {
                     details += line('sparkles', `Цель по расходу ≤ ${p.saveTarget.toFixed(2)} л/кр (сейчас ${fp.fpl.toFixed(2)}) — уберёт стоп.`);
                 }
@@ -661,20 +823,32 @@ function sessionStrategyHtml(session, trackLenStr) {
     const len = parseRaceLength(trackLenStr);
     const isHeat = len && len.kind === 'heat';
     // Стартовое топливо показываем только для Fixed серий расписания.
-    const seriesInfo = session.kind === 'training' ? null : findSeriesForSession(session);
-    const seriesFixed = !!(seriesInfo && seriesInfo.fixed);
+    const seriesFixed = isFixedSeries(session);
     const open = strategyOpenId !== Number(session.id); // по умолчанию раскрыт, id — для сворачивания
     const id = Number(session.id);
     const summary = open ? '' : (st.lapTime
         ? `${esc(st.lapTime)}${st.fpl !== '' ? ` · ${esc(String(st.fpl))} л/кр` : ''}`
         : 'круг и расход не заданы');
+    // Дистанция: компактная строка из календаря/памяти + раскрываемый редактор.
+    const calLen = parseRaceLength(trackLenStr);
+    const hasCalLen = !!calLen;
+    const editLen = hasCalLen ? strategyLenEditIds.has(id) : true;
+    const curLen = strategyLen(session, trackLenStr);
+    const curSrc = lenSource(session);
+    const curLenTxt = curLen ? fmtLen(curLen) : '';
+    const sprint = !!curLen && isSprintRace(curLen);
+    // Обязательные поля: подсвечиваем, пока не заполнены валидно (для спринта не нужны).
+    const lapNeed = !sprint && !(parseLapTime(st.lapTime) > 0);
+    const lapParts = lapTimeParts(st.lapTime);
+    const fplNeed = !sprint && !(Number(st.fpl) > 0);
+    const extraOpen = strategyExtraOpenIds.has(id);
     // Числовое поле с кнопками − / +: единица внутри поля, шаг как у прежнего слайдера.
-    const numField = (field, val, min, max, step, unit, label, title) => `
-        <label class="strat-num" title="${title}">
+    const numField = (field, val, min, max, step, unit, label, title, need = false) => `
+        <label class="strat-num${need ? ' need' : ''}" title="${title}">
             <span class="strat-lbl">${label}</span>
             <span class="num-ctl">
                 <button type="button" class="num-btn" aria-label="${label}: меньше" onclick="onStrategyStep(${id}, '${field}', -1, ${min}, ${max}, ${step}, this)">${icon('minus')}</button>
-                <span class="strat-input"><input type="number" inputmode="decimal" aria-label="${label}" value="${val === '' || val == null ? '' : val}" step="${step}" min="${min}" max="${max}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, '${field}', this.value, this)"><i>${unit}</i></span>
+                <span class="strat-input"><input type="number" inputmode="decimal" data-strat-field="${field}" aria-label="${label}" value="${val === '' || val == null ? '' : val}" step="${step}" min="${min}" max="${max}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, '${field}', this.value, this)"><i>${unit}</i></span>
                 <button type="button" class="num-btn" aria-label="${label}: больше" onclick="onStrategyStep(${id}, '${field}', 1, ${min}, ${max}, ${step}, this)">${icon('plus')}</button>
             </span>
         </label>`;
@@ -685,7 +859,7 @@ function sessionStrategyHtml(session, trackLenStr) {
         </label>`;
     const segBtn = (on, onclick, text, title) => `<button type="button" class="strat-seg-btn${on ? ' on' : ''}" title="${title || ''}" onclick="${onclick}">${text}</button>`;
     return `
-        <div class="sd-strategy" onclick="event.stopPropagation()">
+        <div class="sd-strategy" data-sprint="${sprint ? '1' : '0'}" onclick="event.stopPropagation()">
             <button type="button" class="sd-strategy-head${open ? ' open' : ''}" onclick="toggleStrategyBlock(${id})" aria-expanded="${open}">
                 <span class="tt-label">${icon('gauge')} Стратегия заезда</span>
                 <span class="tt-right">
@@ -698,6 +872,12 @@ function sessionStrategyHtml(session, trackLenStr) {
                 <div class="strat-settings">
                     <div class="strat-group">
                         <div class="strat-group-title">${icon('route')} Дистанция</div>
+                        ${!editLen ? `
+                        <div class="strat-len-view">
+                            <span class="strat-len-val">${esc(curLenTxt || 'не задана')}</span>
+                            <span class="strat-len-src">${curSrc === 'calendar' ? 'из календаря' : 'изменено'}</span>
+                            <button type="button" class="strat-len-btn" onclick="toggleStrategyLenEdit(${id}, event)" title="Изменить дистанцию">${icon('pencil')} Изменить</button>
+                        </div>` : `
                         ${isHeat ? `
                         <div class="strat-heat">${icon('flame')} Хит-формат: ${len.heats.map(h => `${esc(h.name)} — ${h.laps} кр`).join(' · ')}. Считаем по сумме кругов; правьте поле, если нужно.</div>
                         ${numField('laps', st.laps, 3, 200, 1, 'кр', 'Всего кругов', 'Всего кругов во всех частях')}` : `
@@ -705,27 +885,43 @@ function sessionStrategyHtml(session, trackLenStr) {
                         ${st.unit === 'time'
                             ? numField('minutes', st.minutes, 5, 240, 5, 'мин', 'Дистанция', 'Длительность гонки в минутах')
                             : numField('laps', st.laps, 3, 200, 1, 'кр', 'Дистанция', 'Кругов в гонке')}`}
+                        <div class="strat-len-foot">
+                            <span class="strat-len-cal">${hasCalLen ? `Из календаря: ${esc(fmtLen(calLen))}` : 'В календаре длины нет — задайте вручную'}</span>
+                            <span class="strat-len-actions">
+                                ${curSrc !== 'calendar' ? `<button type="button" class="strat-len-reset" onclick="resetStrategyLen(${id}, event)">Сбросить</button>` : ''}
+                                ${hasCalLen ? `<button type="button" class="strat-len-done" onclick="toggleStrategyLenEdit(${id}, event)">Готово</button>` : ''}
+                            </span>
+                        </div>`}
                     </div>
                     <div class="strat-group">
                         <div class="strat-group-title help" title="Ориентиры: GT3 — бак 100–120 л, расход 2.5–3.8 л/кр · прототипы — 75–95 л, 3.5–5.5 л/кр">${icon('gauge')} Топливо</div>
-                        <label class="strat-num" title="Средний круг в гонном темпе, например 2:00.000">
+                        <div class="strat-num strat-lap${lapNeed ? ' need' : ''}" title="Средний круг в гонном темпе: минуты и секунды, например 2 и 00.000">
                             <span class="strat-lbl">Темп круга</span>
-                            <span class="strat-input"><input type="text" inputmode="decimal" aria-label="Темп круга" placeholder="2:00.000" value="${st.lapTime ? esc(st.lapTime) : ''}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, 'lapTime', this.value, this)"></span>
-                        </label>
-                        ${numField('fpl', st.fpl, 0.5, 8, 0.05, 'л/кр', 'Расход', 'Расход топлива на круг, литров — из HUD/MFD после 3–5 чистых кругов в тренировке')}
+                            <span class="strat-input strat-lap-input">
+                                <input type="text" inputmode="numeric" data-strat-field="lapTime" data-lap-part="min" aria-label="Темп круга: минуты" placeholder="0" maxlength="2" value="${esc(lapParts.min)}" onclick="event.stopPropagation()" oninput="onStrategyLapPart(${id}, 'min', this.value, this)" onblur="normalizeStrategyLap(${id}, this)">
+                                <span class="strat-lap-sep" aria-hidden="true">:</span>
+                                <input type="text" inputmode="decimal" data-strat-field="lapSec" data-lap-part="sec" aria-label="Темп круга: секунды" placeholder="00.000" maxlength="6" value="${esc(lapParts.sec)}" onclick="event.stopPropagation()" oninput="onStrategyLapPart(${id}, 'sec', this.value, this)" onblur="normalizeStrategyLap(${id}, this)">
+                            </span>
+                        </div>
+                        ${numField('fpl', st.fpl, 0.5, 8, 0.05, 'л/кр', 'Расход', 'Расход топлива на круг, литров — из HUD/MFD после 3–5 чистых кругов в тренировке', fplNeed)}
                         ${numField('tank', st.tank, 10, 150, 1, 'л', 'Бак', 'Бак, литров — в iRacing: Гараж → вкладка Fuel. Значение запомнится для машины')}
-                        ${numField('tankPct', st.tankPct, 50, 100, 5, '%', 'Лимит', 'Ограничение бака серии (BoP), % от полного бака. Значение запомнится для серии')}
                         ${seriesFixed ? numField('startFuel', st.startFuel, 0, Math.max(10, Math.ceil(Number(st.tank) || 110)), 1, 'л', 'Старт', 'Стартовая загрузка для Fixed серии: обычно меньше полного бака, чтобы машина была легче. Значение запомнится для серии') : ''}
                         ${numField('reserve', st.reserve, 0, 5, 1, 'кр', 'Запас', 'Запас сверх дистанции: формейшн-круг, сейфти-кар, круг охлаждения, разброс расхода. Спринт — 1 круг, длинные гонки — 2–3. 0 — без запаса')}
-                        ${numField('pitLoss', st.pitLoss, 10, 60, 1, 'с', 'Пит-лейн', 'Потеря на пит-лейне: въезд, стоп у боксов, выезд — без заправки')}
-                        ${numField('refuelRate', st.refuelRate, 1, 6, 0.1, 'л/с', 'Залив', 'Скорость заправки, литров в секунду — сверьте с симом для своей машины. Время заправки = долив / скорость')}
-                        ${seg('Шины на стопе',
-                            segBtn(st.pitTires !== 'sequential', `setStrategyPitTires(${id}, 'together')`, 'Вместе', 'Шины меняют параллельно заправке — стоп по более долгой операции')
-                            + segBtn(st.pitTires === 'sequential', `setStrategyPitTires(${id}, 'sequential')`, 'По очереди', 'Сначала заправка, потом шины — стоп дольше'))}
                         ${seg('Режим',
                             segBtn(st.mode === 'balanced', `setStrategyMode(${id}, 'balanced')`, 'Сбалансированно', 'Как есть: по вашим темпу и расходу')
                             + segBtn(st.mode === 'save', `setStrategyMode(${id}, 'save')`, 'Экономия', 'Экономия: расход −3%, круг +2% — меньше стопов')
                             + segBtn(st.mode === 'aggressive', `setStrategyMode(${id}, 'aggressive')`, 'Агрессивно', 'Агрессивно: расход +3%, круг −2% — машина легче, стопов больше'))}
+                        <details class="strat-extra"${extraOpen ? ' open' : ''} ontoggle="setStrategyExtraOpen(${id}, this.open)">
+                            <summary>${icon('chevron-down')} Ещё настройки <small>лимит бака, пит-стоп</small></summary>
+                            <div class="strat-extra-body">
+                                ${numField('tankPct', st.tankPct, 50, 100, 5, '%', 'Лимит', 'Ограничение бака серии (BoP), % от полного бака. Значение запомнится для серии')}
+                                ${numField('pitLoss', st.pitLoss, 10, 60, 1, 'с', 'Пит-лейн', 'Потеря на пит-лейне: въезд, стоп у боксов, выезд — без заправки')}
+                                ${numField('refuelRate', st.refuelRate, 1, 6, 0.1, 'л/с', 'Залив', 'Скорость заправки, литров в секунду — сверьте с симом для своей машины. Время заправки = долив / скорость')}
+                                ${seg('Шины на стопе',
+                                    segBtn(st.pitTires !== 'sequential', `setStrategyPitTires(${id}, 'together')`, 'Вместе', 'Шины меняют параллельно заправке — стоп по более долгой операции')
+                                    + segBtn(st.pitTires === 'sequential', `setStrategyPitTires(${id}, 'sequential')`, 'По очереди', 'Сначала заправка, потом шины — стоп дольше'))}
+                            </div>
+                        </details>
                     </div>
                     <div class="strat-group">
                         <div class="strat-group-title">${icon('circle-dot')} Шины <small>необязательно</small></div>
@@ -790,6 +986,85 @@ function raceLapsOf(len, lapTimeStr) {
         return isFinite(lt) && lt > 0 ? Math.ceil(len.minutes * 60 / lt) : null;
     }
     return null;
+}
+
+// Раскрыть/свернуть редактор дистанции в карточке.
+export function toggleStrategyLenEdit(id, ev) {
+    if (ev) ev.stopPropagation();
+    const n = Number(id);
+    if (strategyLenEditIds.has(n)) strategyLenEditIds.delete(n); else strategyLenEditIds.add(n);
+    rerenderPreservingView();
+}
+
+// Сбросить дистанцию к календарной: убрать правку сессии и память серии/трассы.
+export function resetStrategyLen(id, ev) {
+    if (ev) ev.stopPropagation();
+    const sess = store.sessions.find(x => Number(x.id) === Number(id));
+    if (!sess) return;
+    if (sess.strategy) {
+        delete sess.strategy.unit;
+        delete sess.strategy.laps;
+        delete sess.strategy.minutes;
+    }
+    const key = lenKey(sess);
+    if (key && lenMemory[key]) {
+        delete lenMemory[key];
+        saveLenMemory(lenMemory);
+    }
+    strategyLenEditIds.delete(Number(id));
+    saveSessions();
+    rerenderPreservingView();
+}
+
+// Фокус на поле стратегии из чеклиста пустого состояния.
+export function focusStrategyField(id, field, ev) {
+    if (ev) ev.stopPropagation();
+    const n = Number(id);
+    const item = document.querySelector(`.session-item[data-session-id="${n}"]`);
+    if (!item) return;
+    const findInput = () => item.querySelector(`.sd-strategy input[data-strat-field="${field}"]`);
+    const focus = () => {
+        const input = findInput();
+        if (!input) return;
+        input.focus();
+        if (input.select) input.select();
+        input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    if (!findInput() && !strategyLenEditIds.has(n)) {
+        // Дистанция показана компактной строкой — раскрываем редактор и фокусируем поле.
+        strategyLenEditIds.add(n);
+        rerenderPreservingView();
+        requestAnimationFrame(focus);
+        return;
+    }
+    focus();
+}
+
+// Запомнить раскрытость «Ещё настроек» между перерисовками.
+export function setStrategyExtraOpen(id, open) {
+    const n = Number(id);
+    if (open) strategyExtraOpenIds.add(n); else strategyExtraOpenIds.delete(n);
+}
+
+// Подсветка пустого/невалидного обязательного поля при живом вводе.
+// В спринте темп и расход не обязательны — не подсвечиваем.
+function isSprintRow(row) {
+    const root = row && row.closest('.sd-strategy');
+    return !!(root && root.dataset.sprint === '1');
+}
+function syncStrategyNeed(row, field, value) {
+    if (!row) return;
+    if (isSprintRow(row)) {
+        row.classList.remove('need');
+        return;
+    }
+    if (field === 'lapTime') {
+        const t = parseLapTime(value);
+        row.classList.toggle('need', !(isFinite(t) && t > 0));
+    } else if (field === 'fpl') {
+        const n = Number(String(value ?? '').replace(',', '.'));
+        row.classList.toggle('need', !(isFinite(n) && n > 0));
+    }
 }
 
 // Сменить форму блока «Шины»: пресеты словами или точные значения.
@@ -883,6 +1158,59 @@ export function copyStrategyPlan(id) {
         .then(() => showToast('План скопирован'), () => showToast('Не удалось скопировать'));
 }
 
+// Темп круга: два поля «мин» и «сек.доли». Пишем оба значения в lapTime
+// («M:SS.mmm»), не перерисовывая карточку и не сбрасывая фокус.
+export function onStrategyLapPart(id, part, value, el) {
+    const row = el && el.closest('.strat-lap');
+    if (!row) return;
+    const minEl = row.querySelector('[data-lap-part="min"]');
+    const secEl = row.querySelector('[data-lap-part="sec"]');
+    if (!minEl || !secEl) return;
+    const raw = String(value ?? '');
+    const colon = raw.indexOf(':');
+    if (colon >= 0) {
+        // Вставили «1:23.456» или набрали двоеточие — раскладываем на части.
+        const before = raw.slice(0, colon);
+        const after = raw.slice(colon + 1);
+        minEl.value = cleanLapPart('min', before);
+        if (after) secEl.value = cleanLapPart('sec', after);
+        if (!after && part === 'min') {
+            requestAnimationFrame(() => { secEl.focus(); secEl.select(); });
+        }
+    } else {
+        const clean = cleanLapPart(part, raw);
+        if (clean !== raw) {
+            el.value = clean;
+            try { el.setSelectionRange(clean.length, clean.length); } catch (_) { /* noop */ }
+        }
+    }
+    const lap = makeLapTime(minEl.value, secEl.value);
+    onStrategyInput(id, 'lapTime', lap, null);
+    row.classList.toggle('need', !isSprintRow(row) && !(parseLapTime(lap) > 0));
+}
+
+// Потеря фокуса: нормализуем части (0 и 83.456 → 1 и 23.456) и дополняем нулями.
+export function normalizeStrategyLap(id, el) {
+    const row = el && el.closest('.strat-lap');
+    if (!row) return;
+    const sess = store.sessions.find(x => Number(x.id) === Number(id));
+    const lap = sess && sess.strategy ? sess.strategy.lapTime : '';
+    const t = parseLapTime(lap);
+    if (!isFinite(t) || !(t > 0)) {
+        row.classList.toggle('need', !isSprintRow(row));
+        return;
+    }
+    const p = lapTimeParts(t);
+    const minEl = row.querySelector('[data-lap-part="min"]');
+    const secEl = row.querySelector('[data-lap-part="sec"]');
+    if (minEl) minEl.value = p.min;
+    if (secEl) secEl.value = p.sec;
+    const canon = makeLapTime(p.min, p.sec);
+    if (canon !== lap) onStrategyInput(id, 'lapTime', canon, null);
+    row.classList.toggle('need', false);
+}
+
+
 // Ввод полей стратегии: сохраняем в заезд и пересчитываем результат на месте,
 // без перерисовки списка — иначе теряется фокус ввода.
 // el — source input: синхронизирует пару «слайдер ↔ число» и применяет маску темпа.
@@ -895,6 +1223,19 @@ export function onStrategyInput(id, field, value, el) {
     // Ручная правка дистанции фиксирует единицы (для хитов — считаем как круги)
     if (field === 'laps') sess.strategy.unit = sess.strategy.unit === 'time' ? 'time' : 'laps';
     if (field === 'minutes') sess.strategy.unit = 'time';
+    // Дистанция запоминается по серии и трассе — подставится в других заездах.
+    if (field === 'laps' || field === 'minutes') {
+        const key = lenKey(sess);
+        if (key) {
+            const n = Number(v.replace(',', '.'));
+            if (isFinite(n) && n > 0) {
+                lenMemory[key] = field === 'minutes' ? { unit: 'time', minutes: n } : { unit: 'laps', laps: n };
+            } else {
+                delete lenMemory[key];
+            }
+            saveLenMemory(lenMemory);
+        }
+    }
     // Глобальная память: темп/расход/бак — по паре «машина + трасса»,
     // бак — по машине, старт и лимит бака — по Fixed серии.
     if (field === 'lapTime' || field === 'fpl' || field === 'tank') {
@@ -947,20 +1288,23 @@ export function onStrategyInput(id, field, value, el) {
     // Синхронизация соседних вводов строки (для полей из нескольких инпутов).
     if (el) {
         const row = el.closest('.strat-num, .strat-row');
-        if (row) row.querySelectorAll('input').forEach(i => {
-            if (i !== el) i.value = v;
-        });
-    }
-    // Живой пересчёт подсказки «хватит ли комплекта»
-    if (field === 'wear' || field === 'minGrip') {
-        const hint = document.getElementById(`stratTire-${Number(id)}`);
-        if (hint) hint.innerHTML = tireLifeHint(sess.strategy.wear, sess.strategy.minGrip, raceLapsOf(strategyLen(sess, trackLenStr), sess.strategy.lapTime));
+        if (row) {
+            row.querySelectorAll('input').forEach(i => {
+                if (i !== el) i.value = v;
+            });
+            syncStrategyNeed(row, field, v);
+        }
     }
     const trackLenStr = (() => {
         const s = findSeriesForSession(sess);
         const t = s && sess.week ? (s.tracks || []).find(x => x.week === sess.week) : null;
         return t ? t.length : '';
     })();
+    // Живой пересчёт подсказки «хватит ли комплекта»
+    if (field === 'wear' || field === 'minGrip') {
+        const hint = document.getElementById(`stratTire-${Number(id)}`);
+        if (hint) hint.innerHTML = tireLifeHint(sess.strategy.wear, sess.strategy.minGrip, raceLapsOf(strategyLen(sess, trackLenStr), sess.strategy.lapTime));
+    }
     const res = document.getElementById(`stratRes-${Number(id)}`);
     if (res) res.innerHTML = strategyResultsHtml(sess, trackLenStr);
 }
@@ -978,7 +1322,10 @@ export function onStrategyStep(id, field, dir, min, max, step, el) {
     onStrategyInput(id, field, String(v), null);
     if (el) {
         const row = el.closest('.strat-num');
-        if (row) row.querySelectorAll('input').forEach(i => { i.value = String(v); });
+        if (row) {
+            row.querySelectorAll('input').forEach(i => { i.value = String(v); });
+            syncStrategyNeed(row, field, String(v));
+        }
     }
 }
 

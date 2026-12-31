@@ -200,7 +200,12 @@ export function fuelPlan(len, inp) {
             sets,
             // Цель по расходу, чтобы убрать один стоп: стинтов станет stops,
             // длина каждого ceil(L/S); на каждом нужно (длина + запас) топлива.
-            saveTarget: stops > 0 ? tank / (Math.ceil(p.laps / stops) + reserve) : null,
+            // Fixed: первый стинт ограничен стартовым топливом, остальные — полным баком.
+            saveTarget: stops > 0
+                ? (fixedStart != null
+                    ? (Math.min(fixedStart, tank) + (stops - 1) * tank) / (p.laps + stops * reserve)
+                    : tank / (Math.ceil(p.laps / stops) + reserve))
+                : null,
             pitTimeTotal: stints.reduce((a, s) => a + s.pitTime, 0),
         };
     });
@@ -216,7 +221,10 @@ export function fuelPlan(len, inp) {
     const first = per.find(p => p.stops > 0);
     if (first) {
         const ideal = first.stints[0].to;
-        const to = Math.min(stintMax, Math.max(1, first.laps - 1));
+        // Верхняя граница окна — реальный максимум первого стинта: у Fixed он
+        // ограничен стартовым топливом (firstCap), а не только полным баком.
+        const firstMax = Math.min(firstCap, stintMax);
+        const to = Math.min(firstMax, Math.max(1, first.laps - 1));
         pitWindow = {
             from: Math.max(1, first.laps - first.stops * stintMax),
             to,

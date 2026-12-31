@@ -511,3 +511,29 @@ export function saveTankLimitMemory(map) {
         localStorage.setItem('iracing_tanklimit_v1', JSON.stringify(map || {}));
     } catch (e) { /* ignore */ }
 }
+
+// Память дистанции заезда по серии и трассе: { 'категория::серия::трасса': { unit, laps?, minutes? } }.
+export function loadLenMemory() {
+    try {
+        const raw = localStorage.getItem('iracing_stratlen_v1');
+        const parsed = raw ? JSON.parse(raw) : null;
+        const out = {};
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            Object.entries(parsed).forEach(([key, v]) => {
+                if (!key || !v || typeof v !== 'object' || Array.isArray(v)) return;
+                const unit = v.unit === 'time' ? 'time' : 'laps';
+                const val = Number(unit === 'time' ? v.minutes : v.laps);
+                if (isFinite(val) && val > 0) {
+                    out[key] = unit === 'time' ? { unit: 'time', minutes: val } : { unit: 'laps', laps: val };
+                }
+            });
+        }
+        return out;
+    } catch (e) { return {}; }
+}
+
+export function saveLenMemory(map) {
+    try {
+        localStorage.setItem('iracing_stratlen_v1', JSON.stringify(map || {}));
+    } catch (e) { /* ignore */ }
+}

@@ -50,6 +50,41 @@ export function run(plan = fuelPlan, dist = distributeStints) {
             { lapTime: 90, fpl: 3, tank: 100, reserve: 1, startFuel: 30, pitLoss: 20 });
         ok(fp && fp.per[0].stints[0].laps <= 9, 'Fixed: первый стинт ≤ floor(S0/c − r)');
         ok(fp && fp.per[0].stints.every(s => s.endFuel >= 3 - 1e-6), 'Fixed: инвариант запаса');
+        // Окно первого пита не может выходить за максимум первого стинта Fixed.
+        ok(fp && fp.pitWindow && fp.pitWindow.to <= 9, 'Fixed: окно пита ≤ лимита старта');
+        ok(fp && fp.pitWindow && fp.pitWindow.from === 8 && fp.pitWindow.to === 9 && fp.pitWindow.ideal === 9,
+            'Fixed: окно пита 8–9, идеал 9');
+    }
+    // Open: стартовое топливо не задано — полный бак и равномерная разбивка.
+    {
+        const fp = plan({ kind: 'laps', laps: 40 },
+            { lapTime: 90, fpl: 3, tank: 100, reserve: 1, pitLoss: 20 });
+        ok(fp && fp.totalStops === 1, 'Open: один стоп');
+        ok(fp && fp.per[0].stints[0].laps === 20, 'Open: равномерные стинты 20/20');
+        ok(fp && fp.pitWindow && fp.pitWindow.from === 8 && fp.pitWindow.to === 32 && fp.pitWindow.ideal === 20,
+            'Open: окно пита 8–32, идеал 20');
+    }
+    // Open с большим стартовым топливом не отличается от полного бака;
+    // startFuel=0 в модели означает «не задано» (полный бак).
+    {
+        const base = { lapTime: 90, fpl: 3, tank: 100, reserve: 1, pitLoss: 20 };
+        const open = plan({ kind: 'laps', laps: 40 }, base);
+        const bigStart = plan({ kind: 'laps', laps: 40 }, { ...base, startFuel: 120 });
+        const zeroStart = plan({ kind: 'laps', laps: 40 }, { ...base, startFuel: 0 });
+        ok(open && bigStart && bigStart.totalStops === open.totalStops
+            && JSON.stringify(bigStart.per[0].stints.map(s => s.laps)) === JSON.stringify(open.per[0].stints.map(s => s.laps)),
+            'Fixed с полным стартом = Open');
+        ok(open && zeroStart && zeroStart.totalStops === open.totalStops
+            && zeroStart.per[0].stints[0].laps === open.per[0].stints[0].laps,
+            'startFuel=0 = Open (полный бак)');
+    }
+    // Fixed в таймовой гонке: первый стинт ограничен стартом, круги считаются с учётом стопа.
+    {
+        const fp = plan({ kind: 'time', minutes: 30 },
+            { lapTime: 90, fpl: 3, tank: 100, reserve: 1, startFuel: 30, pitLoss: 20 });
+        ok(fp && fp.per[0].stints[0].laps <= 9, 'Fixed time: первый стинт ≤ лимита старта');
+        ok(fp && fp.per[0].stints.every(s => s.endFuel >= 3 - 1e-6), 'Fixed time: инвариант запаса');
+        ok(fp && fp.raceTime <= 1800 && fp.raceTime + 90 > 1800, 'Fixed time: круги с учётом стопа');
     }
     // «Агрессивно» без принудительного +1: стопов не больше, чем у balanced.
     {

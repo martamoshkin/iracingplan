@@ -330,11 +330,14 @@ function sprintPlanHtml(len) {
 function strategyResultsHtml(session, trackLenStr) {
     const st = strategyOf(session, trackLenStr, strategyFallbackTank(session));
     const len = strategyLen(session, trackLenStr);
-    const line = (ic, html) => `<div class="strat-dl">${icon(ic)}<span>${html}</span></div>`;
+    const line = (ic, html) => `<div class="strat-dl">${icon(ic)}<span class="dl-body">${html}</span></div>`;
     if (!len) return strategyEmptyHtml(session, st, null, trackLenStr);
-    if (isSprintRace(len)) return sprintPlanHtml(len);
     const lapTime = parseLapTime(st.lapTime);
-    if (!isFinite(lapTime) || !(Number(st.fpl) > 0)) {
+    const hasInputs = isFinite(lapTime) && lapTime > 0 && Number(st.fpl) > 0;
+    // Спринт без заполненных полей — сразу показываем готовый план без остановок.
+    // Если же пользователь задал темп/расход, считаем как обычно, чтобы правки влияли на план.
+    if (isSprintRace(len) && !hasInputs) return sprintPlanHtml(len);
+    if (!hasInputs) {
         return strategyEmptyHtml(session, st, len, trackLenStr);
     }
     // Темп меньше 10 с на круг невозможен: почти наверняка перепутаны секунды и доли.
@@ -481,12 +484,20 @@ function strategyResultsHtml(session, trackLenStr) {
     }
     for (const p of fp.per) {
         if (p.stops === 0) {
-            details += line('circle-check', `Заправьте ~${Math.ceil(p.stints[0].fill)} л${reserveN ? ` (запас ${reserveTxt})` : ''} — больше не нужно.`);
+            details += line('circle-check',
+                `<span class="dl-chip">Заправьте <b>~${Math.ceil(p.stints[0].fill)} л</b></span>`
+                + (reserveN ? `<span class="dl-chip">Запас <b>${reserveTxt}</b></span>` : '')
+                + `<span>— больше не нужно.</span>`);
         } else {
-            const refills = p.stints.slice(1).map(s => `${Math.ceil(s.refill)} л`).join(' / ');
-            details += line('gauge', `Старт ~${Math.ceil(p.stints[0].fill)} л, доливы ${refills}${reserveN ? ` · запас ${reserveTxt}` : ''}.`);
+            const refills = p.stints.slice(1)
+                .map(s => `<b>${Math.ceil(s.refill)} л</b>`)
+                .join('<span class="dl-slash">/</span>');
+            details += line('gauge',
+                `<span class="dl-chip">Старт <b>~${Math.ceil(p.stints[0].fill)} л</b></span>`
+                + `<span class="dl-chip">Доливы ${refills}</span>`
+                + (reserveN ? `<span class="dl-chip">Запас <b>${reserveTxt}</b></span>` : ''));
             if (fp.mode === 'aggressive') {
-                details += line('info', `«Агрессивно» — меньше веса, больше расход.`);
+                details += line('info', `<span>«Агрессивно» — меньше веса, больше расход.</span>`);
             }
             // Целевой расход: показываем, только если он реально убирает стоп
             // (0.9·c ≤ цель < c и с учётом лимита шин и стартового топлива Fixed стопов станет меньше).
@@ -496,18 +507,30 @@ function strategyResultsHtml(session, trackLenStr) {
                 const trialPart = trial && trial.per[idx];
                 const stopsT = trialPart ? trialPart.stops : p.stops;
                 if (stopsT < p.stops) {
-                    details += line('sparkles', `Цель по расходу ≤ ${p.saveTarget.toFixed(2)} л/кр (сейчас ${fp.fpl.toFixed(2)}) — уберёт стоп.`);
+                    details += line('sparkles',
+                        `<span class="dl-chip dl-accent">Цель по расходу <b>≤ ${p.saveTarget.toFixed(2)} л/кр</b></span>`
+                        + `<span>(сейчас <b>${fp.fpl.toFixed(2)}</b>)</span>`
+                        + `<span>— уберёт стоп.</span>`);
                 }
             }
         }
     }
     if (tp) {
         if (tireChanges === 0) {
-            details += line('circle-check', `Шины без смен — порог ${st.minGrip} % достигается на ${tp.stintLaps}-м круге.`);
+            details += line('circle-check',
+                `<span>Шины без смен</span><span class="dl-sep">·</span>`
+                + `<span class="dl-chip">Порог <b>${st.minGrip} %</b></span>`
+                + `<span>достигается на <b>${tp.stintLaps}-м</b> круге.</span>`);
         } else if (tireChanges === fp.totalStops) {
-            details += line('refresh-cw', `Шины на каждом стопе — держат ${kr(tp.stintLaps)}, комплектов ${fp.totalSets}.`);
+            details += line('refresh-cw',
+                `<span>Шины на каждом стопе</span><span class="dl-sep">·</span>`
+                + `<span class="dl-chip">Держат <b>${kr(tp.stintLaps)}</b></span>`
+                + `<span class="dl-chip">Комплектов <b>${fp.totalSets}</b></span>`);
         } else {
-            details += line('refresh-cw', `Шины не на каждом стопе — ${tireChanges} из ${fp.totalStops}, комплектов ${fp.totalSets}.`);
+            details += line('refresh-cw',
+                `<span>Шины не на каждом стопе</span><span class="dl-sep">·</span>`
+                + `<span class="dl-chip"><b>${tireChanges}</b> из <b>${fp.totalStops}</b></span>`
+                + `<span class="dl-chip">Комплектов <b>${fp.totalSets}</b></span>`);
         }
         const life = tireLifeLaps(st);
         if (isFinite(life) && life < Math.floor(fp.tankLaps) - reserveN) {
@@ -515,7 +538,10 @@ function strategyResultsHtml(session, trackLenStr) {
             const stopsFuel = Math.ceil(fp.totalLaps / nFuel) - 1;
             const needLife = Math.ceil(fp.totalLaps / (stopsFuel + 1));
             if (stopsFuel < fp.totalStops && needLife - life <= 2) {
-                details += line('sparkles', `${stopsFuel} стопа вместо ${fp.totalStops}: дотяньте шины до ${needLife} кр — экономия ~${fmtDelta(fp.pitLoss + TIRE_CHANGE_LOSS)}.`);
+                details += line('sparkles',
+                    `<span class="dl-chip dl-accent"><b>${stopsFuel}</b> стопа вместо <b>${fp.totalStops}</b></span>`
+                    + `<span>дотяните шины до <b>${needLife} кр</b></span>`
+                    + `<span class="dl-chip">Экономия <b>~${fmtDelta(fp.pitLoss + TIRE_CHANGE_LOSS)}</b></span>`);
             }
         }
     }
@@ -844,19 +870,19 @@ function sessionStrategyHtml(session, trackLenStr) {
     const extraOpen = strategyExtraOpenIds.has(id);
     // Числовое поле с кнопками − / +: единица внутри поля, шаг как у прежнего слайдера.
     const numField = (field, val, min, max, step, unit, label, title, need = false) => `
-        <label class="strat-num${need ? ' need' : ''}" title="${title}">
+        <div class="strat-num${need ? ' need' : ''}" title="${title}">
             <span class="strat-lbl">${label}</span>
             <span class="num-ctl">
                 <button type="button" class="num-btn" aria-label="${label}: меньше" onclick="onStrategyStep(${id}, '${field}', -1, ${min}, ${max}, ${step}, this)">${icon('minus')}</button>
                 <span class="strat-input"><input type="number" inputmode="decimal" data-strat-field="${field}" aria-label="${label}" value="${val === '' || val == null ? '' : val}" step="${step}" min="${min}" max="${max}" onclick="event.stopPropagation()" oninput="onStrategyInput(${id}, '${field}', this.value, this)"><i>${unit}</i></span>
                 <button type="button" class="num-btn" aria-label="${label}: больше" onclick="onStrategyStep(${id}, '${field}', 1, ${min}, ${max}, ${step}, this)">${icon('plus')}</button>
             </span>
-        </label>`;
+        </div>`;
     const seg = (label, items) => `
-        <label class="strat-num" title="${label}">
+        <div class="strat-num" title="${label}">
             <span class="strat-lbl">${label}</span>
             <span class="strat-seg" role="group" aria-label="${label}">${items}</span>
-        </label>`;
+        </div>`;
     const segBtn = (on, onclick, text, title) => `<button type="button" class="strat-seg-btn${on ? ' on' : ''}" title="${title || ''}" onclick="${onclick}">${text}</button>`;
     return `
         <div class="sd-strategy" data-sprint="${sprint ? '1' : '0'}" onclick="event.stopPropagation()">
@@ -1316,16 +1342,18 @@ export function onStrategyStep(id, field, dir, min, max, step, el) {
     if (!sess) return;
     if (!sess.strategy) sess.strategy = {};
     const minN = Number(min), maxN = Number(max), stepN = Number(step) || 1;
-    const cur = Number(String(sess.strategy[field] ?? '').replace(',', '.'));
+    const row = el && el.closest('.strat-num');
+    const shown = row && row.querySelector('input');
+    // Берём текущее значение из поля (там может быть бак по умолчанию/из памяти),
+    // иначе — из сохранённых настроек; пустое поле стартует от min/max.
+    const rawCur = shown && shown.value !== '' ? shown.value : (sess.strategy[field] ?? '');
+    const cur = Number(String(rawCur).replace(',', '.'));
     const base = isFinite(cur) ? cur : (dir > 0 ? minN : maxN);
     const v = Math.round(Math.min(maxN, Math.max(minN, base + dir * stepN)) * 1000) / 1000;
     onStrategyInput(id, field, String(v), null);
-    if (el) {
-        const row = el.closest('.strat-num');
-        if (row) {
-            row.querySelectorAll('input').forEach(i => { i.value = String(v); });
-            syncStrategyNeed(row, field, String(v));
-        }
+    if (row) {
+        row.querySelectorAll('input').forEach(i => { i.value = String(v); });
+        syncStrategyNeed(row, field, String(v));
     }
 }
 

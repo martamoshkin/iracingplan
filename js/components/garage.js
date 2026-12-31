@@ -1,13 +1,12 @@
 // Вкладки «Мой гараж»: машины, трассы и лицензии.
 import { store, state } from '../core/store.js';
-import { LICENSE_ORDER, LICENSE_DISCIPLINES, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
+import { PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
 import { icon } from '../core/icons.js';
 import { esc, imgTag } from '../core/utils.js';
 import {
     learnedTracks,
     categoryBadgesHtml,
-    knowledgeControlHtml,
-    licenseRequiredText
+    knowledgeControlHtml
 } from '../domain/garage.js';
 
 function garageEmptyHtml() {
@@ -100,33 +99,5 @@ export function renderGarageTab() {
         return html || garageEmptyHtml();
     }
 
-    // Вкладка «Лицензии»: выбор имеющихся лицензий по дисциплинам
-    LICENSE_DISCIPLINES.forEach(d => {
-        const cur = store.licenses[d.id] || 'Rookie';
-        html += `
-            <div class="license-card">
-                <div class="license-head">
-                    <div>
-                        <div class="license-name">${icon(d.icon)} ${esc(d.name)}</div>
-                        <div class="license-desc">${esc(d.desc)}</div>
-                    </div>
-                    <div>
-                        <div class="license-current">Ваша лицензия: <b>${esc(licenseRequiredText(cur))}</b></div>
-                    </div>
-                </div>
-                <div class="license-classes">
-                    ${LICENSE_ORDER.map(c => `<button class="lic-btn ${c === cur ? 'active' : ''}" onclick="setLicense('${d.id}','${c}')">${esc(licenseRequiredText(c))}</button>`).join('')}
-                </div>
-            </div>
-        `;
-    });
-    html += `<div class="profile-note">
-        <b>Как это работает.</b> Планировщик считает серию доступной, если ваша лицензия не ниже требуемой iRacing
-        (например, с Class C доступны серии Rookie, D и C). У каждой дисциплины своя лицензия: Sports Car и Formula Car учитываются раздельно,
-        как в iRacing. Требования берутся из актуального расписания <code>schedule.json</code>.
-        <br><br>
-        <b>Хранение данных.</b> Лицензии, купленные машины и трассы, уровни знания трасс и план заездов сохраняются в <code>localStorage</code> этого браузера.
-        Состояние можно выгрузить в JSON кнопкой «Экспорт данных» и загрузить на другом устройстве.
-    </div>`;
-    return html;
+    return '';
 }

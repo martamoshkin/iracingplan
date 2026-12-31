@@ -41,14 +41,13 @@ const STEPS = [
         step: 'Шаг 1 из 5 · Гараж · Трассы',
         title: 'Отметьте трассы',
         text: 'Отметьте <b>купленные трассы</b> и задайте <b>уровень изученности</b> — от этого зависят статус «Готово к заезду», подсказки подготовки и рекомендации.',
-        primary: 'К лицензиям',
-        onPrimary: () => setGarageTab('licenses')
+        primary: 'Далее'
     },
     {
-        target: '#modalOverlay .modal',
+        target: '#modalOverlay .modal-license-bar',
         step: 'Шаг 1 из 5 · Гараж · Лицензии',
         title: 'Укажите лицензию',
-        text: 'Выберите <b>свою текущую лицензию</b> для каждой категории. Приложение предупредит, если серия требует более высокий допуск, и отфильтрует подбор.',
+        text: 'В шапке гаража выберите <b>свою текущую лицензию</b> для каждой дисциплины — она действует на обеих вкладках. Приложение предупредит, если серия требует более высокий допуск, и отфильтрует подбор.',
         primary: 'Готово',
         onPrimary: () => closePicker()
     },
@@ -168,7 +167,7 @@ function reposition() {
     const m = 10; // отступ карточки от края экрана
 
     if (!st.target) {
-        hl.classList.add('centered');
+        centerHighlight();
         const r = tip.getBoundingClientRect();
         tip.style.left = `${Math.max(m, (vw - r.width) / 2)}px`;
         tip.style.top = `${Math.max(m, (vh - r.height) / 2)}px`;
@@ -177,7 +176,7 @@ function reposition() {
 
     const el = document.querySelector(st.target);
     if (!el) { // цель не найдена — просто по центру
-        hl.classList.add('centered');
+        centerHighlight();
         const r = tip.getBoundingClientRect();
         tip.style.left = `${Math.max(m, (vw - r.width) / 2)}px`;
         tip.style.top = `${Math.max(m, (vh - r.height) / 2)}px`;
@@ -203,6 +202,15 @@ function reposition() {
     left = Math.min(Math.max(m, left), vw - tr.width - m);
     tip.style.top = `${top}px`;
     tip.style.left = `${left}px`;
+}
+
+// Сбросить геометрию подсветки, чтобы не осталось незатемнённого «окна» от прошлого шага.
+function centerHighlight() {
+    hl.classList.add('centered');
+    hl.style.top = '';
+    hl.style.left = '';
+    hl.style.width = '';
+    hl.style.height = '';
 }
 
 // Дать анимациям/перерисовке отработать, при необходимости проскроллить цель в зону видимости.

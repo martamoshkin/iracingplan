@@ -6,6 +6,7 @@ export const toast = document.getElementById('toast');
 export const overlay = document.getElementById('modalOverlay');
 export const modalGrid = document.getElementById('modalGrid');
 export const modalFilters = document.getElementById('modalFilters');
+export const modalLicenseBar = document.getElementById('modalLicenseBar');
 export const modalTitle = document.getElementById('modalTitle');
 export const modalSubtitle = document.getElementById('modalSubtitle');
 export const searchInput = document.getElementById('searchInput');

@@ -69,7 +69,11 @@ body.light .cal-sel-chip {
 }
 body.light .cal-cell { background: rgba(255, 255, 255, 0.55); }
 body.light .cal-slots-empty { background: #f4f5f8; border-color: rgba(0, 0, 0, 0.12); }
+body.light .cal-dv-slots { background: #f4f5f8; border-color: rgba(0, 0, 0, 0.12); }
 body.light .cal-slot.own { background: rgba(14, 116, 144, 0.08); border-color: rgba(14, 116, 144, 0.35); }
+body.light .cal-slot.busy,
+body.light .cal-slot.busy:hover { background: #eef0f3; border-color: rgba(0, 0, 0, 0.1); color: #9ca3af; }
+body.light .cal-slot.busy .ico { color: #9ca3af; }
 body.light .cal-cell.other-month { background: transparent; }
 body.light .cal-cell.today { background: rgba(220, 38, 38, 0.06); }
 body.light .cal-day-head { color: var(--text-muted); }
@@ -134,6 +138,7 @@ body.light .cal-avail-label { color: #16a34a; }
 body.light .calendar-avail b { color: #166534; }
 body.light .cal-avail-link { color: #15803d; border-color: rgba(22, 163, 74, 0.4); }
 body.light .cal-avail-link:hover { color: #166534; background: rgba(22, 163, 74, 0.12); }
+body.light .cal-avail-slots { border-top-color: rgba(15, 23, 42, 0.12); }
 
 /* ── Кнопка «Подобрать заезд» и другие btn-chip ────────────────── */
 body.light .btn-chip {

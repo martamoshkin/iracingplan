@@ -4,10 +4,11 @@ import { PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../../core/config.js';
 import { esc, todayIso, isoLocal, getNoun, isDateInTrackWeek, isTrackWeekClosed, formatWeekRange, imgTag } from '../../core/utils.js';
 import { getCurrentSeries, getCurrentCar, getSeriesImage } from '../../domain/schedule.js';
 import { formatRaceLength } from '../../domain/recommendations.js';
+import { icon } from '../../core/icons.js';
 import { getTrackBase, licenseRequiredText } from '../../domain/garage.js';
 import { iracingWeekStart } from './calendarDates.js';
 
-export function renderCalendarBanner(sessions, availTrack) {
+export function renderCalendarBanner(sessions, availTrack, opts = {}) {
     const availEl = document.getElementById('calAvailInfo');
     if (!availEl) return;
     if (!availTrack) {
@@ -49,5 +50,9 @@ export function renderCalendarBanner(sessions, availTrack) {
                 (stagePlanned ? ` · запланировано ${stagePlanned} ${getNoun(stagePlanned, 'заезд', 'заезда', 'заездов')}` : '') + `</span>` +
             (facts.length ? `<span class="cal-avail-facts">${facts.join(' · ')}</span>` : '') +
         `</span></div>` +
-        `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>`;
+        `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>` +
+        (opts.daySlotsHtml ? `<div class="cal-avail-slots">
+            <div class="cal-dv-sub">${icon('clock')} Таймслоты серии</div>
+            ${opts.daySlotsHtml}
+        </div>` : '');
 }

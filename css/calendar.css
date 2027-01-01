@@ -72,6 +72,13 @@
 .cal-avail-track b { color: var(--text-main); font-weight: 600; }
 .cal-avail-meta { font-size: 0.8rem; color: var(--text-muted); }
 .cal-avail-facts { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.cal-avail-slots {
+    flex: 1 0 100%;
+    display: flex; flex-direction: column; gap: 0.55rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(74, 222, 128, 0.22);
+}
+.cal-avail-slots .cal-dv-sub .ico { color: #4ade80; }
 .calendar-avail b { color: #bbf7d0; font-weight: 600; }
 .cal-avail-link {
     margin-left: auto; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
@@ -401,6 +408,19 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 .cal-grid.dayview { display: block; }
 .cal-day-view { display: flex; flex-direction: column; gap: 0.7rem; }
 .cal-day-view.today .cal-dv-sessions .ca-empty { color: var(--cyan); opacity: 0.85; }
+.cal-dv-slots {
+    display: flex; flex-direction: column; gap: 0.55rem;
+    padding: 0.65rem 0.75rem 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border); border-radius: 10px;
+}
+.cal-dv-sub {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-muted);
+}
+.cal-dv-sub .ico { width: 14px; height: 14px; flex-shrink: 0; color: var(--cyan); }
+.cal-dv-sub-plan { margin-top: 0.15rem; }
 .cal-dv-sessions { display: flex; flex-direction: column; gap: 6px; }
 .cal-dv-planner {
     border: 1px solid var(--border); border-radius: 12px;
@@ -449,6 +469,12 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 }
 .cal-slot.own .ico { color: var(--cyan); }
 .cal-slot.own:hover { border-color: rgba(34, 211, 238, 0.5); background: rgba(34, 211, 238, 0.12); }
+.cal-slot.busy,
+.cal-slot.busy:hover {
+    color: var(--text-muted); background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border); opacity: 0.55; cursor: not-allowed;
+}
+.cal-slot.busy .ico { color: var(--text-muted); }
 .cal-slots-empty {
     display: flex; align-items: center; gap: 0.55rem;
     font-size: 0.9rem; line-height: 1.45; color: var(--text-muted);

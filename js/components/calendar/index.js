@@ -11,7 +11,7 @@ import { saveUiState, saveCalendarOpen, saveCalendarView } from '../../services/
 import { refreshTimeslots } from '../timeslots.js';
 import { iracingWeekStart, formatWeekLabelHtml } from './calendarDates.js';
 import { renderCalendarBanner } from './calendarBanner.js';
-import { renderCalendarDay } from './calendarDay.js';
+import { renderCalendarDay, renderDaySlots } from './calendarDay.js';
 import { renderCalendarWeek } from './calendarWeek.js';
 import { renderCalendarMonth } from './calendarMonth.js';
 
@@ -212,7 +212,10 @@ export function renderCalendar() {
     // Доступные для добавления дни недели выбранного этапа.
     const track = getCurrentTrack();
     const availTrack = (track && isIsoDate(track.date)) ? track : null;
-    renderCalendarBanner(sessions, availTrack);
+    // В дневном виде таймслоты выбранной серии показываем в карточке «Текущий выбор».
+    const dayIso = view === 'day' ? dayAnchorIso() : null;
+    const daySlots = dayIso ? renderDaySlots(dayIso, availTrack) : null;
+    renderCalendarBanner(sessions, availTrack, { daySlotsHtml: (daySlots && availTrack) ? daySlots.html : '' });
 
     // Диапазон отображаемых дней: месяц, неделя или один день.
     let start, days;
@@ -232,8 +235,7 @@ export function renderCalendar() {
     if (view === 'day') {
         grid.classList.add('dayview');
         if (wdRow) wdRow.style.display = 'none';
-        const iso = dayAnchorIso();
-        renderCalendarDay(grid, { iso, today, list: byDate.get(iso) || [], availTrack });
+        renderCalendarDay(grid, { iso: dayIso, today, list: byDate.get(dayIso) || [], availTrack, daySlots });
         return;
     }
     if (view === 'week') {

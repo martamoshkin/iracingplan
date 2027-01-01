@@ -44,9 +44,18 @@ export function calSetView(view) {
     ensureCalendarOpen();
     if (store.calendarView === view) { renderCalendar(); return; }
     store.calendarView = view;
-    if (view === 'week') store.weekCursor = weekAnchorIso();
-    if (view === 'day' && !isIsoDate(store.dayCursor)) store.dayCursor = weekAnchorIso();
+    if (view === 'week') {
+        store.weekCursor = isIsoDate(store.calendarSelected)
+            ? store.calendarSelected
+            : (isIsoDate(store.weekCursor) ? store.weekCursor : weekAnchorIso());
+    }
+    if (view === 'day') {
+        store.dayCursor = isIsoDate(store.calendarSelected)
+            ? store.calendarSelected
+            : (isIsoDate(store.dayCursor) ? store.dayCursor : weekAnchorIso());
+    }
     saveCalendarView();
+    saveUiState();
     renderCalendar();
 }
 
@@ -77,8 +86,7 @@ export function calShiftMonth(delta) {
         const base = parseIsoLocal(dayAnchorIso());
         if (isNaN(base.getTime())) return;
         base.setDate(base.getDate() + delta);
-        store.dayCursor = isoLocal(base);
-        renderCalendar();
+        calApplyDay(isoLocal(base));
         return;
     }
     if (store.calendarView === 'week') {
@@ -86,6 +94,7 @@ export function calShiftMonth(delta) {
         if (isNaN(base.getTime())) return;
         base.setDate(base.getDate() + delta * 7);
         store.weekCursor = isoLocal(base);
+        saveUiState();
         renderCalendar();
         return;
     }
@@ -93,6 +102,7 @@ export function calShiftMonth(delta) {
     if (!cursor) return;
     const d = new Date(cursor.year, cursor.month + delta, 1);
     store.calendarCursor = { year: d.getFullYear(), month: d.getMonth() };
+    saveUiState();
     renderCalendar();
 }
 
@@ -113,7 +123,10 @@ export function calGoToTrackWeek() {
     calApplyDay(track.date);
 }
 
-export function calApplyDay(iso) {
+// Единая точка выбора даты: поле ввода, курсоры видов и сохранение UI-состояния
+// всегда синхронизированы (пикер, календарь, сайдбар).
+export function applySelectedDate(iso) {
+    if (!iso || !isIsoDate(iso)) return;
     store.calendarSelected = iso;
     dateInput.value = iso;
     const p = iso.split('-').map(Number);
@@ -121,20 +134,19 @@ export function calApplyDay(iso) {
     store.weekCursor = iso;
     store.dayCursor = iso;
     refreshTimeslots({ autoPick: true });
-    renderCalendar();
+    // Сохраняем дату до рендера: даже если отрисовка упадёт, выбор переживёт перезагрузку.
     saveUiState();
+    renderCalendar();
+}
+
+export function calApplyDay(iso) {
+    applySelectedDate(iso);
 }
 
 // Ручное изменение даты в поле ввода: переезжаем в её месяц и обновляем таймслоты.
 export function onDateInputChange() {
     if (!dateInput.value) return;
-    store.calendarSelected = dateInput.value;
-    const p = dateInput.value.split('-').map(Number);
-    if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
-    if (isIsoDate(dateInput.value)) { store.weekCursor = dateInput.value; store.dayCursor = dateInput.value; }
-    refreshTimeslots({ autoPick: true });
-    renderCalendar();
-    saveUiState();
+    applySelectedDate(dateInput.value);
 }
 
 // Выбрать дату без открытия рекомендаций (клик по заезду в недельном виде).

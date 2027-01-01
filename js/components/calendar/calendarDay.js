@@ -3,12 +3,12 @@ import { state } from '../../core/store.js';
 import { esc, isDateInTrackWeek, isTrackWeekClosed, isDayPast } from '../../core/utils.js';
 import { icon } from '../../core/icons.js';
 import { getCurrentSeries, generateSlotsForDate } from '../../domain/schedule.js';
-import { sessionEventHtml } from './calendarEvents.js';
+import { sessionDayEventHtml } from './calendarEvents.js';
 
 export function renderCalendarDay(grid, { iso, today, list, availTrack }) {
     const inWeek = !!availTrack && isDateInTrackWeek(iso, availTrack);
     const canAdd = inWeek && !isTrackWeekClosed(iso) && !isDayPast(iso);
-    const events = list.map(x => sessionEventHtml(x, 'day')).join('');
+    const events = list.map(x => sessionDayEventHtml(x)).join('');
     // Таймслоты выбранной серии на этот день — клик добавляет заезд на это время.
     const isTraining = state.sessionKind === 'training';
     const slots = (canAdd && !isTraining) ? generateSlotsForDate(getCurrentSeries(), iso) : [];
@@ -31,7 +31,11 @@ export function renderCalendarDay(grid, { iso, today, list, availTrack }) {
         </div>
         <div class="cal-dv-planner">
             <div class="cal-dv-title">${icon('trophy')} Заезды дня</div>
-            <div class="cal-dv-sessions">${events || `<div class="ca-empty">${slots.length ? 'Заездов пока нет — выберите таймслот выше.' : 'Заездов пока нет.'}</div>`}</div>
+            <div class="cal-dv-sessions">${events || `<div class="cal-dv-empty">
+                <span class="cal-dv-empty-ico">${icon('flag')}</span>
+                <b>Пока нет заездов</b>
+                <span>${slots.length ? 'Выберите таймслот выше, чтобы запланировать заезд.' : 'На этот день ничего не запланировано.'}</span>
+            </div>`}</div>
         </div>
     </div>`;
 }

@@ -150,14 +150,20 @@ export function syncDateToTrack() {
         dateInput.value = iso;
         if (iso) {
             store.calendarSelected = iso;
+            store.weekCursor = iso;
+            store.dayCursor = iso;
             const p = iso.split('-').map(Number);
             if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
         } else {
             store.calendarSelected = null;
+            store.weekCursor = null;
+            store.dayCursor = null;
         }
     } else {
         dateInput.value = '';
         store.calendarSelected = null;
+        store.weekCursor = null;
+        store.dayCursor = null;
     }
     state.time = '';
     updatePlanAutoSummary();

@@ -30,6 +30,7 @@ export const store = {
     calendarOpen: true,
     calendarView: 'month',
     weekCursor: null,
+    dayCursor: null,
     // Компактный режим левого сайдбара. Сохраняется в localStorage.
     sidebarCompact: true,
     lightTheme: false,

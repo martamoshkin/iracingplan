@@ -39,7 +39,7 @@ import { exportIcs, exportSessionIcs } from './features/ics.js';
 import { openTodoistExport, closeTodoistModal, isTodoistOpen } from './features/todoist.js';
 import { startOnboarding, maybeStartOnboarding } from './components/onboarding.js';
 import './components/tooltip.js';
-import { esc } from './core/utils.js';
+import { esc, isIsoDate } from './core/utils.js';
 
 async function init() {
     await loadData();
@@ -101,11 +101,18 @@ async function init() {
             if (defDate) dateInput.value = defDate;
         }
     }
-    if (saved && saved.date) {
+    if (saved && isIsoDate(saved.date)) {
         store.calendarSelected = saved.date;
+        store.weekCursor = saved.date;
+        store.dayCursor = saved.date;
         const p = saved.date.split('-').map(Number);
         if (p.length === 3 && p[0] && p[1]) store.calendarCursor = { year: p[0], month: p[1] - 1 };
     }
+    if (saved && saved.calendarCursor && typeof saved.calendarCursor.year === 'number' && typeof saved.calendarCursor.month === 'number') {
+        store.calendarCursor = { year: saved.calendarCursor.year, month: saved.calendarCursor.month };
+    }
+    if (saved && isIsoDate(saved.weekCursor)) store.weekCursor = saved.weekCursor;
+    if (saved && isIsoDate(saved.dayCursor)) store.dayCursor = saved.dayCursor;
     if (!store.calendarCursor) {
         if (dateInput.value) {
             const p = dateInput.value.split('-').map(Number);

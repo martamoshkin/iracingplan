@@ -1,9 +1,10 @@
 // Разметка карточки заезда для всех видов календаря.
 import { store } from '../../core/store.js';
-import { CATEGORY_META } from '../../core/config.js';
-import { esc } from '../../core/utils.js';
+import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessionGoalText } from '../../core/config.js';
+import { esc, imgTag } from '../../core/utils.js';
 import { icon } from '../../core/icons.js';
-import { findSeriesForSession } from '../../domain/schedule.js';
+import { getSessionVisuals, findSeriesForSession } from '../../domain/schedule.js';
+import { formatRaceLength } from '../../domain/recommendations.js';
 
 function eventMeta(x) {
     return x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
@@ -16,6 +17,48 @@ function eventImage(x, s) {
 
 function eventTitle(x, withDone) {
     return `${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${withDone && x.completed ? ' • выполнено' : ''} — нажмите для подробностей, перетащите на другой день, чтобы скопировать`;
+}
+
+// Дневной вид: карточка заезда на вертикальном таймлайне
+// с превью серии/трассы/машины, временем и дистанцией.
+export function sessionDayEventHtml(x) {
+    const meta = eventMeta(x);
+    const s = findSeriesForSession(x);
+    const training = x.kind === 'training';
+    const visuals = getSessionVisuals(x);
+    const catMeta = training
+        ? { icon: 'wrench', label: 'Тренировка', color: '#38bdf8' }
+        : (CATEGORY_META[x.category] || { icon: 'flag', label: x.category || '—', color: '#71717a' });
+    const goalMeta = goalTypeMeta(x.goalType);
+    const goalText = sessionGoalText(x);
+    const trackInfo = (!training && s && x.week) ? (s.tracks || []).find(t => t.week === x.week) : null;
+    const lenText = formatRaceLength(trackInfo ? trackInfo.length : '');
+    const thumbs = training
+        ? `<div class="ca-tl-thumb" title="Трасса: ${esc(x.track)}">${imgTag(visuals.trackImg, PLACEHOLDER_TRACK, '')}<span>Трасса</span></div>` +
+          `<div class="ca-tl-thumb" title="Машина: ${esc(x.car)}">${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>`
+        : `<div class="ca-tl-thumb" title="Серия: ${esc(x.series)}">${imgTag(visuals.seriesImg, PLACEHOLDER_CAR, '')}<span>Серия</span></div>` +
+          `<div class="ca-tl-thumb" title="Трасса: ${esc(x.track)}">${imgTag(visuals.trackImg, PLACEHOLDER_TRACK, '')}<span>Трасса</span></div>` +
+          `<div class="ca-tl-thumb" title="Машина: ${esc(x.car)}">${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>`;
+    return `<div class="ca-event ca-day-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${eventTitle(x, true)}" onclick="openSessionDetails(${x.id}, event)">` +
+        `<div class="ca-tl-time"><span class="ca-time">${x.time ? esc(x.time) : '—'}</span></div>` +
+        `<div class="ca-tl-axis"><span class="ca-tl-dot"></span></div>` +
+        `<div class="ca-tl-card">` +
+            `<div class="ca-tl-thumbs">${thumbs}</div>` +
+            `<div class="ca-day-body">` +
+                `<div class="ca-day-head">` +
+                    `<span class="ca-day-series">${esc(x.series)}</span>` +
+                    (x.completed ? `<span class="ca-done">${icon('check')} выполнено</span>` : '') +
+                `</div>` +
+                `<div class="ca-day-sub">${esc(x.car)} • ${esc(x.track)}</div>` +
+                `<div class="ca-day-meta">` +
+                    `<span class="ca-day-chip" style="--chip:${catMeta.color}">${icon(catMeta.icon || 'flag')} ${esc(catMeta.label)}</span>` +
+                    (lenText ? `<span class="ca-day-chip">${icon('flag')} Дистанция: ${esc(lenText)}</span>` : '') +
+                    (!training && x.week ? `<span class="ca-day-chip">${icon('trophy')} Неделя ${esc(x.week)}</span>` : '') +
+                    (goalText ? `<span class="ca-day-chip goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</span>` : '') +
+                `</div>` +
+            `</div>` +
+        `</div>` +
+        `</div>`;
 }
 
 // variant: 'day' | 'week' — широкая строка с машиной/трассой; 'month' — компактная.

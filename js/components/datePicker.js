@@ -7,6 +7,7 @@ import { todayIso, isoLocal, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, is
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
 import { getCurrentTrack } from '../domain/schedule.js';
+import { applySelectedDate } from './calendar/index.js';
 
 const wrap = document.getElementById('dateWrap');
 const picker = document.getElementById('datePicker');
@@ -161,11 +162,9 @@ export function openDatePicker() {
     // а дата подменяется на старт недели.
     if (state.sessionKind === 'series') {
         const track = getCurrentTrack();
-        if (track && isIsoDate(track.date)) {
-            if (dayBlocked(dateInput.value)) {
-                dateInput.value = track.date;
-                dateInput.dispatchEvent(new Event('change'));
-            }
+        if (track && isIsoDate(track.date) && dayBlocked(dateInput.value)) {
+            // Не подменяем выбранную дату молча: просто открываем месяц недели этапа,
+            // чтобы можно было выбрать подходящий день вручную.
             const p = track.date.split('-').map(Number);
             cursor = { year: p[0], month: p[1] - 1 };
         }
@@ -224,8 +223,7 @@ window.dpTodayMonth = () => {
 };
 window.dpSelect = (iso) => {
     if (restrictDays && dayBlocked(iso)) return; // страховка: прямой вызов с недоступной датой
-    dateInput.value = iso;
-    dateInput.dispatchEvent(new Event('change'));
+    applySelectedDate(iso);
     cursor = cursorFromDate();
     renderDatePicker();
     closeDatePicker();

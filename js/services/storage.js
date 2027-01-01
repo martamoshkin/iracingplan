@@ -101,6 +101,11 @@ export function getUiStateSnapshot() {
         car: car ? car.name : null,
         trackWeek: track ? track.week : null,
         date: dateInput.value || null,
+        calendarCursor: (store.calendarCursor && typeof store.calendarCursor.year === 'number' && typeof store.calendarCursor.month === 'number')
+            ? { year: store.calendarCursor.year, month: store.calendarCursor.month }
+            : null,
+        weekCursor: typeof store.weekCursor === 'string' ? store.weekCursor : null,
+        dayCursor: typeof store.dayCursor === 'string' ? store.dayCursor : null,
         time: state.time || '',
         lastTime: state.lastTime || '',
         sessionKind: state.sessionKind === 'training' ? 'training' : 'series',
@@ -391,21 +396,24 @@ export function applyImportedUiState(ui) {
     state.sessionKind = ui.sessionKind === 'training' ? 'training' : 'series';
     state.trainingCar = (typeof ui.trainingCar === 'string' && store.ownedCars.has(ui.trainingCar)) ? ui.trainingCar : '';
     state.trainingTrack = (typeof ui.trainingTrack === 'string' && store.ownedTracks.has(ui.trainingTrack)) ? ui.trainingTrack : '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || ''))) {
-        dateInput.value = String(ui.date);
-        store.calendarSelected = dateInput.value;
-        const p = dateInput.value.split('-').map(Number);
-        store.calendarCursor = { year: p[0], month: p[1] - 1 };
-    } else {
+    let isoDate = /^\d{4}-\d{2}-\d{2}$/.test(String(ui.date || '')) ? String(ui.date) : null;
+    if (!isoDate) {
         const tr = getCurrentTrack();
-        const defDate = defaultDateForTrack(tr);
-        dateInput.value = defDate;
-        store.calendarSelected = defDate || null;
-        if (defDate) {
-            const p = defDate.split('-').map(Number);
-            store.calendarCursor = { year: p[0], month: p[1] - 1 };
-        }
+        isoDate = defaultDateForTrack(tr) || null;
     }
+    dateInput.value = isoDate || '';
+    store.calendarSelected = isoDate;
+    store.weekCursor = isoDate;
+    store.dayCursor = isoDate;
+    if (isoDate) {
+        const p = isoDate.split('-').map(Number);
+        store.calendarCursor = { year: p[0], month: p[1] - 1 };
+    }
+    if (ui.calendarCursor && typeof ui.calendarCursor.year === 'number' && typeof ui.calendarCursor.month === 'number') {
+        store.calendarCursor = { year: ui.calendarCursor.year, month: ui.calendarCursor.month };
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.weekCursor || ''))) store.weekCursor = String(ui.weekCursor);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(ui.dayCursor || ''))) store.dayCursor = String(ui.dayCursor);
     return true;
 }
 

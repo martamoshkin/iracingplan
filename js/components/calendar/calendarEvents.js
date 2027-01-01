@@ -4,6 +4,7 @@ import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessio
 import { esc, imgTag } from '../../core/utils.js';
 import { icon } from '../../core/icons.js';
 import { getSessionVisuals, findSeriesForSession } from '../../domain/schedule.js';
+import { getLicenseInfo, licenseRequiredText } from '../../domain/garage.js';
 import { formatRaceLength } from '../../domain/recommendations.js';
 
 function eventMeta(x) {
@@ -33,6 +34,23 @@ export function sessionDayEventHtml(x) {
     const goalText = sessionGoalText(x);
     const trackInfo = (!training && s && x.week) ? (s.tracks || []).find(t => t.week === x.week) : null;
     const lenText = formatRaceLength(trackInfo ? trackInfo.length : '');
+    // Доп. важные факты справа: настройки серии, лицензия, состав и наличие в гараже.
+    const sideFacts = [];
+    if (s) {
+        sideFacts.push(['wrench', 'Настройки', s.fixed ? 'Fixed' : 'Открытые', false]);
+        const lic = getLicenseInfo(s);
+        if (lic && lic.required) {
+            sideFacts.push(['id-card', 'Лицензия', licenseRequiredText(lic.required), !lic.ok]);
+        }
+        if ((s.cars || []).length > 1) sideFacts.push(['users', 'Состав', 'Мультикласс', false]);
+        if ((s.flags || []).includes('Heat racing')) sideFacts.push(['flame', 'Формат', 'Хэт-рейсинг', false]);
+        if ((s.flags || []).includes('Team racing')) sideFacts.push(['users', 'Формат', 'Только команды', false]);
+    }
+    sideFacts.push(['car', 'Машина', store.ownedCars.has(x.car) ? 'в гараже' : 'не куплена', !store.ownedCars.has(x.car)]);
+    sideFacts.push(['route', 'Трасса', store.ownedTracks.has(visuals.base) ? 'в гараже' : 'не куплена', !store.ownedTracks.has(visuals.base)]);
+    const sideHtml = `<div class="ca-day-side">` + sideFacts.map(([ic, label, value, warn]) =>
+        `<span class="ca-dfact${warn ? ' warn' : ''}">${icon(ic)}<span>${esc(label)}:</span> <b>${esc(value)}</b></span>`
+    ).join('') + `</div>`;
     const thumbs = training
         ? `<div class="ca-tl-thumb" title="Трасса: ${esc(x.track)}">${imgTag(visuals.trackImg, PLACEHOLDER_TRACK, '')}<span>Трасса</span></div>` +
           `<div class="ca-tl-thumb" title="Машина: ${esc(x.car)}">${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>`
@@ -57,6 +75,7 @@ export function sessionDayEventHtml(x) {
                     (goalText ? `<span class="ca-day-chip goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</span>` : '') +
                 `</div>` +
             `</div>` +
+            `${sideHtml}` +
         `</div>` +
         `</div>`;
 }

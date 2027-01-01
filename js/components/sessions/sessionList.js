@@ -22,16 +22,32 @@ export function planShowMore() {
     rerenderPreservingView();
 }
 
+// Ключ визуальной группировки карточек плана (заезды одного дня одной серии/трассы/машины).
+function planGroupKey(s) {
+    return `${s.date}|${s.kind}|${s.category}|${s.series}|${s.track}|${s.car}`;
+}
+
 // Показать подробности сессии из календаря: раскрыть карточку в плане и прокрутить к ней.
 // Перерисовка без анимации появления — иначе карточка (с раскрытыми подробностями)
 // после скролла секунду невидима, пока играет её entry-анимация.
 export function revealSessionDetails(id) {
-    planState.expandedSessionId = Number(id);
-    ensureSessionVisible(id);
+    const sid = Number(id);
+    const sorted = sortPlanSessions();
+    const clicked = sorted.find(s => Number(s.id) === sid);
+    // В плане заезды группируются в одну карточку по первому заезду группы,
+    // поэтому раскрываем и ищем именно её, даже если кликнули по другому слоту.
+    let targetId = sid;
+    if (clicked) {
+        const key = planGroupKey(clicked);
+        const first = sorted.find(s => planGroupKey(s) === key);
+        if (first) targetId = Number(first.id);
+    }
+    planState.expandedSessionId = targetId;
+    ensureSessionVisible(targetId);
     planState.suppressAnim = true;
     renderSessions();
     requestAnimationFrame(() => {
-        const item = document.querySelector(`.session-item[data-session-id="${planState.expandedSessionId}"]`);
+        const item = document.querySelector(`.session-item[data-session-id="${targetId}"]`);
         if (!item) return;
         item.scrollIntoView({ behavior: 'smooth', block: 'center' });
         item.classList.remove('flash');
@@ -130,7 +146,7 @@ export function renderSessions() {
     {
         const byKey = new Map();
         for (const s of visible) {
-            const k = `${s.date}|${s.kind}|${s.category}|${s.series}|${s.track}|${s.car}`;
+            const k = planGroupKey(s);
             if (!byKey.has(k)) { const g = []; byKey.set(k, g); groups.push(g); }
             byKey.get(k).push(s);
         }

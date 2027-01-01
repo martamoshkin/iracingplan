@@ -72,6 +72,34 @@ body.light .cal-cell.other-month { background: transparent; }
 body.light .cal-cell.today { background: rgba(220, 38, 38, 0.06); }
 body.light .cal-day-head { color: var(--text-muted); }
 
+/* Дневной вид: карточки таймлайна на светлой теме */
+body.light .ca-day-event,
+body.light .ca-day-event:hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+body.light .ca-tl-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.14);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+body.light .ca-day-event:hover .ca-tl-card {
+    background: #f8f9fb;
+    border-color: rgba(0, 0, 0, 0.24);
+    border-left-color: var(--ev-color, var(--accent));
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+body.light .ca-tl-dot { box-shadow: 0 0 0 3px #ffffff; }
+body.light .ca-tl-thumb { background: #e8eaef; border-color: rgba(0, 0, 0, 0.12); }
+body.light .ca-day-chip {
+    background: #f4f5f8;
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #52525b;
+}
+body.light .ca-day-chip.goal { color: #4338ca; }
+body.light .ca-dfact.warn b { color: #b45309; }
+
 /* ── Рекомендации ──────────────────────────────────────────────── */
 body.light .rec-row-media,
 body.light .rec-row-img,

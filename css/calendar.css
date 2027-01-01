@@ -350,6 +350,21 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 .ca-day-chip:first-child { color: var(--chip, var(--text-muted)); border-color: var(--border); }
 .ca-day-chip.goal { color: #a5b4fc; white-space: normal; }
 
+/* Доп. факты справа в карточке заезда дня */
+.ca-day-side {
+    display: grid; grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 5px 14px; align-content: center;
+    margin-left: auto; padding-left: 14px;
+    border-left: 1px solid var(--border); flex-shrink: 0;
+}
+.ca-dfact {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.76rem; color: var(--text-muted); white-space: nowrap;
+}
+.ca-dfact .ico { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.8; }
+.ca-dfact b { color: var(--text-main); font-weight: 600; }
+.ca-dfact.warn b { color: #fbbf24; }
+
 /* Пустое состояние блока «Заезды дня» */
 .cal-dv-empty {
     display: flex; flex-direction: column; align-items: center; justify-content: center;

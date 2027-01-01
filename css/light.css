@@ -68,6 +68,8 @@ body.light .cal-sel-chip {
     border-color: rgba(0, 0, 0, 0.12);
 }
 body.light .cal-cell { background: rgba(255, 255, 255, 0.55); }
+body.light .cal-slots-empty { background: #f4f5f8; border-color: rgba(0, 0, 0, 0.12); }
+body.light .cal-slot.own { background: rgba(14, 116, 144, 0.08); border-color: rgba(14, 116, 144, 0.35); }
 body.light .cal-cell.other-month { background: transparent; }
 body.light .cal-cell.today { background: rgba(220, 38, 38, 0.06); }
 body.light .cal-day-head { color: var(--text-muted); }

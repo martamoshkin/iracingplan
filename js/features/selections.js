@@ -11,7 +11,7 @@ import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate,
 import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { recKey } from '../domain/recommendations.js';
 import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
-import { isIsoDate, todayIso } from '../core/utils.js';
+import { isIsoDate, todayIso, isTrackWeekClosed } from '../core/utils.js';
 import { renderSessions, ensureSessionVisible } from '../components/sessions/index.js';
 import { updateStats } from '../components/stats.js';
 import { uiConfirm, uiAlert } from '../components/dialog.js';
@@ -64,6 +64,9 @@ export function selectCar(idx) {
 }
 
 export function selectTrack(idx) {
+    const cur = getCurrentSeries();
+    const picked = cur && cur.tracks ? cur.tracks[idx] : null;
+    if (picked && isTrackWeekClosed(picked.date)) return; // прошедшую неделю выбрать нельзя
     state.trackIndex = idx;
     state.time = '';
     syncDateToTrack();

@@ -1,7 +1,7 @@
 // Расписание серий: таймслоты, текущий выбор и визуальные данные сессии.
 import { store, state } from '../core/store.js';
 import { DAY_JS, DAY_RU, PLACEHOLDER_CAR, PLACEHOLDER_TRACK } from '../core/config.js';
-import { pad2, getNoun, todayIso, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange } from '../core/utils.js';
+import { pad2, getNoun, todayIso, isoLocal, parseIsoLocal, isIsoDate, isDateInTrackWeek, isTrackWeekClosed, isDayPast, formatWeekRange } from '../core/utils.js';
 import { getTrackBase } from './garage.js';
 
 export function getSeriesTimeslots(series) {
@@ -145,10 +145,29 @@ export function pickDefaultTrackIndex(series, today = todayIso()) {
     return -1;
 }
 
-// Дата по умолчанию для выбранной недели — её начало (дата старта этапа).
-export function defaultDateForTrack(track) {
+// Первый доступный день недели этапа: старт недели, а если он уже прошёл —
+// ближайший день внутри недели (сегодня или позже). Пустая строка — неделя прошла.
+export function firstAvailableDayForTrack(track) {
     if (!track || !isIsoDate(track.date)) return '';
-    return track.date;
+    if (!isDayPast(track.date)) return track.date;
+    const start = parseIsoLocal(track.date);
+    if (isNaN(start.getTime())) return track.date;
+    for (let i = 0; i <= 6; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const iso = isoLocal(d);
+        if (!isDayPast(iso)) return iso;
+    }
+    return '';
+}
+
+// Дата по умолчанию для недели этапа: выбранный день сохраняем, если он
+// попадает в рамки этой недели и ещё не прошёл; иначе — первый доступный день.
+export function defaultDateForTrack(track, selectedIso) {
+    if (!track || !isIsoDate(track.date)) return '';
+    if (isIsoDate(selectedIso) && isDateInTrackWeek(selectedIso, track) && !isDayPast(selectedIso)) {
+        return selectedIso;
+    }
+    return firstAvailableDayForTrack(track) || track.date;
 }
 
 // Машина и трасса для режима «Тренировка трассы» (выбор из гаража).

@@ -11,7 +11,7 @@ import {
     PLACEHOLDER_TRACK
 } from '../core/config.js';
 import { icon } from '../core/icons.js';
-import { esc, getNoun, imgTag, formatDate, parseIsoLocal, formatRecDate } from '../core/utils.js';
+import { esc, getNoun, imgTag, formatDate, parseIsoLocal, formatRecDate, isTrackWeekClosed } from '../core/utils.js';
 import {
     overlay, modalGrid, modalFilters, modalTitle, modalSubtitle, modalLicenseBar, searchInput
 } from '../core/dom.js';
@@ -1172,10 +1172,12 @@ export function renderPicker(preserveScroll) {
             const owned = store.ownedTracks.has(base);
             const learned = learnedTracks.has(base);
             const selected = idx === state.trackIndex ? ' selected' : '';
+            // Прошедшую неделю показываем, но выбрать нельзя: карточка серая и без обработчиков.
+            const past = isTrackWeekClosed(t.date);
             html += `
-                <div class="card static-card track-card${selected}" role="button" tabindex="0"
+                <div class="card static-card track-card${selected}${past ? ' track-past' : ''}"${past ? ' aria-disabled="true" title="Неделя уже прошла — выбор недоступен"' : ` role="button" tabindex="0"
                      onclick="selectTrack(${idx})"
-                     onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrack(${idx});}">
+                     onkeydown="if(event.target!==event.currentTarget) return; if(event.key==='Enter'||event.key===' '){event.preventDefault();selectTrack(${idx});}"`}>
                     <div class="track-card-media">
                         ${imgTag(t.image, PLACEHOLDER_TRACK, 'card-img')}
                         <span class="track-week-chip">Неделя ${t.week}</span>
@@ -1187,6 +1189,7 @@ export function renderPicker(preserveScroll) {
                             ${t.length ? `<span class="track-meta-item">${icon('route')} ${esc(t.length)}</span>` : ''}
                         </div>
                         <div class="card-badges track-card-badges">
+                            ${past ? `<span class="card-badge badge-muted">${icon('lock')} Неделя прошла</span>` : ''}
                             ${t.free ? `<span class="card-badge badge-free">${icon('sparkles')} Входит в подписку</span>` : (owned ? `<span class="card-badge badge-owned">${icon('check')} Куплена</span>` : `<span class="card-badge badge-muted">${icon('lock')} Не куплена</span>`)}
                             ${learned ? `<span class="card-badge badge-learned">${icon('graduation-cap')} Изучена</span>` : ''}
                         </div>

@@ -142,11 +142,12 @@ export function ensureTrainingDefaults() {
     }
 }
 
-// При смене серии / машины / трассы выбранная дата переезжает на дату недели трассы.
+// При смене серии / машины / трассы: если выбранный день уже в рамках недели
+// трассы — оставляем его, иначе переезжаем на первый доступный день недели.
 export function syncDateToTrack() {
     const track = getCurrentTrack();
     if (track && track.date) {
-        const iso = defaultDateForTrack(track);
+        const iso = defaultDateForTrack(track, dateInput.value || store.calendarSelected);
         dateInput.value = iso;
         if (iso) {
             store.calendarSelected = iso;

@@ -139,6 +139,21 @@ body.light .calendar-avail b { color: #166534; }
 body.light .cal-avail-link { color: #15803d; border-color: rgba(22, 163, 74, 0.4); }
 body.light .cal-avail-link:hover { color: #166534; background: rgba(22, 163, 74, 0.12); }
 body.light .cal-avail-slots { border-top-color: rgba(15, 23, 42, 0.12); }
+body.light .cal-avail-tag,
+body.light .cal-avail-fact { background: rgba(15, 23, 42, 0.035); border-color: rgba(15, 23, 42, 0.1); color: #52525b; }
+body.light .cal-avail-tag.current { color: #15803d; background: rgba(22, 163, 74, 0.1); border-color: rgba(22, 163, 74, 0.3); }
+body.light .cal-avail-tag.current .ico { color: #15803d; }
+body.light .cal-avail-tag.future { color: #0369a1; background: rgba(2, 132, 199, 0.09); border-color: rgba(2, 132, 199, 0.28); }
+body.light .cal-avail-tag.future .ico { color: #0369a1; }
+body.light .cal-avail-tag.past { color: #71717a; background: rgba(113, 113, 122, 0.1); border-color: rgba(113, 113, 122, 0.22); }
+body.light .cal-avail-tag.planned { color: #b45309; background: rgba(245, 158, 11, 0.1); border-color: rgba(217, 119, 6, 0.3); }
+body.light .cal-avail-tag.planned .ico { color: #b45309; }
+body.light .cal-avail-car .ico { color: #0e7490; }
+body.light .cal-avail-tr { color: #52525b; }
+body.light .cal-avail-tr .ico { color: #16a34a; }
+body.light .cal-avail-fact .ico { color: #0e7490; }
+body.light .cal-avail-fact span { color: #52525b; }
+body.light .calendar-avail .cal-avail-fact b { color: #166534; }
 
 /* ── Кнопка «Подобрать заезд» и другие btn-chip ────────────────── */
 body.light .btn-chip {
@@ -330,6 +345,7 @@ body.light .card.static-card:hover { background: #ffffff; border-color: rgba(0, 
 body.light .card.selected,
 body.light .card.static-card.selected,
 body.light .card.static-card.selected:hover { background: #fff6f6; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+body.light .card.track-past:hover { background: #ffffff; border-color: rgba(0, 0, 0, 0.12); box-shadow: none; }
 body.light .track-week-chip {
     background: rgba(255, 255, 255, 0.94);
     color: #18181b;

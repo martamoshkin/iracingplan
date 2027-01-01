@@ -390,6 +390,11 @@ body.light .mlb-title { color: #7e22ce; }
 /* Карточка трассы в модалке выбора: неделя на превью, дата и длина строкой */
 .track-card .track-card-media { position: relative; }
 .track-card .card-img { aspect-ratio: 16 / 8; }
+/* Прошедшая неделя серии: видна, но заблокирована для выбора */
+.card.track-past { opacity: 0.5; cursor: not-allowed; }
+.card.track-past .card-img { filter: grayscale(0.85) brightness(0.75); }
+.card.track-past:hover { transform: none; border-color: var(--border); box-shadow: none; }
+.card.track-past .track-week-chip { opacity: 0.8; }
 .track-week-chip {
     position: absolute;
     top: 0.55rem;

@@ -24,18 +24,19 @@ export function renderCalendarBanner(sessions, availTrack, opts = {}) {
     const carImg = car ? (store.carImageMap.get(car.name) || car.image || null) : null;
     const trackWeekStartIso = isoLocal(iracingWeekStart(availTrack.date));
     const curWeekStartIso = isoLocal(iracingWeekStart(todayIso()));
-    const weekState = isTrackWeekClosed(availTrack.date)
-        ? 'неделя прошла'
-        : (trackWeekStartIso === curWeekStartIso ? 'текущая неделя' : 'будущая неделя');
+    const weekClosed = isTrackWeekClosed(availTrack.date);
+    const weekCurrent = !weekClosed && trackWeekStartIso === curWeekStartIso;
+    const weekStateLabel = weekClosed ? 'Неделя прошла' : (weekCurrent ? 'Текущая неделя' : 'Будущая неделя');
+    const weekStateCls = weekClosed ? ' past' : (weekCurrent ? ' current' : ' future');
     const stagePlanned = series
         ? sessions.filter(x => isDateInTrackWeek(x.date, availTrack) && x.series === series.series).length
         : 0;
     const facts = [];
     const trackLen = formatRaceLength(availTrack.length);
-    if (trackLen) facts.push(`Дистанция: <b>${esc(trackLen)}</b>`);
-    if (series) facts.push(`Настройки: <b>${series.fixed ? 'Fixed' : 'открытые'}</b>`);
-    if (series && series.license) facts.push(`Лицензия: <b>${esc(licenseRequiredText(series.license))}</b>`);
-    if (series && (series.cars || []).length > 1) facts.push(`<b>Мультикласс</b>`);
+    if (trackLen) facts.push({ icon: 'route', label: 'Дистанция', value: trackLen });
+    if (series) facts.push({ icon: 'wrench', label: 'Настройки', value: series.fixed ? 'Fixed' : 'Открытые' });
+    if (series && series.license) facts.push({ icon: 'id-card', label: 'Лицензия', value: licenseRequiredText(series.license) });
+    if (series && (series.cars || []).length > 1) facts.push({ icon: 'users', label: 'Состав', value: 'Мультикласс' });
     availEl.innerHTML =
         `<div class="session-thumbs cal-avail-thumbs">` +
             `<div class="sess-thumb" title="Серия: ${esc(series ? series.series : '')}">${imgTag(seriesImg, PLACEHOLDER_CAR, '')}<span>Серия</span></div>` +
@@ -45,10 +46,19 @@ export function renderCalendarBanner(sessions, availTrack, opts = {}) {
         `<div class="cal-avail-main"><span class="cal-avail-text">` +
             `<span class="cal-avail-label">Текущий выбор</span>` +
             (series ? `<span class="cal-avail-series">${esc(series.series)}</span>` : '') +
-            `<span class="cal-avail-track">${car ? `<b>${esc(car.name)}</b> • ` : ''}${esc(availTrack.track)}</span>` +
-            `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))} · ${weekState}` +
-                (stagePlanned ? ` · запланировано ${stagePlanned} ${getNoun(stagePlanned, 'заезд', 'заезда', 'заездов')}` : '') + `</span>` +
-            (facts.length ? `<span class="cal-avail-facts">${facts.join(' · ')}</span>` : '') +
+            `<span class="cal-avail-track">` +
+                (car ? `<span class="cal-avail-car">${icon('car')}<b>${esc(car.name)}</b></span>` : '') +
+                `<span class="cal-avail-tr">${icon('route')}${esc(availTrack.track)}</span>` +
+            `</span>` +
+            `<span class="cal-avail-tags">` +
+                `<span class="cal-avail-tag">${icon('flag')}Неделя ${esc(availTrack.week)}</span>` +
+                `<span class="cal-avail-tag">${icon('calendar')}${esc(formatWeekRange(availTrack.date))}</span>` +
+                `<span class="cal-avail-tag${weekStateCls}">${esc(weekStateLabel)}</span>` +
+                (stagePlanned ? `<span class="cal-avail-tag planned">${icon('check')}Запланировано: ${stagePlanned}</span>` : '') +
+            `</span>` +
+            (facts.length ? `<span class="cal-avail-facts">` +
+                facts.map(f => `<span class="cal-avail-fact">${icon(f.icon)}<span>${esc(f.label)}</span><b>${esc(f.value)}</b></span>`).join('') +
+            `</span>` : '') +
         `</span></div>` +
         `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>` +
         (opts.daySlotsHtml ? `<div class="cal-avail-slots">

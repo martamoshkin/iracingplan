@@ -229,4 +229,7 @@ body.sb-compact .sidebar-bottom { flex-direction: column; justify-content: cente
     text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.35;
 }
 .stat-value { font-family: 'Orbitron', sans-serif; font-size: 2.15rem; font-weight: 700; margin-top: 0.4rem; line-height: 1.1; }
-.stat-sub { font-size: 0.95rem; color: var(--text-muted); margin-top: auto; padding-top: 0.32rem; line-height: 1.35; }
+.stat-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: auto; padding-top: 0.4rem; line-height: 1.3; }
+.stat-sub .ss-list, .stat-sub.ss-list { display: flex; flex-direction: column; gap: 0.1rem; }
+.stat-sub .ss-item { display: block; white-space: nowrap; }
+.stat-sub .ss-item b { color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums; }

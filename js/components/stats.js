@@ -7,9 +7,9 @@ import { saveStatsOpen } from '../services/storage.js';
 
 function garageSub(paid, free) {
     const parts = [];
-    if (paid > 0) parts.push(`куплено ${paid}`);
-    if (free > 0) parts.push(`по подписке ${free}`);
-    return parts.length ? parts.join(' • ') : 'гараж пуст';
+    if (paid > 0) parts.push(`<span class="ss-item">куплено <b>${paid}</b></span>`);
+    if (free > 0) parts.push(`<span class="ss-item">в подписке <b>${free}</b></span>`);
+    return parts.length ? `<span class="ss-list">${parts.join('')}</span>` : 'гараж пуст';
 }
 
 export function updateStats() {
@@ -62,21 +62,25 @@ export function updateStats() {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
     };
+    const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+    };
     setText('statSessions', String(sessions.length));
     setText('statSessionsSub', `выполнено ${done} из ${sessions.length}`);
     setText('statProgress', `${progress}%`);
     setText('statTracks', String(uniqueTracks));
     setText('statOwnedTracks', String(ownedTracks));
-    setText('statOwnedTracksSub', garageSub(paidTracks, freeOwnedTracks));
+    setHtml('statOwnedTracksSub', garageSub(paidTracks, freeOwnedTracks));
     setText('statLearned', `${learnedOwned} / ${ownedTracks}`);
-    setText('statLearnedSub', ownedTracks > 0 ? `${learnedPct}% трасс в гараже` : 'трасс в гараже пока нет');
+    setText('statLearnedSub', ownedTracks > 0 ? `${learnedPct}% гаража` : 'трасс в гараже пока нет');
     const learnedCard = document.getElementById('statLearnedCard');
     if (learnedCard) {
         learnedCard.title = `Изучено трасс в гараже: ${learnedOwned} из ${ownedTracks} • из них уверенно (3+): ${confident} • мастер (4): ${master}`
             + (totalLearned > learnedOwned ? ` • отмечено вне гаража: ${totalLearned - learnedOwned}` : '');
     }
     setText('statOwnedCars', String(ownedCars));
-    setText('statOwnedCarsSub', garageSub(paidCars, freeOwnedCars));
+    setHtml('statOwnedCarsSub', garageSub(paidCars, freeOwnedCars));
     setText('statAvailable', String(available));
     setText('statAvailableSub', `${full} ${getNoun(full, 'сезон', 'сезона', 'сезонов')} полностью`);
 

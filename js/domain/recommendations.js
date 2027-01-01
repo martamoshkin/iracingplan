@@ -84,8 +84,11 @@ export function collectRecommendations(opts = {}) {
             const seriesMatch = !q || seriesHay.includes(q);
             s.tracks.forEach((t, trackIndex) => {
                 if (recDate) {
-                    // Показываем только неделю, в которую попадает выбранная в календаре дата.
+                    // Показываем только неделю, в которую попадает выбранная в календаре дата,
+                    // и только если неделя самой серии реально идёт в эту дату
+                    // (у двухнедельных серий номер недели не совпадает с календарём сезона).
                     if (dateWeek == null || Number(t.week) !== Number(dateWeek)) return;
+                    if (!isDateInTrackWeek(recDate, t)) return;
                 } else if (hidePast && isTrackWeekPast(t.date)) return;
                 const base = getTrackBase(t);
                 const trackOwned = store.ownedTracks.has(base);

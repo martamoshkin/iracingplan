@@ -4,7 +4,7 @@ import { dateInput } from '../core/dom.js';
 import { openPicker, closePicker, renderPicker } from '../components/picker.js';
 import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../components/sidebar.js';
 import { refreshTimeslots } from '../components/timeslots.js';
-import { renderCalendar, calGoToTrackWeek } from '../components/calendar/index.js';
+import { renderCalendar, calGoToTrackWeek, calApplyDay } from '../components/calendar/index.js';
 import { showToast } from '../components/toast.js';
 import { saveUiState, saveSessions } from '../services/storage.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate, trackWeekError, pickDefaultTrackIndex } from '../domain/schedule.js';
@@ -156,11 +156,12 @@ export async function chooseRecommendation(i) {
     // Если дата не подходит (прошла или вне недели этапа) — объясняем, а не молчим.
     const track = getCurrentTrack();
     const recDate = state.recDate;
+    let dateAdded = false;
     if (recDate && isIsoDate(recDate) && track) {
         const err = trackWeekError(recDate, track);
         if (!err) {
             await quickAddFromRec(series, track, recDate);
-            dateInput.value = recDate;
+            dateAdded = true;
         } else {
             await uiAlert(err, { title: 'Нельзя добавить заезд' });
         }
@@ -169,8 +170,10 @@ export async function chooseRecommendation(i) {
     closePicker();
     refreshSelectors();
     // Календарь сам переезжает к выбранной неделе: месяц в месячном виде,
-    // неделя в недельном, день в дневном.
-    calGoToTrackWeek();
+    // неделя в недельном, день в дневном. Если заезд добавлен на конкретную
+    // выбранную дату — остаёмся на ней, а не прыгаем на старт недели.
+    if (dateAdded) calApplyDay(recDate);
+    else calGoToTrackWeek();
     saveUiState();
 }
 

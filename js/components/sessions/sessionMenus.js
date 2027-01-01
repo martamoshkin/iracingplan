@@ -3,6 +3,7 @@ import { store } from '../../core/store.js';
 import { esc, formatDate, getSessionDateParts, isDayPast, parseIsoLocal, isoLocal } from '../../core/utils.js';
 import { icon } from '../../core/icons.js';
 import { findSeriesForSession, generateSlotsForDate } from '../../domain/schedule.js';
+import { GOAL_TYPES } from '../../core/config.js';
 import { planState } from './sessionState.js';
 
 export function sessionCarOptions(session) {
@@ -53,6 +54,16 @@ export function sessionMenuHtml(session) {
             <div class="sd-menu-title">${icon('car')} Машина для ${groupIds.length > 1 ? 'этих заездов' : 'этого заезда'}</div>
             <div class="sd-menu-chips">
                 ${cars.map((name, i) => `<button type="button" class="sd-menu-chip${name === session.car ? ' on' : ''}" onclick="applySessionCar('${groupIds.join(',')}', ${i})">${esc(name)}</button>`).join('')}
+            </div>
+        </div>`;
+    }
+    if (sessionMenu.kind === 'goal') {
+        const cur = session.goalType || '';
+        return `<div class="sd-menu" onclick="event.stopPropagation()">
+            <div class="sd-menu-title">${icon('target')} Цель для ${groupIds.length > 1 ? 'этих заездов' : 'этого заезда'}</div>
+            <div class="sd-menu-chips">
+                ${GOAL_TYPES.map(g => `<button type="button" class="sd-menu-chip${cur === g.id ? ' on' : ''}" onclick="applySessionGoal('${groupIds.join(',')}', '${g.id}')">${icon(g.icon)} ${esc(g.label)}</button>`).join('')}
+                ${cur || session.goal ? `<button type="button" class="sd-menu-chip" onclick="applySessionGoal('${groupIds.join(',')}', '')">Без цели</button>` : ''}
             </div>
         </div>`;
     }

@@ -11,7 +11,7 @@ import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateT
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
 import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar/index.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions/index.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, applySessionGoal, toggleMenuSlot, applyMenuSlots } from './components/sessions/index.js';
 import { toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, setStrategyPitTires, setStrategyTireForm, setStrategyPreset, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, copyStrategyPlan } from './components/strategy/index.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
@@ -169,7 +169,7 @@ Object.assign(window, {
     // sessions & calendar
     addSession, removeSession, toggleCompleted, toggleSessionDetails, sessionCardClick, planShowMore,
     removeSessionGroup, toggleCompletedGroup, bulkToggleGroup,
-    toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots, applySessionCopy, setStrategyTireForm, setStrategyPreset,
+    toggleSessionMenu, applySessionCar, applySessionSlot, applySessionGoal, toggleMenuSlot, applyMenuSlots, applySessionCopy, setStrategyTireForm, setStrategyPreset,
     toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, setStrategyPitTires, copyStrategyPlan,
     toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete,
     calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, calShiftMonth, calGoToday, calGoToTrackWeek, calSetView, toggleCalendar, calPickDay,

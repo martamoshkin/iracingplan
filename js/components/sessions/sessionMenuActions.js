@@ -1,5 +1,6 @@
 // Действия меню карточки: выбор машины/времени и копирование заезда.
 import { store } from '../../core/store.js';
+import { GOAL_TYPES } from '../../core/config.js';
 import { saveSessions } from '../../services/storage.js';
 import { showToast } from '../toast.js';
 import { planState } from './sessionState.js';
@@ -94,6 +95,20 @@ export function applySessionCar(id, idx, ev) {
     if (sess && name) {
         store.sessions.forEach(s => { if (ids.includes(String(s.id))) s.car = name; });
     }
+    planState.menu = null;
+    saveSessions();
+    rerenderPreservingView();
+}
+
+export function applySessionGoal(id, goalType, ev) {
+    if (ev) ev.stopPropagation();
+    const ids = String(id).split(',').map(x => x.trim()).filter(Boolean);
+    const type = GOAL_TYPES.some(g => g.id === goalType) ? goalType : '';
+    store.sessions.forEach(s => {
+        if (!ids.includes(String(s.id))) return;
+        s.goalType = type;
+        s.goal = '';
+    });
     planState.menu = null;
     saveSessions();
     rerenderPreservingView();

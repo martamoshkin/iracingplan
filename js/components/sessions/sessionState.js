@@ -8,7 +8,7 @@ export const planState = {
     // Раскрытая карточка плана (id сессии). Сбрасывается при перерисовке списка.
     expandedSessionId: null,
     visibleCount: PLAN_PAGE_SIZE,
-    // Какое меню открыто в подробностях: { id, kind: 'car' | 'slot' | 'copy' }.
+    // Какое меню открыто в подробностях: { id, kind: 'car' | 'slot' | 'goal' | 'copy' }.
     menu: null,
     // Set выбранных времён в меню таймслота (мультивыбор).
     slotPicks: null,

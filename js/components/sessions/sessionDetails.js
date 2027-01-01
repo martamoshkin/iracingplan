@@ -51,10 +51,13 @@ export function sessionDetailsHtml(session, isOpen, groupTimes, groupIds) {
     const idsStr = (groupIds && groupIds.length ? groupIds : [session.id]).join(',');
     const timesLabel = times.length > 1 ? `${times[0]} +${times.length - 1}` : (times[0] || 'время не указано');
     const menu = planState.menu;
+    const goalMeta = goalTypeMeta(session.goalType);
+    const goalText = sessionGoalText(session);
     const editRow = `
         <div class="sd-edit" onclick="event.stopPropagation()">
             <button type="button" class="sd-edit-btn${menu && menu.id === session.id && menu.kind === 'car' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'car', event, '${idsStr}')" title="Выбрать другую машину из серии">${icon('car')} ${esc(session.car)} ${icon('pencil')}</button>
             <button type="button" class="sd-edit-btn${menu && menu.id === session.id && menu.kind === 'slot' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'slot', event, '${idsStr}', '${times.join(',')}')" title="Выбрать время старта">${icon('clock')} ${esc(timesLabel)} ${icon('pencil')}</button>
+            <button type="button" class="sd-edit-btn${menu && menu.id === session.id && menu.kind === 'goal' ? ' open' : ''}" onclick="toggleSessionMenu(${session.id}, 'goal', event, '${idsStr}')" title="Выбрать цель заезда">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText || 'Цель не выбрана')} ${icon('pencil')}</button>
         </div>
         ${sessionMenuHtml(session)}`;
     // Подготовка к заезду: тип, особенности серии, расписание, ссылка
@@ -84,11 +87,6 @@ export function sessionDetailsHtml(session, isOpen, groupTimes, groupIds) {
             </div>
         </div>`;
     const strategyHtml = sessionStrategyHtml(session, trackInfo ? trackInfo.length : '');
-    const goalMeta = goalTypeMeta(session.goalType);
-    const goalText = sessionGoalText(session);
-    const goalHtml = goalText
-        ? `<div class="sd-goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</div>`
-        : '';
     const typeHtml = type ? `
         <div class="rec-track-type">
             <div class="rtt-name">${icon(type.icon)} ${esc(type.label)}</div>
@@ -109,7 +107,6 @@ export function sessionDetailsHtml(session, isOpen, groupTimes, groupIds) {
             ${editRow}
             ${prepHtml}
             ${strategyHtml}
-            ${goalHtml}
             ${typeHtml}
         </div>`;
 }

@@ -324,7 +324,7 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 }
 .ca-tl-thumbs { display: flex; gap: 6px; flex-shrink: 0; }
 .ca-tl-thumb {
-    position: relative; width: 84px; aspect-ratio: 16 / 10; overflow: hidden;
+    position: relative; width: 112px; aspect-ratio: 16 / 10; overflow: hidden;
     border-radius: 7px; border: 1px solid var(--border); background: #1c1c1f;
 }
 .ca-tl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -352,18 +352,26 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 
 /* Доп. факты справа в карточке заезда дня */
 .ca-day-side {
-    display: grid; grid-template-columns: repeat(3, minmax(0, max-content));
-    gap: 5px 14px; align-content: center;
-    margin-left: auto; padding-left: 14px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, max-content));
+    gap: 4px 12px; align-content: center;
+    margin-left: auto; padding-left: 10px;
     border-left: 1px solid var(--border); flex-shrink: 0;
 }
 .ca-dfact {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 0.76rem; color: var(--text-muted); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.72rem; color: var(--text-muted); white-space: nowrap;
 }
-.ca-dfact .ico { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.8; }
+.ca-dfact .ico { width: 11px; height: 11px; flex-shrink: 0; opacity: 0.8; }
 .ca-dfact b { color: var(--text-main); font-weight: 600; }
 .ca-dfact.warn b { color: #fbbf24; }
+/* Настройки и лицензия используют ту же цветовую схему, что карточки сессий */
+.ca-dfact.fixed .ico, .ca-dfact.fixed b { color: #22d3ee; }
+.ca-dfact.open .ico, .ca-dfact.open b { color: #4ade80; }
+.ca-dfact.lic .ico, .ca-dfact.lic b { color: var(--fact-color, var(--text-main)); }
+.ca-dfact.warn .ico { color: #fbbf24; }
+
+/* Недельный вид: те же факты в строке агенды */
+.ca-week-side { margin-left: 0; padding-left: 12px; gap: 4px 12px; }
 
 /* Пустое состояние блока «Заезды дня» */
 .cal-dv-empty {

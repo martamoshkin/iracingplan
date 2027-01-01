@@ -8,7 +8,7 @@
     .session-thumbs { flex-wrap: wrap; }
     .session-actions { justify-content: flex-end; }
     .calendar-card { padding: 1rem; }
-    .ca-day-side { grid-template-columns: repeat(2, minmax(0, max-content)); }
+    .ca-tl-thumb { width: 96px; }
     .cal-cell { min-height: 68px; }
     .rec-summary { grid-template-columns: 1fr; }
     .rec-week-list { grid-template-columns: 1fr; }
@@ -45,7 +45,7 @@
     .cal-avail-link { margin-left: 0; }
     .ca-day-event { grid-template-columns: 40px 12px minmax(0, 1fr); gap: 7px; }
     .ca-tl-card { flex-direction: column; align-items: stretch; gap: 7px; padding: 7px 8px; }
-    .ca-tl-thumb { width: 72px; }
+    .ca-tl-thumb { width: 78px; }
     .ca-day-series { font-size: 0.86rem; }
     .ca-day-side {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53,4 +53,10 @@
         border-left: none; border-top: 1px solid var(--border);
     }
     .ca-dfact { white-space: normal; }
+    .ca-week-event { flex-wrap: wrap; }
+    .ca-week-side {
+        flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-left: 0; padding-left: 0; padding-top: 5px;
+        border-left: none; border-top: 1px solid var(--border);
+    }
 }

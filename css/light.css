@@ -98,7 +98,12 @@ body.light .ca-day-chip {
     color: #52525b;
 }
 body.light .ca-day-chip.goal { color: #4338ca; }
-body.light .ca-dfact.warn b { color: #b45309; }
+body.light .ca-dfact.warn b,
+body.light .ca-dfact.warn .ico { color: #b45309; }
+body.light .ca-dfact.fixed .ico,
+body.light .ca-dfact.fixed b { color: #0e7490; }
+body.light .ca-dfact.open .ico,
+body.light .ca-dfact.open b { color: #15803d; }
 
 /* ── Рекомендации ──────────────────────────────────────────────── */
 body.light .rec-row-media,

@@ -4,7 +4,7 @@ import { CATEGORY_META, PLACEHOLDER_CAR, PLACEHOLDER_TRACK, goalTypeMeta, sessio
 import { esc, imgTag } from '../../core/utils.js';
 import { icon } from '../../core/icons.js';
 import { getSessionVisuals, findSeriesForSession } from '../../domain/schedule.js';
-import { getLicenseInfo, licenseRequiredText } from '../../domain/garage.js';
+import { getLicenseInfo, licenseRequiredText, licenseColor } from '../../domain/garage.js';
 import { formatRaceLength } from '../../domain/recommendations.js';
 
 function eventMeta(x) {
@@ -22,6 +22,35 @@ function eventTitle(x, withDone) {
 
 // Дневной вид: карточка заезда на вертикальном таймлайне
 // с превью серии/трассы/машины, временем и дистанцией.
+// Доп. важные факты справа: настройки серии, лицензия, состав и наличие в гараже.
+function sessionSideFactsHtml(x, s, visuals) {
+    const facts = [];
+    if (s) {
+        // Настройки: та же схема, что в карточках сессий (Fixed — циан, Open — зелёный).
+        facts.push({
+            icon: 'wrench', label: 'Настройки', value: s.fixed ? 'Fixed' : 'Open',
+            cls: s.fixed ? 'fixed' : 'open'
+        });
+        const lic = getLicenseInfo(s);
+        if (lic && lic.required) {
+            // Лицензия: цвет класса из LICENSE_COLORS, замок и янтарь, если класса не хватает.
+            facts.push(lic.ok
+                ? { icon: 'id-card', label: 'Лицензия', value: licenseRequiredText(lic.required), cls: 'lic', color: licenseColor(lic.required) }
+                : { icon: 'lock', label: 'Лицензия', value: licenseRequiredText(lic.required), cls: 'warn' });
+        }
+        if ((s.cars || []).length > 1) facts.push({ icon: 'users', label: 'Состав', value: 'Мультикласс' });
+        if ((s.flags || []).includes('Heat racing')) facts.push({ icon: 'flame', label: 'Формат', value: 'Хэт-рейсинг' });
+        if ((s.flags || []).includes('Team racing')) facts.push({ icon: 'users', label: 'Формат', value: 'Только команды' });
+    }
+    facts.push({ icon: 'car', label: 'Машина', value: store.ownedCars.has(x.car) ? 'в гараже' : 'не куплена', cls: store.ownedCars.has(x.car) ? '' : 'warn' });
+    facts.push({ icon: 'route', label: 'Трасса', value: store.ownedTracks.has(visuals.base) ? 'в гараже' : 'не куплена', cls: store.ownedTracks.has(visuals.base) ? '' : 'warn' });
+    return facts.map(f => {
+        const cls = `ca-dfact${f.cls ? ` ${f.cls}` : ''}`;
+        const style = f.color ? ` style="--fact-color:${f.color}"` : '';
+        return `<span class="${cls}"${style}>${icon(f.icon)}<span>${esc(f.label)}:</span> <b>${esc(f.value)}</b></span>`;
+    }).join('');
+}
+
 export function sessionDayEventHtml(x) {
     const meta = eventMeta(x);
     const s = findSeriesForSession(x);
@@ -34,23 +63,7 @@ export function sessionDayEventHtml(x) {
     const goalText = sessionGoalText(x);
     const trackInfo = (!training && s && x.week) ? (s.tracks || []).find(t => t.week === x.week) : null;
     const lenText = formatRaceLength(trackInfo ? trackInfo.length : '');
-    // Доп. важные факты справа: настройки серии, лицензия, состав и наличие в гараже.
-    const sideFacts = [];
-    if (s) {
-        sideFacts.push(['wrench', 'Настройки', s.fixed ? 'Fixed' : 'Открытые', false]);
-        const lic = getLicenseInfo(s);
-        if (lic && lic.required) {
-            sideFacts.push(['id-card', 'Лицензия', licenseRequiredText(lic.required), !lic.ok]);
-        }
-        if ((s.cars || []).length > 1) sideFacts.push(['users', 'Состав', 'Мультикласс', false]);
-        if ((s.flags || []).includes('Heat racing')) sideFacts.push(['flame', 'Формат', 'Хэт-рейсинг', false]);
-        if ((s.flags || []).includes('Team racing')) sideFacts.push(['users', 'Формат', 'Только команды', false]);
-    }
-    sideFacts.push(['car', 'Машина', store.ownedCars.has(x.car) ? 'в гараже' : 'не куплена', !store.ownedCars.has(x.car)]);
-    sideFacts.push(['route', 'Трасса', store.ownedTracks.has(visuals.base) ? 'в гараже' : 'не куплена', !store.ownedTracks.has(visuals.base)]);
-    const sideHtml = `<div class="ca-day-side">` + sideFacts.map(([ic, label, value, warn]) =>
-        `<span class="ca-dfact${warn ? ' warn' : ''}">${icon(ic)}<span>${esc(label)}:</span> <b>${esc(value)}</b></span>`
-    ).join('') + `</div>`;
+    const sideHtml = `<div class="ca-day-side">${sessionSideFactsHtml(x, s, visuals)}</div>`;
     const thumbs = training
         ? `<div class="ca-tl-thumb" title="Трасса: ${esc(x.track)}">${imgTag(visuals.trackImg, PLACEHOLDER_TRACK, '')}<span>Трасса</span></div>` +
           `<div class="ca-tl-thumb" title="Машина: ${esc(x.car)}">${imgTag(visuals.carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>`
@@ -71,7 +84,6 @@ export function sessionDayEventHtml(x) {
                 `<div class="ca-day-meta">` +
                     `<span class="ca-day-chip" style="--chip:${catMeta.color}">${icon(catMeta.icon || 'flag')} ${esc(catMeta.label)}</span>` +
                     (lenText ? `<span class="ca-day-chip">${icon('flag')} Дистанция: ${esc(lenText)}</span>` : '') +
-                    (!training && x.week ? `<span class="ca-day-chip">${icon('trophy')} Неделя ${esc(x.week)}</span>` : '') +
                     (goalText ? `<span class="ca-day-chip goal">${icon(goalMeta ? goalMeta.icon : 'target')} ${esc(goalText)}</span>` : '') +
                 `</div>` +
             `</div>` +
@@ -91,10 +103,13 @@ export function sessionEventHtml(x, variant) {
             (x.time ? `<span class="cal-ev-time">${esc(x.time)}</span>` : '') +
             `<span class="cal-ev-name">${esc(x.series)}</span></div>`;
     }
-    return `<div class="ca-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${eventTitle(x, true)}" onclick="openSessionDetails(${x.id}, event)">` +
+    const visuals = getSessionVisuals(x);
+    const sideHtml = `<div class="ca-day-side ca-week-side">${sessionSideFactsHtml(x, s, visuals)}</div>`;
+    return `<div class="ca-event ca-week-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${eventTitle(x, true)}" onclick="openSessionDetails(${x.id}, event)">` +
         (img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '') +
         (x.time ? `<span class="ca-time">${esc(x.time)}</span>` : '') +
         `<span class="ca-info"><b>${esc(x.series)}</b><span>${esc(x.car)} • ${esc(x.track)}</span></span>` +
+        sideHtml +
         (x.completed ? `<span class="ca-done">${icon('check')}</span>` : '') +
         `</div>`;
 }

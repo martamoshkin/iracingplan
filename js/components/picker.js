@@ -398,7 +398,7 @@ function buildPickerSubtitle(type) {
         return `${cars} ${getNoun(cars, 'авто', 'авто', 'авто')} • ${tracks} ${getNoun(tracks, 'трасса', 'трассы', 'трасс')} • ${learned} ${getNoun(learned, 'изучена', 'изучено', 'изучено')}`;
     }
     if (type === 'recommend') {
-        return `${esc(store.scheduleData.season)} • ваши лицензии: ${licenseBadgesHtml()} • с учётом гаража`;
+        return `${esc(store.scheduleData.season)} • ваши лицензии: ${licenseBadgesHtml({ compact: true })}`;
     }
     return esc(store.scheduleData.season || '');
 }

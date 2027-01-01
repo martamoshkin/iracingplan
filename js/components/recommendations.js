@@ -193,8 +193,8 @@ export function renderRecommendationsTab() {
     const recDateLabel = recDate ? formatRecDate(recDate) : '';
     const dateSuffix = recDateLabel ? ` • на ${recDateLabel}` : '';
     modalSubtitle.innerHTML = all.length
-        ? `${esc(season)}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licenseBadgesHtml()}`
-        : `${esc(season)}${dateSuffix} • ваши лицензии: ${licenseBadgesHtml()}`;
+        ? `${esc(season)}${dateSuffix} • серий: ${uniqSeries}${recDate ? '' : ` • недель: ${uniqWeeks}`} • ваши лицензии: ${licenseBadgesHtml({ compact: true })}`
+        : `${esc(season)}${dateSuffix} • ваши лицензии: ${licenseBadgesHtml({ compact: true })}`;
 
     if (!all.length) {
         let hint, action = '';

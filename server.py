@@ -45,7 +45,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8080"))
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8081"))
 
 CONFIG_DIR = Path(os.environ.get("IRACING_PLANNER_CONFIG", "~/.config/iracing-planner")).expanduser()
 CONFIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -620,8 +620,8 @@ def main():
     print(f"OAuth-клиент iRacing: {'настроен (client_id ' + cfg['client_id'][:6] + '…)' if cfg['client_id'] else 'НЕ настроен — registration paused; добавьте client_id в oauth_config.json'}")
     print(f"Redirect URI: {cfg['redirect_uri']}")
     print(f"Сессия хранится в: {SESSION_FILE}")
-    print(f"Расписание: {SCHEDULE_FILE} (автообновление с iracinghub.com: {'вкл' if SCHEDULE_AUTO else 'выкл'}, TTL {SCHEDULE_TTL // 3600} ч)")
-    auto_sync_schedule()
+    # print(f"Расписание: {SCHEDULE_FILE} (автообновление с iracinghub.com: {'вкл' if SCHEDULE_AUTO else 'выкл'}, TTL {SCHEDULE_TTL // 3600} ч)")
+    # auto_sync_schedule()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

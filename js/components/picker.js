@@ -432,11 +432,11 @@ function filterPanelHtml(panel, bodyHtml, summary, activeCount, resetHtml, after
     const summaryTitle = items.map(item => item.text).join(' • ');
     return `<div class="filter-bar">
         ${barPrefix || ''}
+        <div class="filter-summary" title="${esc(summaryTitle)}">${summaryHtml}</div>
+        ${resetHtml || ''}
         <button type="button" class="filter-toggle${open ? ' open' : ''}" id="filterToggleBtn" aria-expanded="${open}" aria-controls="filterPanelBody" onclick="toggleFilterPanel('${panel}')" title="${open ? 'Свернуть фильтры' : 'Развернуть фильтры'}">
             ${icon('sliders-horizontal')}<span>Фильтры</span>${activeCount > 0 ? `<span class="filter-count">${activeCount}</span>` : ''}${icon('chevron-down', 'filter-chevron')}
         </button>
-        <div class="filter-summary" title="${esc(summaryTitle)}">${summaryHtml}</div>
-        ${resetHtml || ''}
     </div>
     ${afterBarHtml || ''}
     <div class="filter-body${open ? ' open' : ''}" id="filterPanelBody">${bodyHtml}</div>`;
@@ -711,8 +711,92 @@ function renderFilters() {
     modalFilters.style.display = 'flex';
 }
 
+// Кастомный выпадающий список лицензий в стилистике сайта (нативный select на macOS не стилизуется).
+let licenseMenuEl = null;
+let licenseMenuState = null;
+
+function ensureLicenseMenu() {
+    if (licenseMenuEl) return licenseMenuEl;
+    licenseMenuEl = document.createElement('div');
+    licenseMenuEl.className = 'mlb-menu';
+    licenseMenuEl.setAttribute('role', 'listbox');
+    licenseMenuEl.hidden = true;
+    document.body.appendChild(licenseMenuEl);
+    return licenseMenuEl;
+}
+
+function closeLicenseMenu() {
+    if (!licenseMenuState) return;
+    const { btn } = licenseMenuState;
+    licenseMenuState = null;
+    if (licenseMenuEl) licenseMenuEl.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function openLicenseMenu(btn, discipline) {
+    if (licenseMenuState && licenseMenuState.btn === btn) { closeLicenseMenu(); return; }
+    closeLicenseMenu();
+    const menu = ensureLicenseMenu();
+    const cur = store.licenses[discipline] || 'Rookie';
+    menu.innerHTML = LICENSE_ORDER.map(c => {
+        const active = c === cur;
+        return `<button type="button" class="mlb-opt${active ? ' active' : ''}" role="option" aria-selected="${active}" style="--opt-lic:${licenseColor(c)}" data-value="${esc(c)}">
+            <span class="mlb-opt-dot"></span>
+            <span class="mlb-opt-label">${esc(LICENSE_LABELS[c] || c)}</span>
+            ${active ? icon('check', 'mlb-opt-check') : ''}
+        </button>`;
+    }).join('');
+    menu.querySelectorAll('.mlb-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+            const val = opt.dataset.value;
+            closeLicenseMenu();
+            setLicense(discipline, val);
+        });
+    });
+    menu.hidden = false;
+    menu.style.visibility = 'hidden';
+    menu.style.top = '0px';
+    menu.style.left = '0px';
+    const r = btn.getBoundingClientRect();
+    const w = menu.offsetWidth;
+    const h = menu.offsetHeight;
+    const gap = 6;
+    let top = r.bottom + gap;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - gap);
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+    menu.style.visibility = '';
+    licenseMenuState = { btn, discipline };
+    btn.setAttribute('aria-expanded', 'true');
+}
+
+document.addEventListener('click', (e) => {
+    if (!licenseMenuState) return;
+    if (licenseMenuEl && licenseMenuEl.contains(e.target)) return;
+    if (licenseMenuState.btn && licenseMenuState.btn.contains(e.target)) return;
+    closeLicenseMenu();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !licenseMenuState) return;
+    e.stopPropagation();
+    closeLicenseMenu();
+}, true);
+window.addEventListener('resize', closeLicenseMenu);
+window.addEventListener('scroll', closeLicenseMenu, true);
+
+// Короткие подписи дисциплин для панели в шапке модалки.
+const LICENSE_SHORT_NAMES = {
+    sports_car: 'Sports Car',
+    formula_car: 'Формула',
+    oval: 'Овал',
+    dirt_oval: 'Грязь: овал',
+    dirt_road: 'Грязь: трасса'
+};
+
 // Панель лицензий в строке заголовка модалки «Мой гараж»: отдельный блок, не похожий на фильтры.
 function renderLicenseBar() {
+    closeLicenseMenu();
     if (!modalLicenseBar) return;
     if (state.picker !== 'garage') {
         modalLicenseBar.classList.add('hidden');
@@ -723,17 +807,21 @@ function renderLicenseBar() {
         <span class="mlb-title" title="Мои лицензии: действуют на всех вкладках гаража">${icon('id-card')} Лицензии</span>
         <div class="mlb-items">${LICENSE_DISCIPLINES.map(d => {
             const cur = store.licenses[d.id] || 'Rookie';
-            return `<label class="mlb-item" style="--lic:${licenseColor(cur)}" title="${esc(d.name)}: ${esc(d.desc)}">
-                <span class="mlb-name" aria-hidden="true">${icon(d.icon)}</span>
-                <span class="mlb-field">
+            const label = LICENSE_LABELS[cur] || cur;
+            const name = LICENSE_SHORT_NAMES[d.id] || d.name;
+            return `<span class="mlb-item" style="--lic:${licenseColor(cur)}" title="${esc(d.name)}: ${esc(d.desc)}">
+                <span class="mlb-name">${icon(d.icon)} ${esc(name)}</span>
+                <button type="button" class="mlb-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Лицензия: ${esc(d.name)}" data-discipline="${esc(d.id)}">
                     <span class="mlb-dot"></span>
-                    <select class="mlb-select" aria-label="Лицензия: ${esc(d.name)}" onchange="setLicense('${d.id}', this.value)">
-                        ${LICENSE_ORDER.map(c => `<option value="${esc(c)}"${c === cur ? ' selected' : ''}>${esc(LICENSE_LABELS[c] || c)}</option>`).join('')}
-                    </select>
-                </span>
-            </label>`;
+                    <span class="mlb-val">${esc(label)}</span>
+                    ${icon('chevron-down', 'mlb-chevron')}
+                </button>
+            </span>`;
         }).join('')}</div>`;
     modalLicenseBar.classList.remove('hidden');
+    modalLicenseBar.querySelectorAll('.mlb-btn').forEach(btn => {
+        btn.addEventListener('click', () => openLicenseMenu(btn, btn.dataset.discipline));
+    });
 }
 
 // --- RENDER PICKER CONTENT ---

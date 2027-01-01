@@ -5,8 +5,8 @@ import { esc, parseIsoLocal, todayIso, isoLocal, getNoun, isIsoDate, isDateInTra
 import { icon } from '../core/icons.js';
 import { dateInput } from '../core/dom.js';
 import { findSeriesForSession, getCurrentTrack, getCurrentSeries, getCurrentCar, getSeriesImage, generateSlotsForDate } from '../domain/schedule.js';
-import { recWeekForDate } from '../domain/recommendations.js';
-import { getTrackBase } from '../domain/garage.js';
+import { recWeekForDate, formatRaceLength } from '../domain/recommendations.js';
+import { getTrackBase, licenseRequiredText } from '../domain/garage.js';
 import { saveUiState, saveCalendarOpen, saveCalendarView } from '../services/storage.js';
 import { refreshTimeslots } from './timeslots.js';
 
@@ -230,6 +230,20 @@ export function renderCalendar() {
             const seriesImg = (series && getSeriesImage(series)) || null;
             const trackImg = store.trackImageMap.get(getTrackBase(availTrack)) || availTrack.image || null;
             const carImg = car ? (store.carImageMap.get(car.name) || car.image || null) : null;
+            const trackWeekStartIso = isoLocal(iracingWeekStart(availTrack.date));
+            const curWeekStartIso = isoLocal(iracingWeekStart(todayIso()));
+            const weekState = isTrackWeekClosed(availTrack.date)
+                ? 'неделя прошла'
+                : (trackWeekStartIso === curWeekStartIso ? 'текущая неделя' : 'будущая неделя');
+            const stagePlanned = series
+                ? sessions.filter(x => isDateInTrackWeek(x.date, availTrack) && x.series === series.series).length
+                : 0;
+            const facts = [];
+            const trackLen = formatRaceLength(availTrack.length);
+            if (trackLen) facts.push(`Дистанция: <b>${esc(trackLen)}</b>`);
+            if (series) facts.push(`Настройки: <b>${series.fixed ? 'Fixed' : 'открытые'}</b>`);
+            if (series && series.license) facts.push(`Лицензия: <b>${esc(licenseRequiredText(series.license))}</b>`);
+            if (series && (series.cars || []).length > 1) facts.push(`<b>Мультикласс</b>`);
             availEl.innerHTML =
                 `<div class="session-thumbs cal-avail-thumbs">` +
                     `<div class="sess-thumb" title="Серия: ${esc(series ? series.series : '')}">${imgTag(seriesImg, PLACEHOLDER_CAR, '')}<span>Серия</span></div>` +
@@ -237,10 +251,12 @@ export function renderCalendar() {
                     (car ? `<div class="sess-thumb" title="Машина: ${esc(car.name)}">${imgTag(carImg, PLACEHOLDER_CAR, '')}<span>Машина</span></div>` : '') +
                 `</div>` +
                 `<div class="cal-avail-main"><span class="cal-avail-text">` +
-                    `<span class="cal-avail-label">Можно добавить</span>` +
+                    `<span class="cal-avail-label">Текущий выбор</span>` +
                     (series ? `<span class="cal-avail-series">${esc(series.series)}</span>` : '') +
                     `<span class="cal-avail-track">${car ? `<b>${esc(car.name)}</b> • ` : ''}${esc(availTrack.track)}</span>` +
-                    `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))}</span>` +
+                    `<span class="cal-avail-meta">неделя ${esc(availTrack.week)} · ${esc(formatWeekRange(availTrack.date))} · ${weekState}` +
+                        (stagePlanned ? ` · запланировано ${stagePlanned} ${getNoun(stagePlanned, 'заезд', 'заезда', 'заездов')}` : '') + `</span>` +
+                    (facts.length ? `<span class="cal-avail-facts">${facts.join(' · ')}</span>` : '') +
                 `</span></div>` +
                 `<button type="button" class="cal-avail-link" onclick="calGoToTrackWeek()">К неделе</button>`;
         } else {
@@ -284,7 +300,7 @@ export function renderCalendar() {
             const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
             const s = findSeriesForSession(x);
             const img = s ? (s.image || '') : (x.kind === 'training' ? (store.trackImageMap.get(String(x.track || '').split(' - ')[0].trim()) || '') : '');
-            return `<div class="ca-event${x.completed ? ' done' : ''}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${x.completed ? ' • выполнено' : ''} — нажмите для подробностей" onclick="openSessionDetails(${x.id}, event)">` +
+            return `<div class="ca-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${x.completed ? ' • выполнено' : ''} — нажмите для подробностей, перетащите на другой день, чтобы скопировать" onclick="openSessionDetails(${x.id}, event)">` +
                 (img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '') +
                 (x.time ? `<span class="ca-time">${esc(x.time)}</span>` : '') +
                 `<span class="ca-info"><b>${esc(x.series)}</b><span>${esc(x.car)} • ${esc(x.track)}</span></span>` +
@@ -349,14 +365,14 @@ export function renderCalendar() {
                 const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
                 const s = findSeriesForSession(x);
                 const img = s ? (s.image || '') : (x.kind === 'training' ? (store.trackImageMap.get(String(x.track || '').split(' - ')[0].trim()) || '') : '');
-                return `<div class="ca-event${x.completed ? ' done' : ''}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${x.completed ? ' • выполнено' : ''} — нажмите для подробностей" onclick="openSessionDetails(${x.id}, event)">` +
+                return `<div class="ca-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)}${x.completed ? ' • выполнено' : ''} — нажмите для подробностей, перетащите на другой день, чтобы скопировать" onclick="openSessionDetails(${x.id}, event)">` +
                     (img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '') +
                     (x.time ? `<span class="ca-time">${esc(x.time)}</span>` : '') +
                     `<span class="ca-info"><b>${esc(x.series)}</b><span>${esc(x.car)} • ${esc(x.track)}</span></span>` +
                     (x.completed ? `<span class="ca-done">${icon('check')}</span>` : '') +
                     `</div>`;
             }).join('');
-            ag += `<div class="${cls}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
+            ag += `<div class="${cls}" data-date="${iso}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
                 <div class="ca-day"><span class="ca-wd">${WEEKDAY_SHORT[d.getDay()]}</span><span class="ca-num">${d.getDate()}</span><span class="ca-mon">${MONTH_GEN[d.getMonth()].slice(0, 3).toLowerCase()}</span></div>
                 <div class="ca-events">${events || '<div class="ca-empty">Нет заездов</div>'}</div>
                 ${canAdd ? `<button class="cal-add" title="Добавить выбранный заезд на этот день (неделя ${esc(availTrack.week)})" onclick="calAddOnDay('${iso}', event)">${icon('plus')}<span class="cal-add-label">Добавить</span></button>` : ''}
@@ -389,13 +405,13 @@ export function renderCalendar() {
             const meta = x.kind === 'training' ? { color: '#38bdf8' } : (CATEGORY_META[x.category] || { color: '#71717a' });
             const s = findSeriesForSession(x);
             const img = s ? (s.image || '') : (x.kind === 'training' ? (store.trackImageMap.get(String(x.track || '').split(' - ')[0].trim()) || '') : '');
-            return `<div class="cal-event${x.completed ? ' done' : ''}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)} — нажмите для подробностей" onclick="openSessionDetails(${x.id}, event)">` +
+            return `<div class="cal-event${x.completed ? ' done' : ''}" draggable="true" data-session-id="${esc(x.id)}" style="--ev-color:${meta.color}" title="${esc(x.series)} — ${esc(x.car)} • ${esc(x.track)} — нажмите для подробностей, перетащите на другой день, чтобы скопировать" onclick="openSessionDetails(${x.id}, event)">` +
                 (img ? `<img class="cal-ev-thumb" src="${esc(img)}" alt="" loading="lazy">` : '') +
                 (x.time ? `<span class="cal-ev-time">${esc(x.time)}</span>` : '') +
                 `<span class="cal-ev-name">${esc(x.series)}</span></div>`;
         }).join('');
         const more = list.length > maxEvents ? `<div class="cal-more">ещё ${list.length - maxEvents}</div>` : '';
-        html += `<div class="${cls}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
+        html += `<div class="${cls}" data-date="${iso}" ${locked ? `title="Неделя уже идёт или прошла — добавление недоступно"` : `onclick="calSelectDay('${iso}')"`}>
             <div class="cal-cell-head"><span class="cal-daynum">${d.getDate()}</span>${iso === today ? '<span class="cal-today-tag">сегодня</span>' : ''}
             ${canAdd ? `<button class="cal-add" title="Добавить выбранный заезд на этот день (неделя ${esc(availTrack.week)})" onclick="calAddOnDay('${iso}', event)">${icon('plus')}</button>` : ''}</div>
             <div class="cal-events">${events}${more}</div></div>`;

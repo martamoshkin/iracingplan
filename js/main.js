@@ -26,7 +26,7 @@ import {
 
 import { selectCategoryByIndex, selectSeries, selectCar, selectTrack, chooseRecommendation, toggleRecDetails, selectTrainingCar, selectTrainingTrack, startTrainingFromTrack } from './features/selections.js';
 import { addSession, removeSession, toggleCompleted, sessionCardClick, planShowMore, toggleBulkMode, bulkToggleSelect, bulkSelectAll, bulkClearSelection, bulkDelete, bulkComplete, removeSessionGroup, toggleCompletedGroup, bulkToggleGroup, applySessionCopy } from './features/sessions.js';
-import { calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails } from './features/calendarActions.js';
+import { calSelectDay, calAddOnDay, calAddAtTime, openSessionDetails, initCalendarDrag } from './features/calendarActions.js';
 import {
     toggleOwnedCarByName, toggleOwnedCarByIndex, toggleOwnedCarByGlobalIndex,
     toggleOwnedTrackByBase, toggleOwnedTrackByIndex, toggleOwnedTrackByGlobalIndex,
@@ -123,6 +123,7 @@ async function init() {
     applySidebarCompact();
     applyTheme();
     applyCalendarOpen();
+    initCalendarDrag();
     renderCalendar();
     renderSessions();
     updateStats();

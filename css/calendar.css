@@ -71,6 +71,7 @@
 }
 .cal-avail-track b { color: var(--text-main); font-weight: 600; }
 .cal-avail-meta { font-size: 0.8rem; color: var(--text-muted); }
+.cal-avail-facts { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
 .calendar-avail b { color: #bbf7d0; font-weight: 600; }
 .cal-avail-link {
     margin-left: auto; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
@@ -355,3 +356,13 @@ body.light .cal-agenda-day.possible:hover { border-color: rgba(180, 83, 9, 0.9);
 .cal-collapse-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.06); border-color: transparent; }
 .calendar-card.closed .cal-collapse-btn .ico { transform: rotate(-90deg); }
 .cal-body[hidden] { display: none; }
+
+/* Drag&drop заездов: перетаскивание на день копирует заезд */
+.cal-event, .ca-event { cursor: grab; }
+.cal-event:active, .ca-event:active { cursor: grabbing; }
+.cal-event.dragging, .ca-event.dragging { opacity: 0.4; }
+.cal-cell.drag-over, .cal-agenda-day.drag-over {
+    border-color: var(--accent) !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) inset !important;
+}

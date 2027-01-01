@@ -10,6 +10,7 @@ import { saveSessions, saveGoalOpen } from '../services/storage.js';
 import { icon } from '../core/icons.js';
 import { todayIso, isIsoDate, isDayPast, formatDate } from '../core/utils.js';
 import { renderSessions, renderBulkBar, revealSessionDetails, toggleSessionDetails, ensureSessionVisible, planShowMore, closeSessionMenu } from '../components/sessions.js';
+import { renderCalendar } from '../components/calendar.js';
 import { applyGoalBlock, renderGoalChips, updateGoalSummary, closePlanForm } from '../components/sidebar.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
@@ -141,26 +142,35 @@ function rerenderKeepingScroll() {
 }
 
 // ── Копирование заезда на другой день той же недели ─────────────────
-// Применить выбор дня из меню копирования: полные копии группы заездов дня
-// (машина, время, цель, стратегия) на выбранную дату недели.
-export function applySessionCopy(idsStr, iso, ev) {
-    if (ev) ev.stopPropagation();
-    const ids = parseIdList(idsStr);
-    const grp = store.sessions.filter(s => ids.includes(String(s.id)));
-    if (!grp.length || !isIsoDate(iso)) return;
+// Проверка, можно ли скопировать группу заездов на дату iso.
+function sessionCopyError(grp, iso) {
     const rep = grp[0];
     // Дата должна быть в пределах недели этапа и не в прошлом
-    let err = '';
     if (rep.kind !== 'training') {
         const s = findSeriesForSession(rep);
         const trackInfo = s && rep.week ? (s.tracks || []).find(t => t.week === rep.week) : null;
-        err = trackInfo ? trackWeekError(iso, trackInfo) : (isDayPast(iso) ? 'Эта дата уже прошла.' : '');
-    } else {
-        err = isDayPast(iso) ? 'Эта дата уже прошла.' : '';
+        return trackInfo ? trackWeekError(iso, trackInfo) : (isDayPast(iso) ? 'Эта дата уже прошла.' : '');
     }
+    return isDayPast(iso) ? 'Эта дата уже прошла.' : '';
+}
+
+// Проверка для drag&drop: пустая строка — копировать можно.
+export function sessionCopyErrorForIds(idsStr, iso) {
+    const ids = parseIdList(idsStr);
+    const grp = store.sessions.filter(s => ids.includes(String(s.id)));
+    if (!grp.length || !isIsoDate(iso)) return 'Заезд не найден.';
+    return sessionCopyError(grp, iso);
+}
+
+// Копирование заездов на другую дату (меню копирования и drag&drop в календаре).
+export function copySessionsToDate(idsStr, iso, { rerenderCalendar = false } = {}) {
+    const ids = parseIdList(idsStr);
+    const grp = store.sessions.filter(s => ids.includes(String(s.id)));
+    if (!grp.length || !isIsoDate(iso)) return 0;
+    const err = sessionCopyError(grp, iso);
     if (err) {
         uiAlert(err, { title: 'Нельзя скопировать' });
-        return;
+        return 0;
     }
     const created = grp.map(s => ({
         ...s,
@@ -172,10 +182,19 @@ export function applySessionCopy(idsStr, iso, ev) {
     saveSessions();
     closeSessionMenu();
     rerenderKeepingScroll();
+    if (rerenderCalendar) renderCalendar();
     showToast(
         created.length > 1 ? `Скопировано заездов: ${created.length}` : 'Заезд скопирован',
         `${formatDate(iso)}${created.length > 1 ? ` · ${created.map(x => x.time).join(', ')}` : ''}`
     );
+    return created.length;
+}
+
+// Применить выбор дня из меню копирования: полные копии группы заездов дня
+// (машина, время, цель, стратегия) на выбранную дату недели.
+export function applySessionCopy(idsStr, iso, ev) {
+    if (ev) ev.stopPropagation();
+    copySessionsToDate(idsStr, iso, { rerenderCalendar: true });
 }
 
 // Уникальный id для нового заезда.

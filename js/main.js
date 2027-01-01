@@ -9,10 +9,10 @@ import { getTrackBase } from './domain/garage.js';
 
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary, syncDateToTrack, applySidebarCompact, toggleSidebarCompact, applyTheme, toggleTheme, applyPlanFormMode, togglePlanFormMode, openPlanForm, closePlanForm, toggleGoalBlock, applyGoalBlock, setSessionKind, setGoalType, ensureTrainingDefaults } from './components/sidebar.js';
 import { refreshTimeslots, selectTimeSlot, onTimeInputChange, toggleTimeBlock } from './components/timeslots.js';
-import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar.js';
+import { calShiftMonth, calGoToday, calGoToTrackWeek, calApplyDay, renderCalendar, onDateInputChange, calSetView, toggleCalendar, applyCalendarOpen, calPickDay } from './components/calendar/index.js';
 import './components/datePicker.js';
-import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions.js';
-import { toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, setStrategyPitTires, setStrategyTireForm, setStrategyPreset, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, copyStrategyPlan } from './components/strategyActions.js';
+import { renderSessions, toggleSessionDetails, toggleSessionMenu, applySessionCar, applySessionSlot, toggleMenuSlot, applyMenuSlots } from './components/sessions/index.js';
+import { toggleStrategyBlock, toggleStrategyLenEdit, resetStrategyLen, focusStrategyField, setStrategyExtraOpen, setStrategyLenUnit, setStrategyMode, setStrategyPitTires, setStrategyTireForm, setStrategyPreset, onStrategyInput, onStrategyLapPart, normalizeStrategyLap, onStrategyStep, copyStrategyPlan } from './components/strategy/index.js';
 import { updateStats, applyStatsPanel, toggleStatsPanel } from './components/stats.js';
 import { showToast } from './components/toast.js';
 import {

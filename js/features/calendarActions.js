@@ -1,6 +1,6 @@
 // Клики по дням календаря: выбрать дату (+ открыть рекомендации) или добавить заезд.
 import { state } from '../core/store.js';
-import { calApplyDay } from '../components/calendar.js';
+import { calApplyDay } from '../components/calendar/index.js';
 import { openPicker } from '../components/picker.js';
 import { getCurrentTrack, trackWeekError } from '../domain/schedule.js';
 import { addSession, revealSessionDetails, copySessionsToDate, sessionCopyErrorForIds } from './sessions.js';

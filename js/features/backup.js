@@ -7,8 +7,8 @@ import {
 } from '../services/storage.js';
 import { refreshSelectors, refreshGarageButton, refreshLicenseSummary } from '../components/sidebar.js';
 import { refreshTimeslots } from '../components/timeslots.js';
-import { renderCalendar } from '../components/calendar.js';
-import { renderSessions } from '../components/sessions.js';
+import { renderCalendar } from '../components/calendar/index.js';
+import { renderSessions } from '../components/sessions/index.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 import { renderPicker } from '../components/picker.js';

@@ -50,9 +50,16 @@ js/
     scheduleData.js   загрузка schedule.json
     storage.js        чтение/запись localStorage
   components/
-    sidebar.js, stats.js, timeslots.js, calendar.js, sessions.js,
-    strategyModel.js, strategyView.js, strategyActions.js,
+    sidebar.js, stats.js, timeslots.js,
     toast.js, recommendations.js, garage.js, picker.js
+    calendar/         календарь: index.js (фасад), calendarDates.js,
+                      calendarBanner.js, calendarEvents.js,
+                      calendarDay.js, calendarWeek.js, calendarMonth.js
+    sessions/         план заездов: index.js (фасад), sessionState.js,
+                      sessionList.js, sessionCard.js, sessionDetails.js,
+                      sessionMenus.js, sessionMenuActions.js
+    strategy/         стратегия заезда: index.js (фасад), strategyModel.js,
+                      strategyView.js, strategyActions.js
   features/
     selections.js, sessions.js, calendarActions.js, ownership.js,
     licenses.js, backup.js, ics.js, scheduleRefresh.js, todoist.js

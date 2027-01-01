@@ -1,9 +1,9 @@
 // Состояние, память и расчётные хелперы стратегии заезда.
-import { getNoun } from '../core/utils.js';
-import { findSeriesForSession } from '../domain/schedule.js';
-import { parseRaceLength, parseLapTime } from '../domain/raceStrategy.js';
-import { carTankLiters } from '../domain/carSpecs.js';
-import { loadTankMemory, loadStartFuelMemory, loadStrategyMemory, loadTankLimitMemory, loadLenMemory } from '../services/storage.js';
+import { getNoun } from '../../core/utils.js';
+import { findSeriesForSession } from '../../domain/schedule.js';
+import { parseRaceLength, parseLapTime } from '../../domain/raceStrategy.js';
+import { carTankLiters } from '../../domain/carSpecs.js';
+import { loadTankMemory, loadStartFuelMemory, loadStrategyMemory, loadTankLimitMemory, loadLenMemory } from '../../services/storage.js';
 
 // ── Стратегия заезда: топливо и шины ─────────────────────────────
 // UI-состояние блока стратегии (общее для разметки и обработчиков).

@@ -6,7 +6,7 @@ import { getCurrentSeries } from '../domain/schedule.js';
 import { learnedTracksView } from '../domain/learned.js';
 import { saveUserData } from '../services/storage.js';
 import { refreshSelectors, refreshGarageButton } from '../components/sidebar.js';
-import { renderSessions } from '../components/sessions.js';
+import { renderSessions } from '../components/sessions/index.js';
 import { updateStats } from '../components/stats.js';
 import { showToast } from '../components/toast.js';
 import { renderPicker } from '../components/picker.js';

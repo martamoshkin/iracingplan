@@ -1,7 +1,7 @@
 // Разметка блока «Стратегия заезда» и результатов расчёта.
-import { esc, getNoun } from '../core/utils.js';
-import { icon } from '../core/icons.js';
-import { parseRaceLength, parseLapTime, fmtRaceTime, fuelPlan, tirePlan, isSprintRace, TIRE_CHANGE_LOSS } from '../domain/raceStrategy.js';
+import { esc, getNoun } from '../../core/utils.js';
+import { icon } from '../../core/icons.js';
+import { parseRaceLength, parseLapTime, fmtRaceTime, fuelPlan, tirePlan, isSprintRace, TIRE_CHANGE_LOSS } from '../../domain/raceStrategy.js';
 import { strategyState, strategyOf, strategyLen, strategyFallbackTank, isFixedSeries, lenSource, fmtLen, lapTimeParts } from './strategyModel.js';
 
 // Пустое состояние правой колонки: чеклист обязательных полей + призрак будущего плана.

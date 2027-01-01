@@ -4,7 +4,7 @@ import { dateInput } from '../core/dom.js';
 import { openPicker, closePicker, renderPicker } from '../components/picker.js';
 import { refreshSelectors, syncDateToTrack, ensureTrainingDefaults } from '../components/sidebar.js';
 import { refreshTimeslots } from '../components/timeslots.js';
-import { renderCalendar, calGoToTrackWeek } from '../components/calendar.js';
+import { renderCalendar, calGoToTrackWeek } from '../components/calendar/index.js';
 import { showToast } from '../components/toast.js';
 import { saveUiState, saveSessions } from '../services/storage.js';
 import { getCurrentSeries, getCurrentCar, getCurrentTrack, generateSlotsForDate, trackWeekError, pickDefaultTrackIndex } from '../domain/schedule.js';
@@ -12,7 +12,7 @@ import { getLicenseInfo, licenseRequiredText } from '../domain/garage.js';
 import { recKey } from '../domain/recommendations.js';
 import { classifyTrackType, trackFitForCars } from '../domain/trackTypes.js';
 import { isIsoDate, todayIso } from '../core/utils.js';
-import { renderSessions, ensureSessionVisible } from '../components/sessions.js';
+import { renderSessions, ensureSessionVisible } from '../components/sessions/index.js';
 import { updateStats } from '../components/stats.js';
 import { uiConfirm, uiAlert } from '../components/dialog.js';
 

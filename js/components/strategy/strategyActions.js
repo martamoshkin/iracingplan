@@ -1,10 +1,10 @@
 // Обработчики inline-событий блока «Стратегия заезда».
-import { store } from '../core/store.js';
-import { findSeriesForSession } from '../domain/schedule.js';
-import { parseLapTime, fmtRaceTime, fuelPlan } from '../domain/raceStrategy.js';
-import { saveSessions, saveStrategyMemory, saveLenMemory, saveTankMemory, saveStartFuelMemory, saveTankLimitMemory } from '../services/storage.js';
-import { showToast } from './toast.js';
-import { rerenderPreservingView } from './sessions.js';
+import { store } from '../../core/store.js';
+import { findSeriesForSession } from '../../domain/schedule.js';
+import { parseLapTime, fmtRaceTime, fuelPlan } from '../../domain/raceStrategy.js';
+import { saveSessions, saveStrategyMemory, saveLenMemory, saveTankMemory, saveStartFuelMemory, saveTankLimitMemory } from '../../services/storage.js';
+import { showToast } from '../toast.js';
+import { rerenderPreservingView } from '../sessions/index.js';
 import { tireLifeHint, tireLifeLaps, raceLapsOf, strategyResultsHtml } from './strategyView.js';
 import { strategyState, strategyMemory, tankMemory, startFuelMemory, tankLimitMemory, lenMemory, lenKey, startFuelKey, strategyOf, strategyLen, strategyFallbackTank, lapTimeParts, makeLapTime, cleanLapPart } from './strategyModel.js';
 
